@@ -1,0 +1,68 @@
+# Verification of the unified checkout
+
+LeanRegret v1.0.0 covers *Introduction to Online Convex Optimization*
+version 3.0, Chapters 1–13, and *Optimization for Machine Learning* version
+1.0, Chapters 1–11. It retains the existing Lean namespaces. The new Lake
+package imports both collections from this checkout. The original repositories
+are needed only for the optional historical comparison.
+
+## What was checked
+
+| Check | Result for this consolidation |
+| --- | --- |
+| [Core audit](../Audit.lean) | 409 theorem declarations, 42 required proof dependencies |
+| [Book audit](../tests/BookAudit.lean) | 2,673 public declarations including 1,889 theorem declarations |
+| [Interface comparison](../scripts/compare_api.py) | All 2,662 earlier names, universe parameters and types retained, 11 additions |
+| [Definition comparison](../scripts/BookDefinitions.lean) | 646 original definition bodies unchanged |
+| [Compatibility proofs](Audit.md#compatibility-with-the-pinned-books) | 147 book statements re-proved with the shared results |
+| [Shared dependencies](../tests/BookUsage.lean) | 223 OCO and 54 OptML theorem declarations use the core directly or transitively |
+| [OCO](LeanOCO/Book.md) and [OptML](LeanOptML/Book.md) indexes | 209 indexed entries, 782 local links including 404 Lean anchors |
+| [PDF source links](proof-links/README.md) | 197 OCO and 68 OptML source annotations resolved, including 82 whose line numbers moved |
+
+Declaration counts include generated lemmas. An index entry can be a result,
+definition, example or algorithm. The OCO public root still covers 13 chapters.
+The [MAX-CUT reduction](../LeanOCO/Chapter14/MaxCut.lean) retains its historical
+path because OptML Chapter 1 uses it. The combined audit includes this module.
+
+## Running the checks
+
+Run `bash scripts/check.sh` from the root. With the pinned dependencies and
+Mathlib cache already present, `bash scripts/check.sh --cached` skips the
+download. [The replay script](../scripts/replay.py) enumerates all production
+sources. It invokes Lean 4.35.0's [per-module kernel check](../scripts/Replay.lean)
+in batches of up to 12 modules, verifying that each module completed. It runs
+two batches at a time by default. On a smaller machine, use
+`LEANREGRET_WORKERS=1 bash scripts/check.sh`. The
+audit allows only `propext`, `Classical.choice` and `Quot.sound` in the checked
+declarations. The merged package contains 37 core modules, 167 OCO modules
+including the MAX-CUT import, 36 OptML modules and two entry points.
+
+The regular check compares current types to [the recorded signatures](../tests/baseline.tsv).
+The file contains one SHA-256 digest per original public declaration, computed
+from its ordered universe parameters and the Lean representation of the type.
+Compiler changes may affect the representation. Only the original book sources
+should be used to reconstruct this baseline.
+
+For an independent comparison run `bash scripts/check_books.sh` after
+the build. This fetches the two [pinned revisions](Audit.md) in a temporary
+directory. It compares the historical source inventory, full type expressions
+and definition bodies in separate Lean processes. To reuse a fully built
+checkout, pass its LeanOptML directory as the only argument. The original
+LeanOCO dependency must be available under its Lake packages directory.
+
+## Reading the scope of the proofs
+
+* OCO Theorem 7.1 has both a [domain-only argument](../LeanOCO/Chapter07/Offline.lean#L58)
+  and a version with global hypotheses. The proof guide points to the domain-only form.
+* OptML §10.4.2 discusses a general conditional sampling model. The
+  [full sampled Newton run](../LeanOptML/Sampled.lean#L94) uses independent,
+  uniform draws from finite populations at the successive points. That proof
+  covers the finite-average example. General distributions require additional work.
+* MAX-CUT hardness and a random restricted-isometry estimate are external
+  premises in the respective reductions. The [OptML notes](LeanOptML/Book.md#reading-the-statements)
+  identify the hypotheses and the scope of the additional deterministic proofs.
+* Formal verification checks the Lean statements. Selected statements in both
+  books were also compared to the PDFs. This does not certify every sentence,
+  exercise, citation or computational cost claim.
+
+The [link map](proof-links/proofs.tsv) records repository-relative destinations for the original PDFs. The two historical repositories preserve the targets of earlier links. New editions can link to the corresponding declarations at this release.

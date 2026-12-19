@@ -1,4 +1,6 @@
-# Shared optimization proofs in LeanOCO and LeanOptML
+# Historical audit of LeanOCO and LeanOptML
+
+These numbers describe the original repositories before consolidation. See the [combined checks](Verification.md) for the current package.
 
 **Source audit · 19 December 2026.** Both books use Lean 4.35.0. [LeanOptML at 88bf80d][ml] pins [LeanOCO at 47fa365][oco]. The [common projected gradient estimate](../LeanOptimization/FirstOrder/Weighted.lean) retains each observed squared gradient until the final step of the argument.
 
@@ -94,59 +96,12 @@ The table uses one-based rounds. In both Lean trajectories the first play is `x 
 2. **Singular metrics.** [Full-matrix AdaGrad][full] allows multiple solutions and projections. Its pathwise bound holds for any valid choice. A stochastic implementation on general sample spaces still needs a measurable, causal selection or explicit hypotheses on the run. The compact-set existence proof makes noncomputable choices.
 3. **External assumptions.** Keep the [MAX-CUT complexity premise][hardness] and the [random restricted-isometry input][rip] visible in the public statements. They are hypotheses of reductions. A successful axiom audit alone cannot establish them.
 
-For a migration, build each book in independent baseline and candidate
-checkouts, including the OptML import of OCO’s MAX-CUT module. Compare the
-public declarations loaded by the two book roots with the following commands.
-
-```sh
-python3 scripts/compare_api.py LeanOCO /path/to/original/LeanOCO /path/to/pilot/LeanOCO
-python3 scripts/compare_api.py LeanOptML /path/to/original/LeanOptML /path/to/pilot/LeanOptML
-# Build the entire OCO dependency in both OptML checkouts first.
-python3 scripts/compare_api.py both /path/to/original/LeanOptML /path/to/pilot/LeanOptML
-```
-
-The check reports additions and fails on removals or changes to the
-elaborated types and universe parameters. It compares syntax and can flag
-even mathematically equivalent changes. It does not check definition bodies,
-proof links or text. Run each book’s proof checks and verify its index separately.
-Pin both dependencies to exact commits before testing the combined build.
-Run `lake build LeanOCO LeanOptML` in each OptML checkout so that both
-roots can be imported. From the pilot, `lake env lean /path/to/LeanOptimization/tests/BookUsage.lean`
-counts the public book theorems that depend directly or transitively on
-the library. This traversal includes dependencies of types and proofs.
-The [combined audit](../tests/BookAudit.lean) checks axiom dependencies
-in that same environment.
-
-## Reproduce the inventory
-
-Run from this repository with Python 3.10 or newer. The commands below use temporary, detached checkouts.
-
-```sh
-work=$(mktemp -d)
-git clone --quiet --no-checkout https://github.com/eladhazan/LeanOCO.git "$work/oco"
-git -C "$work/oco" checkout --quiet --detach 47fa365237039ab40067498dd7e553219a6cb71f
-git clone --quiet --no-checkout https://github.com/eladhazan/LeanOptML.git "$work/optml"
-git -C "$work/optml" checkout --quiet --detach 88bf80d32d344e49b7076d846c4a4b2f2a22b6e6
-python3 scripts/audit_sources.py "$work/oco" "$work/optml" > "$work/inventory.json"
-diff -u docs/audit-snapshot.json "$work/inventory.json"
-```
-
-For the optional full axiom audit, build both root modules inside the
-pinned OptML environment. This uses its locked LeanOCO dependency. The
-following commands continue from the previous block.
-
-```sh
-audit="$PWD/tests/BookAudit.lean"
-(
-  cd "$work/optml"
-  lake exe cache get
-  lake build LeanOCO LeanOptML
-  lake env lean "$audit"
-)
-```
-
-The regular CI job only builds the subset needed by the first-order tests.
-Add `--modules` to the [script](../scripts/audit_sources.py) to list imports and declaration counts per module. The [snapshot](audit-snapshot.json) records counts and hashes of sorted module names and source digests. Text is normalized to LF with trailing whitespace at end of file removed.
+The [verification guide](Verification.md) explains how to reproduce the
+comparison against these historical sources. Use `--modules` with
+[the inventory script](../scripts/audit_sources.py) to list imports and
+declaration counts per module. The [snapshot](audit-snapshot.json) records
+counts and hashes of sorted module names and source digests. Text is
+normalized to LF with trailing whitespace at end of file removed.
 
 [ml]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/lakefile.toml
 [oco]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/lakefile.toml

@@ -3,7 +3,7 @@ import LeanOCO
 import Lean.Util.FoldConsts
 
 /-!
-Run from a built OptML pilot with the full LeanOCO root available.
+Run from a built LeanRegret checkout.
 Traverse dependencies of both statements and proof bodies, including
 local helpers. Print each reachable public book theorem once. Counts
 include generated lemmas, and are distinct from chapter theorem counts.

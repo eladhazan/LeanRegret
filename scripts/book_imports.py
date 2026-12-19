@@ -1,5 +1,4 @@
-"""Resolve the book modules exercised by the tests and their Mathlib roots."""
-import sys
+"""Collect the Mathlib modules needed by the unified build and its tests."""
 from pathlib import Path
 
 from audit_sources import IMPORT, code
@@ -32,6 +31,12 @@ def resolve(roots, tests):
 
 
 if __name__ == "__main__":
-    oco, ml, lemmata, *tests = map(Path, sys.argv[1:])
-    targets, modules = resolve({"LeanOCO": oco, "LeanOptML": ml, "Lemmata": lemmata}, tests)
-    print(*targets, *modules, sep="\n")
+    roots = {name: Path(".") for name in
+             ("LeanRegret", "LeanOptimization", "LeanOCO", "LeanOptML")}
+    roots["Lemmata"] = Path(".lake/packages/lemmata/lean")
+    tests = [Path("LeanRegret/All.lean"), Path("Audit.lean"),
+             *Path("tests").glob("*.lean"), *Path("examples").glob("*.lean")]
+    _, modules = resolve(roots, tests)
+    if not modules:
+        raise SystemExit("No Mathlib modules resolved")
+    print(*modules, sep="\n")

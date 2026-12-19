@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Run after scripts/check.sh. The temporary checkout is detached. An optional
-# argument points to an already built, pinned LeanOptML checkout.
+# Compare a built LeanRegret checkout against the two historical repositories.
+# An optional argument selects an existing pinned, fully built OptML checkout.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 ml_rev=88bf80d32d344e49b7076d846c4a4b2f2a22b6e6
@@ -13,36 +13,42 @@ if [[ $# == 0 ]]; then
   git -C "$ml" fetch -q --depth 1 https://github.com/eladhazan/LeanOptML.git "$ml_rev"
   git -C "$ml" checkout -q --detach FETCH_HEAD
   (cd "$ml" && lake env true)
-else
+elif [[ $# == 1 ]]; then
   ml=$(realpath "$1")
+else
+  echo "Usage: bash scripts/check_books.sh [built-legacy-OptML-checkout]" >&2
+  exit 2
 fi
 oco="$ml/.lake/packages/LeanOCO"
-lemmata="$ml/.lake/packages/lemmata/lean"
-test "$(git -C "$lemmata" rev-parse HEAD)" = f6a79862b77d3a62cd086e99bfae23c05e3fbed8
 test "$(git -C "$ml" rev-parse HEAD)" = "$ml_rev"
 test "$(git -C "$oco" rev-parse HEAD)" = "$oco_rev"
 python3 scripts/audit_sources.py "$oco" "$ml" > "$work/inventory.json"
 diff -u docs/audit-snapshot.json "$work/inventory.json"
-# Lean resolves the whole Mathlib namespace in a single package directory.
-# Populate that directory with all the book dependencies used in this test.
-tests=(
-  tests/Books.lean tests/Regularization.lean tests/Adaptive.lean tests/OnlineToBatch.lean
-  tests/OnlineNewton.lean tests/LocalNewton.lean tests/FrankWolfe.lean
-  tests/Acceleration.lean tests/VarianceReduction.lean
-)
-python3 scripts/book_imports.py "$oco" "$ml" "$lemmata" "${tests[@]}" > "$work/modules"
-mapfile -t targets < <(grep '^Lean' "$work/modules")
-mapfile -t imports < <(grep '^Mathlib\.' "$work/modules")
-lake exe cache get "${imports[@]}"
 if [[ $# == 0 ]]; then
-  (
-    cd "$ml"
-    lake exe cache get "${imports[@]}"
-    lake build "${targets[@]}"
-  )
+  modules=$(python3 scripts/book_imports.py)
+  mapfile -t roots <<< "$modules"
+  (cd "$ml" && lake exe cache get "${roots[@]}" && lake build LeanOCO LeanOptML)
 fi
-# Only the integration tests see the books. Lake resolves Mathlib in the library.
-export LEAN_PATH="$ml/.lake/build/lib/lean:$oco/.lake/build/lib/lean:$lemmata/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}"
-for test in "${tests[@]}"; do
-  lake env lean -DwarningAsError=true "$test"
-done
+# Each side imports both roots in its own process, with its own Lake environment.
+python3 scripts/compare_api.py both "$ml" .
+
+# Check the actual definitions behind the statements as a separate comparison.
+dump="$PWD/scripts/BookDefinitions.lean"
+(cd "$ml" && lake env lean "$dump") > "$work/before.defs"
+lake env lean "$dump" > "$work/after.defs"
+python3 - "$work" <<'PY'
+import sys
+from pathlib import Path
+
+def definitions(tag):
+    rows = Path(sys.argv[1], tag + ".defs").read_text(encoding="utf-8").splitlines()
+    return dict(row.split("\t", 1) for row in rows if "\t" in row)
+
+old, new = definitions("before"), definitions("after")
+if not old:
+    raise SystemExit("No book definitions found")
+changed = sorted(k for k, v in old.items() if new.get(k) != v)
+if changed:
+    raise SystemExit(f"Missing or changed definition bodies: {changed}")
+print(f"Checked {len(old)} original definition bodies.")
+PY

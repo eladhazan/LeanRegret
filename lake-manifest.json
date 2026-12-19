@@ -3,6 +3,18 @@
   "packagesDir": ".lake/packages",
   "packages": [
     {
+      "url": "https://github.com/ZIB-IOL/lemmata.git",
+      "type": "git",
+      "subDir": "lean",
+      "scope": "",
+      "rev": "f6a79862b77d3a62cd086e99bfae23c05e3fbed8",
+      "name": "lemmata",
+      "manifestFile": "lake-manifest.json",
+      "inputRev": "f6a79862b77d3a62cd086e99bfae23c05e3fbed8",
+      "inherited": false,
+      "configFile": "lakefile.toml"
+    },
+    {
       "url": "https://github.com/leanprover-community/mathlib4.git",
       "type": "git",
       "subDir": null,
@@ -111,7 +123,7 @@
       "configFile": "lakefile.toml"
     }
   ],
-  "name": "LeanOptimization",
+  "name": "LeanRegret",
   "lakeDir": ".lake",
   "fixedToolchain": false
 }

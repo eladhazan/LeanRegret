@@ -1,14 +1,67 @@
-# LeanOptimization
+# LeanRegret
 
-[![Lean checks](https://github.com/eladhazan/LeanOptimization/actions/workflows/lean.yml/badge.svg)](https://github.com/eladhazan/LeanOptimization/actions/workflows/lean.yml)
-[Proofs](LeanOptimization) · [Book compatibility](tests) · [Source audit](docs/Audit.md)
+**Optimization and online learning in Lean 4**
 
-**Lean 4 proofs of regret and convergence for first-order optimization.**
-The library depends on Mathlib. Its first applications are
-[Introduction to Online Convex Optimization](https://github.com/eladhazan/LeanOCO)
-and [Optimization for Machine Learning](https://github.com/eladhazan/LeanOptML).
-The [compatibility tests](tests) prove 147 original book statements at their
-exact Lean types.
+LeanRegret brings together a library of regret and convergence bounds and
+the Lean companions to two textbooks by Elad Hazan. Follow each book in order or explore a technique used by both.
+
+[Search the proofs](https://www.ehazan.com/LeanRegret/) · [Verify the results](docs/Verification.md) · [Contribute](CONTRIBUTING.md)
+
+| Read | Proof index | Lean import |
+| --- | --- | --- |
+| *Introduction to Online Convex Optimization*, version 3.0 | [Chapters 1–13](docs/LeanOCO/Book.md) | `import LeanOCO` |
+| *Optimization for Machine Learning*, version 1.0 | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
+| Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
+| Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
+
+For example, [OCO Theorem 3.1](LeanOCO/Chapter03/OGD.lean#L115) gives an
+online gradient descent bound with coefficient $3/2$. That estimate suffices for
+[OptML Theorem 4.2](LeanOptML/Chapter04.lean#L69), which uses $3$.
+The [common proof](LeanOptimization/FirstOrder/Convex.lean#L83) tracks a fixed
+comparator before taking the infimum. Both books retain their original notation
+and theorem names.
+
+## Use LeanRegret
+
+With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
+`lake update LeanRegret` and import the collection you need.
+
+```toml
+[[require]]
+name = "LeanRegret"
+git = "https://github.com/eladhazan/LeanRegret.git"
+rev = "v1.0.0"
+```
+
+## Build and check
+
+Use [elan](https://lean-lang.org/install/), Git, Bash 4 or later, and Python 3.10+.
+From the checkout root run
+
+```sh
+bash scripts/check.sh
+```
+
+The default target compiles both books and the shared library. The script also
+checks the declaration types against the original editions, audits axioms,
+tests the proof links and replays the compiled proofs with Lean's kernel.
+See the [verification guide](docs/Verification.md) for the scope of these checks.
+
+For just the shared mathematics, run `lake build LeanRegret`. Existing
+`LeanOptimization` imports continue to work. The shared library uses Mathlib.
+The books also use [Lemmata](https://github.com/ZIB-IOL/lemmata) for
+Frank–Wolfe. The [manifest](lake-manifest.json) pins the external dependencies.
+
+```lean
+import LeanRegret
+open LeanOptimization
+
+#check IsProjectedRun.convex_regret
+#check Sampling.ControlRun.gap
+#check OnlineNewton.Run.regret_logdet
+```
+
+## Shared results
 
 | Topic | What the proofs share | Start here |
 |---|---|---|
@@ -164,48 +217,12 @@ play the mean error paired with $x_2-0$ is $-2$. With weights $1,2,3$
 the expected gap is $49/72$, exceeding the proposed bound of $1/2$.
 This explains why the proof checks the pairing at the random query.
 
-## Check the proofs
+## Contributing
 
-Install [Lean via elan](https://lean-lang.org/install/), Git and Bash.
-The 0.2.0 release candidate pins Lean 4.35.0 and the Mathlib revision shared by the books.
+A contribution can begin with a new inequality, a simpler proof, a book example
+or a correction to a hypothesis. Start with [the contributor guide](CONTRIBUTING.md).
+The [source audit](docs/Audit.md) describes the original results and the
+[verification guide](docs/Verification.md) explains the combined checks.
 
-```sh
-git clone https://github.com/eladhazan/LeanOptimization.git
-cd LeanOptimization
-bash scripts/check.sh
-```
-
-The check builds the library, audits declarations for unexpected axioms,
-verifies 42 proof dependencies and replays
-the compiled modules with `leanchecker`. It also checks the three-round
-counterexample. The only permitted axioms are
-`propext`, `Classical.choice` and `Quot.sound`.
-
-```lean
-import LeanOptimization
-open LeanOptimization
-
-#check IsProjectedRun.weighted
-#check IsProjectedRun.strong_observed
-#check lazy_iff_leader
-#check Adaptive.OracleModel.full
-#check OnlineToBatch.bounded_confidence
-#check Sampling.ControlRun.gap
-#check OnlineNewton.Run.regret_logdet
-#print axioms Adaptive.OracleModel.diagonal
-```
-
-For the separate two-book test, run `bash scripts/check_books.sh` with
-Python 3.10 or later. It uses temporary pinned sources, reproduces the
-[inventory](docs/audit-snapshot.json) and compiles [the original theorem
-types](tests). Neither book needs to change to run this test.
-
-## Scope and credits
-
-The [audit](docs/Audit.md) records the source revisions, assumptions and
-migration checks. Book-specific names, numbering and exposition live in
-the book repositories. Only Mathlib is needed to import the library.
-
-Developed from Elad Hazan’s two textbooks with assistance from OpenAI Codex.
-The original library code is distributed under [Apache 2.0](LICENSE).
-External dependencies and the two books retain their own terms.
+Developed from Elad Hazan’s textbooks with assistance from OpenAI Codex.
+See [provenance and licensing](NOTICE.md) for the source revisions and scope.

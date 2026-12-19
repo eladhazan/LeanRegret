@@ -1,6 +1,6 @@
 # First-order methods in LeanOCO and LeanOptML
 
-**Source audit · 19 December 2026.** Both books use Lean 4.35.0. [LeanOptML at 88bf80d][ml] pins [LeanOCO at 47fa365][oco]. The first shared target is a projected gradient bound that keeps each observed squared gradient until the last step of the argument.
+**Source audit · 19 December 2026.** Both books use Lean 4.35.0. [LeanOptML at 88bf80d][ml] pins [LeanOCO at 47fa365][oco]. The [common projected gradient estimate](../LeanOptimization/FirstOrder/Weighted.lean) retains each observed squared gradient until the final step of the argument.
 
 ## Reuse today
 
@@ -15,17 +15,51 @@ The two root imports reach 203 distinct project modules. Eleven LeanOptML files 
 
 These counts include private declarations and each root file. The inventory follows project imports from both roots and excludes third-party sources and standalone audit programs. It counts source declarations before Lean generates additional theorems. No uses of the scanned markers, including `sorry`, `admit`, `axiom` and `native_decide`, appeared outside comments and strings. This is a lexical check. The [OCO][ocheck] and [OptML][mcheck] checks separately audit axiom dependencies and replay compiled modules.
 
-## What the shared proof must preserve
+## What the kernel checked
+
+Both pinned projects built with Lean 4.35.0. The [combined axiom
+audit](../tests/BookAudit.lean) checked 2,662 public declarations in the
+two namespaces. All their axiom dependencies fall within `propext`,
+`Classical.choice` and `Quot.sound`.
+
+| Source of the declaration | Public Lean theorem declarations |
+|---|---:|
+| LeanOCO root | 1,494 |
+| Additional MAX-CUT module imported by LeanOptML | 28 |
+| LeanOptML | 356 |
+| **Distinct total** | **1,878** |
+
+These counts include Lean-generated lemmas such as equations for definitions.
+The six shared results that LeanOptML audits separately already occur in
+LeanOCO. Each is counted once. An axiom audit establishes what the formal
+proofs rely on. Checking agreement with the books requires reading their
+statements and assumptions.
+
+## Results of the first migration test
+
+The [compatibility file](../tests/Books.lean) reads the exact types of ten
+declarations with Lean’s `type_of%` and proves them from the new library.
+The ten comprise seven LeanOCO statements (including fixed-comparator and
+infimum variants) and three LeanOptML statements. They cover seven numbered
+results. Two additional equivalences check the old and new trajectory
+specifications and the quadratic mirror descent interpretation. A final test
+uses OptML’s supporting-vector lemma with Mathlib strong convexity.
+
+The [axiom audit](../Audit.lean) also follows the proof dependencies of six
+bounds back to the same weighted inequality. This catches a future change
+that replaces a shared argument with separate proofs of the same conclusions.
+
+## What the shared proof preserves
 
 | Source statements | Reuse and mathematical test |
 |---|---|
 | [Projection][projection] and [OGD][ogd] | Accept an actual closest point on a convex set. Require closedness and completeness only when constructing the projection. Check a fixed comparator before passing to an infimum. |
 | [OCO 3.1][ordinary] and [OptML 4.2][ordinaryml] | Keep the OCO coefficient $3/2$ for the horizon-free schedule. OptML weakens it to $3$. Keep the subgradient condition local to each play. |
 | [OCO 3.3][strong] and [OptML 4.4][strongml] | Keep the intermediate bound $\sum_{t=1}^T \lVert g_t\rVert^2/(2\alpha t)$. Introduce a uniform gradient bound only for the logarithmic corollary. Neither step needs a diameter. |
-| [OCO 2.10][average] and [OCO 3.4][sgd] | Combine weights proportional to $t$ and steps $2/(\alpha(t+1))$ with the stochastic proof. For an $\alpha$-strongly convex objective, test the expected gap bound $2G^2/(\alpha(T+1))$ under a second-moment bound and centered, integrable error pairings. Average pre-update plays. |
+| [OCO 2.10][average] and [OCO 3.4][sgd] | Combine weights proportional to $t$ and steps $2/(\alpha(t+1))$ with the stochastic proof. For an $\alpha$-strongly convex objective, the new proof gives the expected gap bound $2G^2/(\alpha(T+1))$ under a second-moment bound and centered, integrable error pairings. Average pre-update plays. |
 | [OptML supporting vectors][support] and [quadratic mirror descent][mirror] | Check the strong lower model at a boundary point. Compare the *trajectories* of fixed-step quadratic mirror descent and projected gradient descent using the same initialization. |
 
-The table uses one-based rounds. In both Lean trajectories the first play is `x 0`. The stochastic target combines two arguments from the books. Each row specifies an acceptance test for migration.
+The table uses one-based rounds. In both Lean trajectories the first play is `x 0`. The stochastic proof combines two arguments from the books. The [noise example](../examples/DependentNoise.lean) shows why a zero unconditional mean error would be insufficient.
 
 ## Further checks in priority order
 
@@ -49,6 +83,21 @@ python3 scripts/audit_sources.py "$work/oco" "$work/optml" > "$work/inventory.js
 diff -u docs/audit-snapshot.json "$work/inventory.json"
 ```
 
+For the optional full axiom audit, build both root modules inside the
+pinned OptML environment. This uses its locked LeanOCO dependency. The
+following commands continue from the previous block.
+
+```sh
+audit="$PWD/tests/BookAudit.lean"
+(
+  cd "$work/optml"
+  lake exe cache get
+  lake build LeanOCO LeanOptML
+  lake env lean "$audit"
+)
+```
+
+The regular CI job only builds the subset needed by the first-order tests.
 Add `--modules` to the [script](../scripts/audit_sources.py) to list imports and declaration counts per module. The [snapshot](audit-snapshot.json) records counts and hashes of sorted module names and source digests. Text is normalized to LF with trailing whitespace at end of file removed.
 
 [ml]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/lakefile.toml

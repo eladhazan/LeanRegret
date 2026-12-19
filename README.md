@@ -60,6 +60,17 @@ term exactly. For convex losses the distance term is bounded using $D$.
 For stochastic gradients, include the error pairing in $r_t$ and integrate
 the inequality after summation.
 
+## Why the stochastic assumption matters
+
+Suppose we weaken the noise assumption to $\mathbb E[g_t-\nabla f(x_t)]=0$
+at each time. The [three-round counterexample](examples/DependentNoise.lean)
+uses $f(x)=x^2/2$, $x_1=0$ and a single fair sign $s$ as the gradient
+in every round. The plays are $0,-s,-5s/3$. The mean error vanishes
+at each time and every sampled squared norm is one. But at the second
+play the mean error paired with $x_2-0$ is $-2$. With weights $1,2,3$
+the expected gap is $49/72$, exceeding the proposed bound of $1/2$.
+This explains why the proof checks the pairing at the random query.
+
 ## Check the proofs
 
 Install [Lean via elan](https://lean-lang.org/install/), Git and Bash.
@@ -73,7 +84,8 @@ bash scripts/check.sh
 
 The check builds the library, audits declarations for unexpected axioms,
 checks that all six bounds depend on the common inequality and replays
-the compiled modules with `leanchecker`. The only permitted axioms are
+the compiled modules with `leanchecker`. It also checks the three-round
+counterexample. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
 
 ```lean

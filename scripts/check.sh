@@ -8,3 +8,4 @@ lake exe cache get "${imports[@]}"
 lake build
 lake env lean -DwarningAsError=true Audit.lean
 LEAN_NUM_THREADS=2 lake env leanchecker -v LeanOptimization
+lake env lean -DwarningAsError=true examples/DependentNoise.lean

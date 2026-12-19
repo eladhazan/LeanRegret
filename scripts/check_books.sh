@@ -12,16 +12,7 @@ if [[ $# == 0 ]]; then
   git init -q "$ml"
   git -C "$ml" fetch -q --depth 1 https://github.com/eladhazan/LeanOptML.git "$ml_rev"
   git -C "$ml" checkout -q --detach FETCH_HEAD
-  (
-    cd "$ml"
-    lake env true
-    # Cache only dependencies of the modules reached by the compatibility tests.
-    mapfile -t imports < <(awk '/^(public )?import Mathlib[.]/ {print $NF}' \
-      LeanOptML/{Chapter04,StrongConvexity}.lean \
-      .lake/packages/LeanOCO/LeanOCO/{Basic,Chapter02/{Averaging,Polyak,Projection},Chapter03/{LowerBound,MeasureLowerBound,MeasureSGD,OGD,RandomWalk,SGD},Chapter05/{Bregman,Euclidean,MirrorDescent},Chapter06/Bandit}.lean | sort -u)
-    lake exe cache get "${imports[@]}"
-    lake build LeanOptML.Chapter04 LeanOptML.StrongConvexity LeanOCO.Chapter02.Averaging LeanOCO.Chapter05.Euclidean
-  )
+  (cd "$ml" && lake env true)
 else
   ml=$(realpath "$1")
 fi
@@ -30,6 +21,26 @@ test "$(git -C "$ml" rev-parse HEAD)" = "$ml_rev"
 test "$(git -C "$oco" rev-parse HEAD)" = "$oco_rev"
 python3 scripts/audit_sources.py "$oco" "$ml" > "$work/inventory.json"
 diff -u docs/audit-snapshot.json "$work/inventory.json"
+# Lean resolves the whole Mathlib namespace in a single package directory.
+# Populate that directory with all the book dependencies used in this test.
+files=(
+  "$ml"/LeanOptML/{Chapter04,StrongConvexity}.lean
+  "$oco"/LeanOCO/Basic.lean
+  "$oco"/LeanOCO/Chapter02/{Averaging,Polyak,Projection}.lean
+  "$oco"/LeanOCO/Chapter03/{LowerBound,MeasureLowerBound,MeasureSGD,OGD,RandomWalk,SGD}.lean
+  "$oco"/LeanOCO/Chapter05/{Bregman,Euclidean,MirrorDescent}.lean
+  "$oco"/LeanOCO/Chapter06/Bandit.lean
+)
+mapfile -t imports < <(awk '/^(public )?import Mathlib[.]/ {print $NF}' "${files[@]}" | sort -u)
+lake exe cache get "${imports[@]}"
+if [[ $# == 0 ]]; then
+  (
+    cd "$ml"
+    lake exe cache get "${imports[@]}"
+    lake build LeanOptML.Chapter04 LeanOptML.StrongConvexity \
+      LeanOCO.Chapter02.Averaging LeanOCO.Chapter05.Euclidean
+  )
+fi
 # Only the integration test sees the books. Lake resolves Mathlib in the library.
 export LEAN_PATH="$ml/.lake/build/lib/lean:$oco/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}"
 lake env lean -DwarningAsError=true tests/Books.lean

@@ -9,9 +9,9 @@ the Lean companions to two textbooks by Elad Hazan. Follow each book in order or
 
 | Read | Proof index | Lean import |
 | --- | --- | --- |
-| *Introduction to Online Convex Optimization*, version 3.0 | [Chapters 1–13](docs/LeanOCO/Book.md) | `import LeanOCO` |
+| [*Introduction to Online Convex Optimization*, Version 3.0 (PDF)](https://www.ehazan.com/oco/OCO-v3.0.pdf) | [Chapters 1–13](docs/LeanOCO/Book.md) | `import LeanOCO` |
 | Forthcoming OCO chapter | [14. Regret minimization with an oracle](docs/LeanOCO/OracleRegret.md) | `import LeanOCO.OracleRegret` |
-| *Optimization for Machine Learning*, version 1.0 | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
+| [*Optimization for Machine Learning*, Version 1.0 (PDF)](https://www.ehazan.com/optml/OptML-v1.0.pdf) | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
 | Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
 | Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
 

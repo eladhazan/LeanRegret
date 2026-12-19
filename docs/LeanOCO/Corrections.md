@@ -4,7 +4,7 @@
 
 [Resolved in the revised manuscript](#resolved-in-the-revised-manuscript) · [Outstanding issues](#outstanding-issues) · [Proof index](Book.md)
 
-Numbering follows the revised manuscript. The [numbering changes](Book.md#numbering-changes) give the corresponding references in the [public PDF, arXiv v3](https://arxiv.org/pdf/1909.05207v3). That PDF contains the earlier text of Chapters 1–13. An item stays open until the manuscript addresses it, even if Lean already verifies a proposed fix.
+Numbering follows [Version 3.0](https://www.ehazan.com/oco/OCO-v3.0.pdf). The [numbering changes](Book.md#numbering-changes) give the corresponding references in the [earlier arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). That PDF contains the earlier text of Chapters 1–13. An item stays open until the manuscript addresses it, even if Lean already verifies a proposed fix.
 
 ## Resolved in the revised manuscript
 

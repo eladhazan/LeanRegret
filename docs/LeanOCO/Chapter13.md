@@ -1,6 +1,6 @@
 # Blackwell approachability and online convex optimization
 
-[Hazan, *Introduction to Online Convex Optimization*, Chapter 13, pp. 207–218 (arXiv v3)](https://arxiv.org/pdf/1909.05207v3#page=229) · [Lean sources](../../LeanOCO/Chapter13)
+[Chapter 13 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=227) · [Lean sources](../../LeanOCO/Chapter13)
 
 Algorithm numbers follow the [revised manuscript](Book.md#numbering-changes).
 

@@ -1,6 +1,6 @@
 # Learning in changing environments
 
-[Hazan, *Introduction to Online Convex Optimization*, Chapter 10, pp. 169–182](https://arxiv.org/pdf/1909.05207v3#page=191) · [Lean sources](../../LeanOCO/Chapter10)
+[Chapter 10 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=189) · [Lean sources](../../LeanOCO/Chapter10)
 
 ## Dynamic regret
 

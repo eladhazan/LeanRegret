@@ -1,6 +1,6 @@
 # Boosting and regret
 
-[Hazan, *Introduction to Online Convex Optimization*, Chapter 11, pp. 185–192](https://arxiv.org/pdf/1909.05207v3#page=207) · [Lean sources](../../LeanOCO/Chapter11)
+[Chapter 11 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=205) · [Lean sources](../../LeanOCO/Chapter11)
 
 ## Definition 11.1 and the sampling model
 

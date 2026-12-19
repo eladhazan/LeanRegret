@@ -1,6 +1,6 @@
 # Online boosting
 
-[Chapter 12 in arXiv v3, pp. 195–205](https://arxiv.org/pdf/1909.05207v3#page=217) · [Weak learners](../../LeanOCO/Chapter12/Weak.lean) · [Smooth regret](../../LeanOCO/Chapter12/Regret.lean) · [Extension](../../LeanOCO/Chapter12/Extension.lean) · [Algorithm 36](../../LeanOCO/Chapter12/OneCall.lean#L45) · [Algorithm 37](../../LeanOCO/Chapter12/Boost.lean) · [Moreau smoothing](../../LeanOCO/Chapter12/Moreau.lean)
+[Chapter 12 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=215) · [Weak learners](../../LeanOCO/Chapter12/Weak.lean) · [Smooth regret](../../LeanOCO/Chapter12/Regret.lean) · [Extension](../../LeanOCO/Chapter12/Extension.lean) · [Algorithm 36](../../LeanOCO/Chapter12/OneCall.lean#L45) · [Algorithm 37](../../LeanOCO/Chapter12/Boost.lean) · [Moreau smoothing](../../LeanOCO/Chapter12/Moreau.lean)
 
 The revised manuscript adds [one-call boosting](#boosting-with-a-single-weak-learner) and a [two-expert example](#two-experts-and-independent-copies) in §§12.2.1–12.2.2. Numbers follow the [revised manuscript](Book.md#numbering-changes).
 

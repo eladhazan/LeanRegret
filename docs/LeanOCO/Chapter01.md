@@ -1,6 +1,8 @@
 # Learning from expert advice
 
-[§1.3 of the book](https://arxiv.org/pdf/1909.05207v3#page=30) studies how much a learner loses relative to the best fixed expert. Lean indexes rounds from zero. The experts form a finite nonempty type. In the randomized statements the feedback table is fixed, and the learner draws from the current distribution at each round.
+[Chapter 1 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=25)
+
+[§1.3 of the book](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=32) studies how much a learner loses relative to the best fixed expert. Lean indexes rounds from zero. The experts form a finite nonempty type. In the randomized statements the feedback table is fixed, and the learner draws from the current distribution at each round.
 
 ## The deterministic lower bound
 

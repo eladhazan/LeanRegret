@@ -1,6 +1,6 @@
 # The exact AdaGrad coefficient
 
-[Hazan, *Introduction to Online Convex Optimization*, §5.6, pp. 92–96](https://arxiv.org/pdf/1909.05207v3#page=114) · [Diagonal proof](../../LeanOCO/Chapter05/DiagonalSharp.lean) · [Full-matrix proof](../../LeanOCO/Chapter05/FullSharp.lean)
+[Section 5.6 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=112) · [Diagonal proof](../../LeanOCO/Chapter05/DiagonalSharp.lean) · [Full-matrix proof](../../LeanOCO/Chapter05/FullSharp.lean)
 
 **For Algorithm 19 with a fixed normalized learning rate $\rho>0$, the smallest uniform coefficient is**
 

@@ -1,6 +1,6 @@
 # Regularization
 
-[Hazan, *Introduction to Online Convex Optimization*, §§5.1–5.4](https://arxiv.org/pdf/1909.05207v3#page=94) · [Lean sources](../../LeanOCO/Chapter05)
+[Chapter 5 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=93) · [Lean sources](../../LeanOCO/Chapter05)
 
 The notes use the book's one-based rounds. Lean starts at zero. Write $g_t$ for the subgradient used by the learner and $R_T(u)=\sum_{t=1}^T(f_t(x_t)-f_t(u))$. A regret statement against a fixed $u$ uses only the supporting inequalities at the plays and that comparator.
 

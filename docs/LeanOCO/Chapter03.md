@@ -1,6 +1,6 @@
 # Projection and first-order methods
 
-[Chapter 2, pp. 20–21](https://arxiv.org/pdf/1909.05207v3#page=42) · [Chapter 3, pp. 42–49](https://arxiv.org/pdf/1909.05207v3#page=64) · [Lean sources](../../LeanOCO/Chapter03)
+[Chapter 3 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=65) · [Lean sources](../../LeanOCO/Chapter03)
 
 ## Theorems 2.1 and 2.2
 
@@ -26,8 +26,8 @@ For the deterministic bounds, $\lVert g_t\rVert\le G$, and the losses satisfy th
 
 | Result | Step size | Regret bound |
 | --- | --- | --- |
-| [Theorem 3.1](https://arxiv.org/pdf/1909.05207v3#page=65), convex losses and diameter at most $D$ | $D/(G\sqrt t)$ | $3GD\sqrt T/2$ |
-| [Theorem 3.3](https://arxiv.org/pdf/1909.05207v3#page=69), $\alpha$-strongly convex losses | $1/(\alpha t)$ | $G^2(1+\log T)/(2\alpha)$ |
+| [Theorem 3.1](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=67), convex losses and diameter at most $D$ | $D/(G\sqrt t)$ | $3GD\sqrt T/2$ |
+| [Theorem 3.3](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=70), $\alpha$-strongly convex losses | $1/(\alpha t)$ | $G^2(1+\log T)/(2\alpha)$ |
 
 In the second row, the term $\alpha\lVert u-x_t\rVert^2/2$ in the lower model cancels the growth of the inverse step size.
 
@@ -35,7 +35,7 @@ In the second row, the term $\alpha\lVert u-x_t\rVert^2/2$ in the lower model ca
 
 ## Theorem 3.2 and the random-walk estimate
 
-[The book's proof sketch](https://arxiv.org/pdf/1909.05207v3#page=67) leaves the random-walk calculation as an exercise. The [lower bound](../../LeanOCO/Chapter03/LowerBound.lean) uses one dimension, with $K=[-D/2,D/2]$ and $f_t(x)=G\epsilon_t x$ for independent fair signs. A strategy maps past signs to the next feasible play. Its loss has expectation zero by cancellation of the two branches. The best endpoint in hindsight has loss $-DG\lvert S_T\rvert/2$ for $S_T=\sum_{t=1}^T\epsilon_t$.
+[The book's proof sketch](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=69) leaves the random-walk calculation as an exercise. The [lower bound](../../LeanOCO/Chapter03/LowerBound.lean) uses one dimension, with $K=[-D/2,D/2]$ and $f_t(x)=G\epsilon_t x$ for independent fair signs. A strategy maps past signs to the next feasible play. Its loss has expectation zero by cancellation of the two branches. The best endpoint in hindsight has loss $-DG\lvert S_T\rvert/2$ for $S_T=\sum_{t=1}^T\epsilon_t$.
 
 [RandomWalk.lean](../../LeanOCO/Chapter03/RandomWalk.lean) evaluates the second and fourth moments as $T$ and $3T^2-2T$. For $z=\lvert S_T\rvert$ and $y=\sqrt{3T}$, expand $z(z-y)^2(z+2y)\ge0$ to get
 
@@ -53,7 +53,7 @@ Fixing the learner’s random seed gives a deterministic causal strategy. [Measu
 
 ## Algorithm 9 and Theorem 3.4
 
-[SGD.lean](../../LeanOCO/Chapter03/SGD.lean) formalizes [the stochastic result](https://arxiv.org/pdf/1909.05207v3#page=71) on finite weighted spaces of trajectories. At every round, group outcomes by the queried point. Within each group the weighted errors of the stochastic gradients sum to zero. This encodes conditional unbiasedness without any division by zero-probability events.
+[SGD.lean](../../LeanOCO/Chapter03/SGD.lean) formalizes [the stochastic result](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=72) on finite weighted spaces of trajectories. At every round, group outcomes by the queried point. Within each group the weighted errors of the stochastic gradients sum to zero. This encodes conditional unbiasedness without any division by zero-probability events.
 
 The proof retains the realized squared gradient norms until taking expectations. Only $\mathbb E\lVert\tilde g_t\rVert^2\le G^2$ is needed. With $T\ge1$, the projected updates use $D/(G\sqrt t)$, and Jensen's inequality for the average of the pre-update plays gives
 

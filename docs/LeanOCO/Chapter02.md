@@ -1,6 +1,6 @@
 # Convex optimization
 
-[Chapter 2, pp. 19–36](https://arxiv.org/pdf/1909.05207v3#page=41) · [Lean sources](../../LeanOCO/Chapter02)
+[Chapter 2 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=41) · [Lean sources](../../LeanOCO/Chapter02)
 
 The statements use the book's upper and lower quadratic models. Lower model parameter zero is the subgradient inequality. Positive $\alpha$ gives strong convexity, and the upper model uses smoothness parameter $\beta$. [Theorems 2.1 and 2.2](Chapter03.md#theorems-21-and-22) supply projection geometry and constrained optimality.
 

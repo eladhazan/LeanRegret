@@ -1,6 +1,6 @@
 # Bandit convex optimization
 
-[Hazan, *Introduction to Online Convex Optimization*, Chapter 6, pp. 101–119](https://arxiv.org/pdf/1909.05207v3#page=123) · [Lean sources](../../LeanOCO/Chapter06) · [Statement checks](Corrections.md)
+[Chapter 6 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=123) · [Lean sources](../../LeanOCO/Chapter06) · [Statement checks](Corrections.md)
 
 The proofs compare the loss of the actual queries with a fixed comparator. For a loss sequence fixed before sampling, the comparator may be chosen in hindsight. The finite-arm algorithms sum over the sampling tree. FKM uses nested integrals over fresh directions. SCRiBLe uses a probability law on trajectories, with its sampling and integrability assumptions spelled out below.
 

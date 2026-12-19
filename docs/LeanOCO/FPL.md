@@ -1,6 +1,6 @@
 # Follow the perturbed leader
 
-[Hazan, *Introduction to Online Convex Optimization*, §5.5, pp. 83–90](https://arxiv.org/pdf/1909.05207v3#page=105) · [Algorithms 16–17](../../LeanOCO/Chapter05/FPL.lean) · [Upper bound](../../LeanOCO/Chapter05/FPLSharp.lean) · [Matching example](../../LeanOCO/Chapter05/FPLExample.lean)
+[Section 5.5 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=104) · [Algorithms 16–17](../../LeanOCO/Chapter05/FPL.lean) · [Upper bound](../../LeanOCO/Chapter05/FPLSharp.lean) · [Matching example](../../LeanOCO/Chapter05/FPLExample.lean)
 
 ## Theorem 5.8 and Corollary 5.9
 

@@ -1,6 +1,6 @@
 # Second-order methods
 
-[Chapter 4, pp. 59–66](https://arxiv.org/pdf/1909.05207v3#page=81) · [Lean sources](../../LeanOCO/Chapter04)
+[Chapter 4 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=77) · [Lean sources](../../LeanOCO/Chapter04)
 
 The notes count from round one. Lean counts from zero. Exponentially weighted online optimization uses a volume comparison for $T>1$. For the online Newton step, the data-dependent bound holds for any horizon and the logarithmic bound below holds for $T\ge4$.
 

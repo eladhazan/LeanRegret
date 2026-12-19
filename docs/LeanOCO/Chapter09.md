@@ -1,6 +1,6 @@
 # Learning theory and generalization
 
-[Hazan, *Introduction to Online Convex Optimization*, Chapter 9, pp. 151–167](https://arxiv.org/pdf/1909.05207v3#page=173) · [Lean sources](../../LeanOCO/Chapter09)
+[Chapter 9 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=171) · [Lean sources](../../LeanOCO/Chapter09)
 
 For a predictor $h$ and labeled example $z=(x,y)$, write $L(h)=\mathbb E_z\ell(h,z)$. The proofs of Theorems 9.4, 9.5, 9.7 and 9.9 work on general probability spaces under the hypotheses below. A second set of proofs uses a [finite law](../../LeanOCO/Chapter09/Law.lean) with independent draws and allows examples of mass zero. The data support can be finite even when the hypothesis class is infinite.
 

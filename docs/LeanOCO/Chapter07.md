@@ -1,8 +1,10 @@
 # Projection-free algorithms
 
+[Chapter 7 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=143)
+
 ## Offline conditional gradient
 
-[Section 7.3, pp. 126–130](https://arxiv.org/pdf/1909.05207v3#page=148) · [Algorithm 25 and Theorem 7.1](../../LeanOCO/Chapter07/Offline.lean) · [Lemma 7.2](../../LeanOCO/Chapter07/OfflineRate.lean)
+[Section 7.3](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=146) · [Algorithm 25 and Theorem 7.1](../../LeanOCO/Chapter07/Offline.lean) · [Lemma 7.2](../../LeanOCO/Chapter07/OfflineRate.lean)
 
 For a convex feasible set of diameter at most $D$, take any feasible comparator $u$ and write $h_t=f(x_t)-f(u)$. With step size $\sigma_t=\min(1,2/t)$ the linear oracle and the smoothness inequality give
 
@@ -52,7 +54,7 @@ For Algorithm 26, use Algorithm 25's step sizes, including the initial full step
 
 ## Online conditional gradient
 
-[Hazan, *Introduction to Online Convex Optimization*, §7.5, pp. 133–136](https://arxiv.org/pdf/1909.05207v3#page=155) · [Lean declarations](../../LeanOCO/Chapter07/OnlineConditionalGradient.lean)
+[Section 7.5](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=152) · [Lean declarations](../../LeanOCO/Chapter07/OnlineConditionalGradient.lean)
 
 ### Algorithm 27
 

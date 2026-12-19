@@ -52,7 +52,27 @@ run_cmd do
     (``OnlineToBatch.expected_average, ``OnlineToBatch.expected_random_iterate),
     (``OnlineToBatch.tail, ``centerMass_gap),
     (``OnlineToBatch.bounded_confidence, ``OnlineToBatch.tail),
-    (``OnlineToBatch.bounded_confidence, ``OnlineToBatch.BoundedNoise.weighted_mgf)]
+    (``OnlineToBatch.bounded_confidence, ``OnlineToBatch.BoundedNoise.weighted_mgf),
+    (``OnlineNewton.Run.regret_logdet, ``Adaptive.IsWeightedProjection.step),
+    (``OnlineNewton.Run.regret_logdet, ``OnlineNewton.leverage_with_square),
+    (``OnlineNewton.Run.regret_exp, ``OnlineNewton.Run.regret_logdet),
+    (``Newton.LocalModel.rate, ``Newton.LocalModel.progress),
+    (``Preconditioned.product_rate, ``Preconditioned.Step.contraction),
+    (``FrankWolfe.Run.inexact_rate, ``FrankWolfe.Run.progress),
+    (``FrankWolfe.Run.inexact_rate, ``FrankWolfe.rate_of_coefficient),
+    (``FrankWolfe.Run.certificate, ``FrankWolfe.unit_certificate),
+    (``Acceleration.IsRestarted.cost_bound, ``Acceleration.coupled_step),
+    (``Acceleration.expected, ``Acceleration.coupled_step),
+    (``Acceleration.IsFastRun.exact_bound, ``Acceleration.IsFastRun.defect),
+    (``VarianceReduction.epoch_pathwise, ``IsProjectedRun.pythagorean),
+    (``VarianceReduction.Model.geometric, ``VarianceReduction.IsMean.variance_identity),
+    (``VarianceReduction.Model.geometric, ``VarianceReduction.Model.contraction),
+    (``Sampling.ControlRun.budget, ``Acceleration.IsFastRun.inexact),
+    (``Sampling.ControlRun.budget, ``VarianceReduction.IsMean.variance_identity),
+    (``Sampling.ControlRun.budget, ``Sampling.resample),
+    (``Sampling.ControlRun.budget, ``Sampling.ControlRun.predictable),
+    (``FrankWolfe.Run.delayed_rate, ``FrankWolfe.Run.inexact_rate),
+    (``FrankWolfe.Run.delayed_rate, ``FrankWolfe.Run.delay_distance)]
   for (name, dep) in shared do
     unless reliesOn env name dep do
       throwError "{name} no longer uses {dep}"

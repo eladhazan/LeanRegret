@@ -32,6 +32,6 @@ def resolve(roots, tests):
 
 
 if __name__ == "__main__":
-    oco, ml, *tests = map(Path, sys.argv[1:])
-    targets, modules = resolve({"LeanOCO": oco, "LeanOptML": ml}, tests)
+    oco, ml, lemmata, *tests = map(Path, sys.argv[1:])
+    targets, modules = resolve({"LeanOCO": oco, "LeanOptML": ml, "Lemmata": lemmata}, tests)
     print(*targets, *modules, sep="\n")

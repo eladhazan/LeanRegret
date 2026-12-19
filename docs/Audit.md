@@ -46,9 +46,15 @@ universe parameters and hypotheses. The proof is then checked against it.
 | [Mirror descent and regularized leaders](../tests/Regularization.lean) | 29 | Equivalence of the two leader and lazy trajectory specifications |
 | [Adaptive metrics](../tests/Adaptive.lean) | 23 | Diagonal and full trajectory equivalences |
 | [Online to batch](../tests/OnlineToBatch.lean) | 8 | Martingale, sampling and expected-risk reductions |
+| [Online Newton](../tests/OnlineNewton.lean) | 36 | Recursion and trajectory equivalence |
+| [Local Newton](../tests/LocalNewton.lean) | 14 | Damping and preconditioner comparisons |
+| [Frank–Wolfe](../tests/FrankWolfe.lean) | 13 | Unit schedule and Lemmata iterates |
+| [Acceleration](../tests/Acceleration.lean) | 8 | Phase and restart recursions |
+| [Variance reduction](../tests/VarianceReduction.lean) | 6 | Finite sampling and constrained epochs |
+| **Total** | **147** | **Checked against the original revisions** |
 
 The [axiom audit](../Audit.lean) checks the public library for unexpected
-axioms. It also follows 22 proof dependencies. In particular the two
+axioms. It also follows 42 proof dependencies. In particular the two
 stochastic AdaGrad bounds must use both the common changing-metric
 inequality and the same expectation argument. The library itself has
 no dependency on either book.
@@ -95,6 +101,8 @@ public declarations loaded by the two book roots with the following commands.
 ```sh
 python3 scripts/compare_api.py LeanOCO /path/to/original/LeanOCO /path/to/pilot/LeanOCO
 python3 scripts/compare_api.py LeanOptML /path/to/original/LeanOptML /path/to/pilot/LeanOptML
+# Build the entire OCO dependency in both OptML checkouts first.
+python3 scripts/compare_api.py both /path/to/original/LeanOptML /path/to/pilot/LeanOptML
 ```
 
 The check reports additions and fails on removals or changes to the
@@ -102,6 +110,12 @@ elaborated types and universe parameters. It compares syntax and can flag
 even mathematically equivalent changes. It does not check definition bodies,
 proof links or text. Run each book’s proof checks and verify its index separately.
 Pin both dependencies to exact commits before testing the combined build.
+Run `lake build LeanOCO LeanOptML` in each OptML checkout so that both
+roots can be imported. From the pilot, `lake env lean /path/to/LeanOptimization/tests/BookUsage.lean`
+counts the public book theorems that depend directly or transitively on
+the library. This traversal includes dependencies of types and proofs.
+The [combined audit](../tests/BookAudit.lean) checks axiom dependencies
+in that same environment.
 
 ## Reproduce the inventory
 

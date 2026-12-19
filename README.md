@@ -7,7 +7,7 @@
 The library depends on Mathlib. Its first applications are
 [Introduction to Online Convex Optimization](https://github.com/eladhazan/LeanOCO)
 and [Optimization for Machine Learning](https://github.com/eladhazan/LeanOptML).
-The [compatibility tests](tests) prove 70 original book statements at their
+The [compatibility tests](tests) prove 147 original book statements at their
 exact Lean types.
 
 | Topic | What the proofs share | Start here |
@@ -18,6 +18,56 @@ exact Lean types.
 | AdaGrad | One changing-metric inequality for diagonal and full matrices, including singular cases | [Metric](LeanOptimization/Adaptive/Metric.lean) · [Fixed benchmarks](LeanOptimization/Adaptive/Benchmark.lean) |
 | Regret to convergence | Weighted averages, random iterates, random regret bounds and biased oracle errors | [Online to batch](LeanOptimization/Reductions/OnlineToBatch.lean) · [Oracle](LeanOptimization/Reductions/Oracle.lean) |
 | High probability | Weighted concentration for two dependent sampling gaps on one filtration | [Bounded noise](LeanOptimization/Reductions/Bounded.lean) |
+| Online Newton | Positive definite initial metrics, leverage costs and exp-concave losses | [Potential](LeanOptimization/SecondOrder/OnlineRun.lean) · [Regret](LeanOptimization/SecondOrder/OnlineNewton.lean) |
+| Local Newton | Two damping policies, inexact directions and changing preconditioners | [Local](LeanOptimization/SecondOrder/Local.lean) · [Preconditioned](LeanOptimization/SecondOrder/Preconditioned.lean) |
+| Conditional gradients | Clipped schedules with approximate or delayed oracles | [Frank–Wolfe](LeanOptimization/FrankWolfe/ConditionalGradient.lean) |
+| Acceleration | Coupled updates, last iterates, stochastic directions and restarts | [Fast](LeanOptimization/Acceleration/Fast.lean) · [Restart](LeanOptimization/Acceleration/Restart.lean) |
+| Variance reduction | Exact component variance, projected epochs and geometric contraction | [Estimator](LeanOptimization/VarianceReduction/Estimator.lean) · [SVRG](LeanOptimization/VarianceReduction/SVRG.lean) |
+
+## Combining acceleration and variance reduction
+
+For a finite sum with mean gradient $g$, sample a fresh uniform component $i$
+and use $d=g_i(x)-g_i(c)+g(c)$. The query $x$ and anchor $c$ may depend on
+earlier samples. Define
+
+$$
+V(c,x)=\mathbb E_i\lVert g_i(x)-g_i(c)\rVert^2-\lVert g(x)-g(c)\rVert^2.
+$$
+
+For the [coupled update](LeanOptimization/Acceleration/Fast.lean) with fixed
+initialization, a global supporting model and smoothness at most $L/2$,
+the [finite-sum theorem](LeanOptimization/Sampling/Accelerated.lean) gives
+
+$$
+(T+1)^2\,\mathbb E[f(y_T)-f(u)]
+\le 2L\lVert z_0-u\rVert^2+
+\frac{1}{L}\sum_{t=0}^{T-1}(t+2)^2\,\mathbb E[V(c_t,x_t)].
+$$
+
+Here $u$ is a minimizer, $T>0$ and $L>0$. [Resampling one letter](LeanOptimization/Sampling/Fresh.lean)
+proves centering against the dual iterate. Only the anchor rule requires
+an explicit timing assumption. The update itself implies that the query
+and dual point are chosen before the current sample. Constant offsets
+$g_i(x)=g(x)+b_i$ cancel exactly. In general, the accumulated weighted
+variance determines whether the bound gives acceleration.
+
+## What changes with the schedule
+
+* [Online Newton](LeanOptimization/SecondOrder/OnlineRun.lean) keeps the
+  terminal metric distance and half the sum of squared leverage scores
+  on the left of the log-determinant inequality.
+* [Frank–Wolfe](LeanOptimization/FrankWolfe/Schedule.lean) with
+  $\sigma_t=\min(1,2H/(t+1))$ admits $H>1/2$. The recurrence coefficient
+  $4H^2/(2H-1)$ improves on $4H$ for $H>1$.
+* [Restarted acceleration](LeanOptimization/Acceleration/Restart.lean) with
+  phase lengths $8\cdot 2^r$ gives $32LD^2/(N+8)^2$ at completed phases,
+  where $D$ is initial distance and $N$ counts gradients. Here $L$ is the
+  usual smoothness constant. The leading coefficient is minimal under the
+  two sufficient conditions of this restart proof.
+* [SVRG](LeanOptimization/VarianceReduction/SVRG.lean) with a uniform
+  pre-update next anchor halves the expected gap per epoch of length
+  $T\ge 64L/\alpha$ under quadratic growth, stationarity, support toward
+  the optimum and expected smoothness.
 
 ## Stochastic AdaGrad from regret
 
@@ -117,7 +167,7 @@ This explains why the proof checks the pairing at the random query.
 ## Check the proofs
 
 Install [Lean via elan](https://lean-lang.org/install/), Git and Bash.
-The package pins Lean 4.35.0 and the Mathlib revision shared by the books.
+The 0.2.0 release candidate pins Lean 4.35.0 and the Mathlib revision shared by the books.
 
 ```sh
 git clone https://github.com/eladhazan/LeanOptimization.git
@@ -126,7 +176,7 @@ bash scripts/check.sh
 ```
 
 The check builds the library, audits declarations for unexpected axioms,
-verifies 22 proof dependencies across the four topics and replays
+verifies 42 proof dependencies and replays
 the compiled modules with `leanchecker`. It also checks the three-round
 counterexample. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
@@ -140,6 +190,8 @@ open LeanOptimization
 #check lazy_iff_leader
 #check Adaptive.OracleModel.full
 #check OnlineToBatch.bounded_confidence
+#check Sampling.ControlRun.gap
+#check OnlineNewton.Run.regret_logdet
 #print axioms Adaptive.OracleModel.diagonal
 ```
 

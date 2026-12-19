@@ -7,3 +7,11 @@ public import LeanOptimization.Regularization.Leader
 public import LeanOptimization.Adaptive.Benchmark
 public import LeanOptimization.Reductions.Adaptive
 public import LeanOptimization.Reductions.Bounded
+public import LeanOptimization.SecondOrder.OnlineNewton
+public import LeanOptimization.SecondOrder.Local
+public import LeanOptimization.SecondOrder.Preconditioned
+public import LeanOptimization.FrankWolfe.ConditionalGradient
+public import LeanOptimization.Acceleration.Restart
+public import LeanOptimization.Acceleration.Stochastic
+public import LeanOptimization.VarianceReduction.SVRG
+public import LeanOptimization.Sampling.Accelerated

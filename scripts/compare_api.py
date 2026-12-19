@@ -5,15 +5,18 @@ from pathlib import Path
 
 
 def inventory(root, namespace):
-    source = """import BOOK
+    books = ("LeanOCO", "LeanOptML") if namespace == "both" else (namespace,)
+    imports = "\n".join(f"import {book}" for book in books)
+    condition = " || ".join(f"(`{book}).isPrefixOf name" for book in books)
+    source = """IMPORTS
 open Lean in
 run_cmd do
   let env ← getEnv
   for (name, info) in env.constants do
-    if (`BOOK).isPrefixOf name && !name.isInternal then
+    if (CONDITION) && !name.isInternal then
       let ty := (repr info.type).pretty 1000000 |>.replace "\\n" " "
       IO.println s!"API\\t{name}\\t{info.levelParams}\\t{ty}"
-""".replace("BOOK", namespace)
+""".replace("IMPORTS", imports).replace("CONDITION", condition)
     result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root, input=source,
                             text=True, stdout=subprocess.PIPE)
     if result.returncode:
@@ -32,7 +35,7 @@ run_cmd do
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("book", choices=["LeanOCO", "LeanOptML"])
+    parser.add_argument("book", choices=["LeanOCO", "LeanOptML", "both"])
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     args = parser.parse_args()

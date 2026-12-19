@@ -17,14 +17,20 @@ else
   ml=$(realpath "$1")
 fi
 oco="$ml/.lake/packages/LeanOCO"
+lemmata="$ml/.lake/packages/lemmata/lean"
+test "$(git -C "$lemmata" rev-parse HEAD)" = f6a79862b77d3a62cd086e99bfae23c05e3fbed8
 test "$(git -C "$ml" rev-parse HEAD)" = "$ml_rev"
 test "$(git -C "$oco" rev-parse HEAD)" = "$oco_rev"
 python3 scripts/audit_sources.py "$oco" "$ml" > "$work/inventory.json"
 diff -u docs/audit-snapshot.json "$work/inventory.json"
 # Lean resolves the whole Mathlib namespace in a single package directory.
 # Populate that directory with all the book dependencies used in this test.
-tests=(tests/Books.lean tests/Regularization.lean tests/Adaptive.lean tests/OnlineToBatch.lean)
-python3 scripts/book_imports.py "$oco" "$ml" "${tests[@]}" > "$work/modules"
+tests=(
+  tests/Books.lean tests/Regularization.lean tests/Adaptive.lean tests/OnlineToBatch.lean
+  tests/OnlineNewton.lean tests/LocalNewton.lean tests/FrankWolfe.lean
+  tests/Acceleration.lean tests/VarianceReduction.lean
+)
+python3 scripts/book_imports.py "$oco" "$ml" "$lemmata" "${tests[@]}" > "$work/modules"
 mapfile -t targets < <(grep '^Lean' "$work/modules")
 mapfile -t imports < <(grep '^Mathlib\.' "$work/modules")
 lake exe cache get "${imports[@]}"
@@ -36,7 +42,7 @@ if [[ $# == 0 ]]; then
   )
 fi
 # Only the integration tests see the books. Lake resolves Mathlib in the library.
-export LEAN_PATH="$ml/.lake/build/lib/lean:$oco/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}"
+export LEAN_PATH="$ml/.lake/build/lib/lean:$oco/.lake/build/lib/lean:$lemmata/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}"
 for test in "${tests[@]}"; do
   lake env lean -DwarningAsError=true "$test"
 done

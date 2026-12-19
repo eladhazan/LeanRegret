@@ -23,24 +23,20 @@ python3 scripts/audit_sources.py "$oco" "$ml" > "$work/inventory.json"
 diff -u docs/audit-snapshot.json "$work/inventory.json"
 # Lean resolves the whole Mathlib namespace in a single package directory.
 # Populate that directory with all the book dependencies used in this test.
-files=(
-  "$ml"/LeanOptML/{Chapter04,StrongConvexity}.lean
-  "$oco"/LeanOCO/Basic.lean
-  "$oco"/LeanOCO/Chapter02/{Averaging,Polyak,Projection}.lean
-  "$oco"/LeanOCO/Chapter03/{LowerBound,MeasureLowerBound,MeasureSGD,OGD,RandomWalk,SGD}.lean
-  "$oco"/LeanOCO/Chapter05/{Bregman,Euclidean,MirrorDescent}.lean
-  "$oco"/LeanOCO/Chapter06/Bandit.lean
-)
-mapfile -t imports < <(awk '/^(public )?import Mathlib[.]/ {print $NF}' "${files[@]}" | sort -u)
+tests=(tests/Books.lean tests/Regularization.lean tests/Adaptive.lean tests/OnlineToBatch.lean)
+python3 scripts/book_imports.py "$oco" "$ml" "${tests[@]}" > "$work/modules"
+mapfile -t targets < <(grep '^Lean' "$work/modules")
+mapfile -t imports < <(grep '^Mathlib\.' "$work/modules")
 lake exe cache get "${imports[@]}"
 if [[ $# == 0 ]]; then
   (
     cd "$ml"
     lake exe cache get "${imports[@]}"
-    lake build LeanOptML.Chapter04 LeanOptML.StrongConvexity \
-      LeanOCO.Chapter02.Averaging LeanOCO.Chapter05.Euclidean
+    lake build "${targets[@]}"
   )
 fi
-# Only the integration test sees the books. Lake resolves Mathlib in the library.
+# Only the integration tests see the books. Lake resolves Mathlib in the library.
 export LEAN_PATH="$ml/.lake/build/lib/lean:$oco/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}"
-lake env lean -DwarningAsError=true tests/Books.lean
+for test in "${tests[@]}"; do
+  lake env lean -DwarningAsError=true "$test"
+done

@@ -17,8 +17,10 @@ namespace LeanOptimization
 
 open Finset
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-variable {K : Set E} {T : ℕ} {x g : ℕ → E} {u : E} {f : E → ℝ} {α G : ℝ}
+section Barycenter
+
+variable {E : Type*} [AddCommGroup E] [Module ℝ E]
+variable {K : Set E} {T : ℕ} {x : ℕ → E} {f : E → ℝ}
 
 /-- Jensen's inequality expressed as a comparison with a fixed point.
 The nonnegative weights may have any strictly positive total mass. -/
@@ -32,6 +34,11 @@ theorem centerMass_gap (hf : ConvexOn ℝ K f) {w : ℕ → ℝ}
   simp only [centerMass, smul_eq_mul, Function.comp_apply] at hj
   simp only [mul_sub, sum_sub_distrib, ← sum_mul]
   exact sub_le_sub ((le_inv_mul_iff₀ hpos).mp hj) le_rfl
+
+end Barycenter
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {K : Set E} {T : ℕ} {x g : ℕ → E} {u : E} {f : E → ℝ} {α G : ℝ}
 
 /-- The pre-update iterates receive weights 1 through T. -/
 noncomputable def linearAverage (T : ℕ) (x : ℕ → E) : E :=

@@ -3,7 +3,7 @@ import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
 /-! Run after building the library. Check the public interface and ensure
-the high-level bounds still use the shared weighted proof. -/
+the main bounds still use the shared proofs. -/
 
 open Lean LeanOptimization
 
@@ -36,4 +36,24 @@ run_cmd do
   for name in bounds do
     unless reliesOn env name ``IsProjectedRun.weighted do
       throwError "{name} no longer uses the common weighted inequality"
-  logInfo m!"Audited LeanOptimization including {checked} theorems. All {bounds.length} bounds use the weighted inequality."
+  let shared := [
+    (``MirrorRun.regret_forward, ``mirror_step),
+    (``MirrorRun.regret_reverse, ``mirror_step),
+    (``LeaderRun.regret, ``LeaderRun.be_the_leader),
+    (``LeaderRun.regret, ``movement_bound),
+    (``Adaptive.OracleModel.full, ``Adaptive.IsFullRun.regret_le),
+    (``Adaptive.OracleModel.diagonal, ``Adaptive.IsDiagRun.regret_le),
+    (``Adaptive.OracleModel.full, ``Adaptive.IsMetricRun.regret_le_drift),
+    (``Adaptive.OracleModel.diagonal, ``Adaptive.IsMetricRun.regret_le_drift),
+    (``Adaptive.OracleModel.full, ``Oracle.expected),
+    (``Adaptive.OracleModel.diagonal, ``Oracle.expected),
+    (``Oracle.expected, ``centerMass_gap),
+    (``OnlineToBatch.random_iterate, ``OnlineToBatch.expected_random_iterate),
+    (``OnlineToBatch.expected_average, ``OnlineToBatch.expected_random_iterate),
+    (``OnlineToBatch.tail, ``centerMass_gap),
+    (``OnlineToBatch.bounded_confidence, ``OnlineToBatch.tail),
+    (``OnlineToBatch.bounded_confidence, ``OnlineToBatch.BoundedNoise.weighted_mgf)]
+  for (name, dep) in shared do
+    unless reliesOn env name dep do
+      throwError "{name} no longer uses {dep}"
+  logInfo m!"Audited {checked} LeanOptimization theorems and {bounds.length + shared.length} proof dependencies."

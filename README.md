@@ -1,20 +1,63 @@
 # LeanOptimization
 
 [![Lean checks](https://github.com/eladhazan/LeanOptimization/actions/workflows/lean.yml/badge.svg)](https://github.com/eladhazan/LeanOptimization/actions/workflows/lean.yml)
-[Proofs](LeanOptimization/FirstOrder) · [Book compatibility](tests/Books.lean) · [Source audit](docs/Audit.md)
+[Proofs](LeanOptimization) · [Book compatibility](tests) · [Source audit](docs/Audit.md)
 
-**One projected gradient inequality gives both regret and convergence bounds.**
-The Lean 4 proofs work in real inner product spaces. They keep the observed
-squared gradient norms until the last step, where a deterministic bound or
-a stochastic moment estimate can be used.
+**Lean 4 proofs of regret and convergence for first-order optimization.**
+The library depends on Mathlib. Its first applications are
+[Introduction to Online Convex Optimization](https://github.com/eladhazan/LeanOCO)
+and [Optimization for Machine Learning](https://github.com/eladhazan/LeanOptML).
+The [compatibility tests](tests) prove 70 original book statements at their
+exact Lean types.
 
-The library depends on Mathlib. Its first applications are [Introduction to
-Online Convex Optimization](https://github.com/eladhazan/LeanOCO) and
-[Optimization for Machine Learning](https://github.com/eladhazan/LeanOptML).
-The separate compatibility test imports the two books and gives fresh proofs
-of ten of their existing Lean statements at the original types.
+| Topic | What the proofs share | Start here |
+|---|---|---|
+| Projected descent | One weighted inequality for regret, deterministic descent and SGD | [Weighted](LeanOptimization/FirstOrder/Weighted.lean) |
+| Mirror descent | One projection step, with separate bounds for the two orientations of the Bregman divergence | [Mirror](LeanOptimization/Regularization/Mirror.lean) |
+| Follow the regularized leader | Prefix minimization, stability, and the precise equivalence with lazy mirror descent | [Leader](LeanOptimization/Regularization/Leader.lean) |
+| AdaGrad | One changing-metric inequality for diagonal and full matrices, including singular cases | [Metric](LeanOptimization/Adaptive/Metric.lean) · [Fixed benchmarks](LeanOptimization/Adaptive/Benchmark.lean) |
+| Regret to convergence | Weighted averages, random iterates, random regret bounds and biased oracle errors | [Online to batch](LeanOptimization/Reductions/OnlineToBatch.lean) · [Oracle](LeanOptimization/Reductions/Oracle.lean) |
+| High probability | Weighted concentration for two dependent sampling gaps on one filtration | [Bounded noise](LeanOptimization/Reductions/Bounded.lean) |
 
-## What the same proof gives
+## Stochastic AdaGrad from regret
+
+The [two convergence proofs](LeanOptimization/Reductions/Adaptive.lean)
+combine the same stochastic reduction with different pathwise regret bounds.
+Let $S_T$ be the positive semidefinite square root of the sum of the observed
+gradient outer products. For the diagonal variant take the square root after
+discarding off-diagonal entries. With step $D/\sqrt{2}$ and $T>0$,
+
+$$
+\mathbb E[f(\bar x_T)]-f(u)
+\le \frac{\sqrt{2}D}{T}\,\mathbb E[\operatorname{tr}(S_T)].
+$$
+
+Here $D$ bounds the Euclidean diameter for the full metric and the
+coordinatewise diameter for the diagonal one. The objective is convex.
+The oracle error paired with $x_t-u$ must have mean zero at every round.
+The proof requires integrability of these pairings, the output loss and
+the terminal trace. It retains the realized trace through integration.
+[Existence on compact sets](LeanOptimization/Adaptive/Benchmark.lean)
+is pathwise. A stochastic application must supply a valid random run.
+
+## A weighted confidence bound
+
+Write $W=\sum_t w_t>0$ and $V=\sum_t w_t^2$ for deterministic nonnegative
+weights. Suppose the weighted observed regret against $u$ is bounded by
+$B(\omega)$. If the population-minus-observed losses for both decisions
+and comparator are conditionally centered and bounded in absolute value
+by one, the weighted average has convex population risk at most
+
+$$
+L(u)+\frac{B(\omega)}{W}+\frac{\sqrt{8V\log(1/\delta)}}{W}
+$$
+
+except on a set of probability at most $\delta$, for $0<\delta\le1$.
+The proof controls the difference of the two gaps directly. They may use
+the same observation. With equal weights this gives $\sqrt{8\log(1/\delta)/T}$
+and implies the bound in OCO Theorem 9.5.
+
+## Projected descent
 
 The table uses one-based rounds. In Lean, `x 0` is the first decision, `g 0`
 is the first oracle response and `x T` is the final updated point.
@@ -36,7 +79,7 @@ $\sum_t \mathbb E\lVert g_t\rVert^2 \le TG^2$. The stochastic statements
 specify integrability and a centered error pairing at the actual query
 against a fixed comparator. They allow dependence across rounds.
 
-## The shared argument
+### The shared argument
 
 Fix a feasible comparator $u$ and write $d_t=\lVert x_t-u\rVert$.
 Suppose the quantity of interest $r_t$ satisfies
@@ -83,7 +126,7 @@ bash scripts/check.sh
 ```
 
 The check builds the library, audits declarations for unexpected axioms,
-checks that all six bounds depend on the common inequality and replays
+verifies 22 proof dependencies across the four topics and replays
 the compiled modules with `leanchecker`. It also checks the three-round
 counterexample. The only permitted axioms are
 `propext`, `Classical.choice` and `Quot.sound`.
@@ -94,20 +137,22 @@ open LeanOptimization
 
 #check IsProjectedRun.weighted
 #check IsProjectedRun.strong_observed
-#print axioms linearAverage_expected_bound
+#check lazy_iff_leader
+#check Adaptive.OracleModel.full
+#check OnlineToBatch.bounded_confidence
+#print axioms Adaptive.OracleModel.diagonal
 ```
 
 For the separate two-book test, run `bash scripts/check_books.sh` with
 Python 3.10 or later. It uses temporary pinned sources, reproduces the
 [inventory](docs/audit-snapshot.json) and compiles [the original theorem
-types](tests/Books.lean). Neither book needs to change to run this test.
+types](tests). Neither book needs to change to run this test.
 
 ## Scope and credits
 
-This initial version covers Euclidean projected updates.
-The [audit](docs/Audit.md) identifies additional opportunities for reuse,
-including adaptive methods with singular metrics. The book interfaces
-remain in their own repositories.
+The [audit](docs/Audit.md) records the source revisions, assumptions and
+migration checks. Book-specific names, numbering and exposition live in
+the book repositories. Only Mathlib is needed to import the library.
 
 Developed from Elad Hazan’s two textbooks with assistance from OpenAI Codex.
 The original library code is distributed under [Apache 2.0](LICENSE).

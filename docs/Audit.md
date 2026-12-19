@@ -1,8 +1,8 @@
-# First-order methods in LeanOCO and LeanOptML
+# Shared optimization proofs in LeanOCO and LeanOptML
 
 **Source audit · 19 December 2026.** Both books use Lean 4.35.0. [LeanOptML at 88bf80d][ml] pins [LeanOCO at 47fa365][oco]. The [common projected gradient estimate](../LeanOptimization/FirstOrder/Weighted.lean) retains each observed squared gradient until the final step of the argument.
 
-## Reuse today
+## Reuse at the pinned revisions
 
 | Source repository | Modules | Explicit `theorem` declarations | `def` declarations | Structures |
 |---|---:|---:|---:|---:|
@@ -35,19 +35,23 @@ LeanOCO. Each is counted once. An axiom audit establishes what the formal
 proofs rely on. Checking agreement with the books requires reading their
 statements and assumptions.
 
-## Results of the first migration test
+## Compatibility with the pinned books
 
-The [compatibility file](../tests/Books.lean) reads the exact types of ten
-declarations with Lean’s `type_of%` and proves them from the new library.
-The ten comprise seven LeanOCO statements (including fixed-comparator and
-infimum variants) and three LeanOptML statements. They cover seven numbered
-results. Two additional equivalences check the old and new trajectory
-specifications and the quadratic mirror descent interpretation. A final test
-uses OptML’s supporting-vector lemma with Mathlib strong convexity.
+Each test uses Lean’s `type_of%` to read the original type, including the
+universe parameters and hypotheses. The proof is then checked against it.
 
-The [axiom audit](../Audit.lean) also follows the proof dependencies of six
-bounds back to the same weighted inequality. This catches a future change
-that replaces a shared argument with separate proofs of the same conclusions.
+| Test | Exact types | Additional checks |
+|---|---:|---|
+| [Projected methods](../tests/Books.lean) | 10 | Two trajectory equivalences and a supporting-vector lemma |
+| [Mirror descent and regularized leaders](../tests/Regularization.lean) | 29 | Equivalence of the two leader and lazy trajectory specifications |
+| [Adaptive metrics](../tests/Adaptive.lean) | 23 | Diagonal and full trajectory equivalences |
+| [Online to batch](../tests/OnlineToBatch.lean) | 8 | Martingale, sampling and expected-risk reductions |
+
+The [axiom audit](../Audit.lean) checks the public library for unexpected
+axioms. It also follows 22 proof dependencies. In particular the two
+stochastic AdaGrad bounds must use both the common changing-metric
+inequality and the same expectation argument. The library itself has
+no dependency on either book.
 
 ## What the shared proof preserves
 
@@ -61,13 +65,43 @@ that replaces a shared argument with separate proofs of the same conclusions.
 
 The table uses one-based rounds. In both Lean trajectories the first play is `x 0`. The stochastic proof combines two arguments from the books. The [noise example](../examples/DependentNoise.lean) shows why a zero unconditional mean error would be insufficient.
 
-## Further checks in priority order
+## Where the hypotheses differ
+
+* **Mirror descent.** The [forward estimate](../LeanOptimization/Regularization/Mirror.lean)
+  uses curvature at the earlier play, giving a coefficient of $\eta/2$ on the
+  sum of squared dual bounds. The reverse estimate checks nonnegativity in
+  the other orientation and gives $2\eta$. Existence of the lazy dual
+  trajectory in the [leader equivalence](../LeanOptimization/Regularization/Leader.lean)
+  requires attainability of the relevant dual vectors.
+* **Fixed metrics.** The [benchmark proof](../LeanOptimization/Adaptive/Benchmark.lean)
+  compares solving for the root matrix to solving for each gradient. The
+  range conditions remain explicit. The all-zero case is allowed.
+* **Confidence.** The two sampling gaps can be dependent. The
+  [weighted bound](../LeanOptimization/Reductions/Bounded.lean) controls their
+  difference in one step and recovers Theorem 9.5 with a smaller logarithm.
+  The weights here are deterministic. The separate [oracle argument](../LeanOptimization/Reductions/Oracle.lean)
+  allows random weights of fixed total mass and accounts for weighted bias.
+
+## Limits and migration checks
 
 1. **Noise at the actual query.** The [measure-theoretic condition][noise] tests the oracle error against continuous functions of the current play. Projected SGD uses the displacement to a comparator. [Smooth SGD][smooth] uses the gradient at the play. Preserve the needed pairing and integrability conditions when proving a common reduction. For random history-dependent weights, check centering of the weighted error separately.
-2. **Singular metrics.** [Full-matrix AdaGrad][full] allows multiple solutions and projections. Its pathwise bound holds for any valid choice. A stochastic implementation on general sample spaces still needs a measurable, causal selection or explicit hypotheses on the run. Test zero and rank-deficient gradient histories.
+2. **Singular metrics.** [Full-matrix AdaGrad][full] allows multiple solutions and projections. Its pathwise bound holds for any valid choice. A stochastic implementation on general sample spaces still needs a measurable, causal selection or explicit hypotheses on the run. The compact-set existence proof makes noncomputable choices.
 3. **External assumptions.** Keep the [MAX-CUT complexity premise][hardness] and the [random restricted-isometry input][rip] visible in the public statements. They are hypotheses of reductions. A successful axiom audit alone cannot establish them.
 
-Before either book adopts a release, compile its original theorem statements against the shared proofs, rerun its audit and replay, and verify the links in its proof index. Keep chapter names and numbering in the book repositories.
+For a migration, build each book in independent baseline and candidate
+checkouts, including the OptML import of OCO’s MAX-CUT module. Compare the
+public declarations loaded by the two book roots with the following commands.
+
+```sh
+python3 scripts/compare_api.py LeanOCO /path/to/original/LeanOCO /path/to/pilot/LeanOCO
+python3 scripts/compare_api.py LeanOptML /path/to/original/LeanOptML /path/to/pilot/LeanOptML
+```
+
+The check reports additions and fails on removals or changes to the
+elaborated types and universe parameters. It compares syntax and can flag
+even mathematically equivalent changes. It does not check definition bodies,
+proof links or text. Run each book’s proof checks and verify its index separately.
+Pin both dependencies to exact commits before testing the combined build.
 
 ## Reproduce the inventory
 

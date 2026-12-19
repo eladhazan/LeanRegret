@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 mapfile -t imports < <(awk '/^(public )?import Mathlib[.]/ {print $NF}' \
-  LeanOptimization/FirstOrder/*.lean | sort -u)
+  LeanOptimization.lean LeanOptimization/*/*.lean | sort -u)
 lake exe cache get "${imports[@]}"
 lake build
 lake env lean -DwarningAsError=true Audit.lean

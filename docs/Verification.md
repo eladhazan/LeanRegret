@@ -6,6 +6,11 @@ version 3.0, Chapters 1–13, and *Optimization for Machine Learning* version
 package imports both collections from this checkout. The original repositories
 are needed only for the optional historical comparison.
 
+[Forthcoming OCO Chapter 14](LeanOCO/OracleRegret.md) has a separate
+[axiom audit](../tests/OracleRegret.lean). It builds with `LeanRegret.All`
+and is included in kernel replay on the current branch. The counts below
+describe the original v1.0.0 release.
+
 ## What was checked
 
 | Check | Result for this consolidation |

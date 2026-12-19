@@ -6,6 +6,8 @@ The tables cover 83 numbered results, 16 definitions, one numbered example and 3
 
 [Shared proofs](Index.md#shared-proofs) · [OptML index](../LeanOptML/Book.md) · [Proof guide](Index.md) · [Axiom audit](../../tests/LeanOCOAudit.lean)
 
+[Forthcoming Chapter 14, Regret minimization with an oracle](OracleRegret.md) has a separate import and proof index.
+
 ## Numbering changes
 
 Version 3.0 adds Algorithm 36 and Theorem 12.2 in §12.2.1. All other changes in numbering are listed below.

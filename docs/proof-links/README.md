@@ -1,7 +1,10 @@
 # Matching the book PDFs to the merged Lean sources
 
-The two current PDFs still point to specific commits in LeanOCO and LeanOptML.
-The TSV maps every Lean link annotation to a repository-relative target in the merged source.
+The rebuilt OCO 3.0 and OptML 1.0 PDFs link to the [LeanRegret v1.0.0 source](https://github.com/eladhazan/LeanRegret/tree/e6463ff5932a7c42832d342bf65a8833d6583802).
+Their 265 proof links use the full commit ID so later edits cannot move the lines a reader sees.
+
+The [TSV](proofs.tsv) records the original, pre-migration PDFs. It maps each Lean link annotation
+in those editions to the corresponding declaration in the merged source.
 Its page numbers count physical PDF pages from 1. Multiple annotations may share a destination.
 
 | Book | Annotations | Changed line numbers | Distinct URLs | Distinct URLs with shifted lines |
@@ -9,11 +12,18 @@ Its page numbers count physical PDF pages from 1. Multiple annotations may share
 | OCO v3.0 | 197 | 50 | 169 | 41 |
 | OptML v1.0 | 68 | 32 | 65 | 32 |
 
+The rebuilt PDFs follow this mapping with one intentional change. On OCO PDF page 146,
+[Theorem 7.1](../../LeanOCO/Chapter07/Offline.lean#L58) links to `conditionalGradient_rate_on`,
+which requires the model inequalities only on the feasible set. The original link maps to
+the [calculus variant](../../LeanOCO/Chapter07/Offline.lean#L76) with global hypotheses.
+
+## Reproducing the historical comparison
+
 The six source ranges in OCO still select identical lines of code after moving.
 The check requires a unique declaration of the same kind and name within the same source path.
 It does not check the interpretation of a theorem in the surrounding prose or the availability of future URLs.
 
-To regenerate, install PyMuPDF. Put Git checkouts containing the two baseline revisions in a common directory.
+To regenerate the TSV, use the pre-migration PDFs and install PyMuPDF. Put Git checkouts containing the two baseline revisions in a common directory.
 The checker reads commits directly from Git objects and does not change either checkout.
 The [OCO PDF and audit revisions have identical contents](https://github.com/eladhazan/LeanOCO/compare/3257624db0554b14fa2daf6b4a39f5b76b5b0708...47fa365237039ab40067498dd7e553219a6cb71f).
 The audited baselines are LeanOCO at 47fa365 and LeanOptML at 88bf80d.

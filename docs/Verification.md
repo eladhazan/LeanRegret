@@ -65,4 +65,7 @@ LeanOCO dependency must be available under its Lake packages directory.
   books were also compared to the PDFs. This does not certify every sentence,
   exercise, citation or computational cost claim.
 
-The [link map](proof-links/proofs.tsv) records repository-relative destinations for the original PDFs. The two historical repositories preserve the targets of earlier links. New editions can link to the corresponding declarations at this release.
+The [link map](proof-links/proofs.tsv) records destinations for the original PDFs.
+The two archived repositories preserve those earlier links. The rebuilt PDFs link
+directly to LeanRegret v1.0.0. The [migration notes](proof-links/README.md)
+explain the choice of proof for OCO Theorem 7.1.

@@ -1,0 +1,82 @@
+{
+  "LeanOCO": {
+    "declarations": {
+      "abbrev": 16,
+      "def": 378,
+      "inductive": 1,
+      "instance": 3,
+      "structure": 35,
+      "theorem": 1294
+    },
+    "modules": 167,
+    "source_manifest_sha256": "1f2811b279148c8f827c7ca92babed56ba3a2ddff831c9562f3ad37accb46cd4"
+  },
+  "LeanOptML": {
+    "declarations": {
+      "abbrev": 3,
+      "def": 81,
+      "inductive": 1,
+      "instance": 1,
+      "structure": 8,
+      "theorem": 246
+    },
+    "modules": 36,
+    "source_manifest_sha256": "458b482e5ff4212214582fe71bf7b6994dcdc786aebcbf2334ad0065b397e580"
+  },
+  "reuse": {
+    "edges": 18,
+    "imports": {
+      "LeanOptML.Chapter01": [
+        "LeanOCO.Chapter14.MaxCut"
+      ],
+      "LeanOptML.Chapter02": [
+        "LeanOCO.Chapter02.PolyakRates"
+      ],
+      "LeanOptML.Chapter03": [
+        "LeanOCO.Chapter02.Polyak",
+        "LeanOCO.Chapter03.MeasureSGD"
+      ],
+      "LeanOptML.Chapter04": [
+        "LeanOCO.Chapter03.MeasureLowerBound",
+        "LeanOCO.Chapter03.MeasureSGD"
+      ],
+      "LeanOptML.Chapter05": [
+        "LeanOCO.Chapter01.Majority",
+        "LeanOCO.Chapter02.Projection",
+        "LeanOCO.Chapter05.Equivalence",
+        "LeanOCO.Chapter05.MirrorDescent"
+      ],
+      "LeanOptML.Chapter06": [
+        "LeanOCO.Chapter05.DiagonalOpt",
+        "LeanOCO.Chapter05.Full"
+      ],
+      "LeanOptML.Chapter08": [
+        "LeanOCO.Chapter02.Polyak",
+        "LeanOCO.Chapter03.SGD"
+      ],
+      "LeanOptML.Chapter09": [
+        "LeanOCO.Chapter07.Offline"
+      ],
+      "LeanOptML.NewtonLocal": [
+        "LeanOCO.Chapter06.Barrier"
+      ],
+      "LeanOptML.Sequence": [
+        "LeanOCO.Chapter02.PolyakRates"
+      ],
+      "LeanOptML.StrongConvexity": [
+        "LeanOCO.Chapter02.Polyak"
+      ]
+    },
+    "oco_only_via_optml": [
+      "LeanOCO.Chapter14.MaxCut"
+    ],
+    "optml_index": {
+      "LeanOCO": 15,
+      "LeanOptML": 53
+    },
+    "shared_modules": 30,
+    "sources": 11,
+    "targets": 14
+  },
+  "review_markers": []
+}

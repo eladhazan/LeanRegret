@@ -1,0 +1,75 @@
+# First-order methods in LeanOCO and LeanOptML
+
+**Source audit · 19 December 2026.** Both books use Lean 4.35.0. [LeanOptML at 88bf80d][ml] pins [LeanOCO at 47fa365][oco]. The first shared target is a projected gradient bound that keeps each observed squared gradient until the last step of the argument.
+
+## Reuse today
+
+| Source repository | Modules | Explicit `theorem` declarations | `def` declarations | Structures |
+|---|---:|---:|---:|---:|
+| LeanOCO | 167 | 1,294 | 378 | 35 |
+| LeanOptML | 36 | 246 | 81 | 8 |
+
+The two root imports reach 203 distinct project modules. Eleven LeanOptML files directly import 14 LeanOCO modules through 18 imports. Both roots reach 30 of the same modules after following dependencies. The [OptML book index][index] links 15 of 68 entries directly to LeanOCO.
+
+**One dependency is easy to miss.** [OptML Chapter 1][cut] imports `LeanOCO.Chapter14.MaxCut`. The [LeanOCO root][root] reaches 166 modules and omits this file. Any migration must build both consumers, including that import, even while the OCO release covers 13 chapters.
+
+These counts include private declarations and each root file. The inventory follows project imports from both roots and excludes third-party sources and standalone audit programs. It counts source declarations before Lean generates additional theorems. No uses of the scanned markers, including `sorry`, `admit`, `axiom` and `native_decide`, appeared outside comments and strings. This is a lexical check. The [OCO][ocheck] and [OptML][mcheck] checks separately audit axiom dependencies and replay compiled modules.
+
+## What the shared proof must preserve
+
+| Source statements | Reuse and mathematical test |
+|---|---|
+| [Projection][projection] and [OGD][ogd] | Accept an actual closest point on a convex set. Require closedness and completeness only when constructing the projection. Check a fixed comparator before passing to an infimum. |
+| [OCO 3.1][ordinary] and [OptML 4.2][ordinaryml] | Keep the OCO coefficient $3/2$ for the horizon-free schedule. OptML weakens it to $3$. Keep the subgradient condition local to each play. |
+| [OCO 3.3][strong] and [OptML 4.4][strongml] | Keep the intermediate bound $\sum_{t=1}^T \lVert g_t\rVert^2/(2\alpha t)$. Introduce a uniform gradient bound only for the logarithmic corollary. Neither step needs a diameter. |
+| [OCO 2.10][average] and [OCO 3.4][sgd] | Combine weights proportional to $t$ and steps $2/(\alpha(t+1))$ with the stochastic proof. For an $\alpha$-strongly convex objective, test the expected gap bound $2G^2/(\alpha(T+1))$ under a second-moment bound and centered, integrable error pairings. Average pre-update plays. |
+| [OptML supporting vectors][support] and [quadratic mirror descent][mirror] | Check the strong lower model at a boundary point. Compare the *trajectories* of fixed-step quadratic mirror descent and projected gradient descent using the same initialization. |
+
+The table uses one-based rounds. In both Lean trajectories the first play is `x 0`. The stochastic target combines two arguments from the books. Each row specifies an acceptance test for migration.
+
+## Further checks in priority order
+
+1. **Noise at the actual query.** The [measure-theoretic condition][noise] tests the oracle error against continuous functions of the current play. Projected SGD uses the displacement to a comparator. [Smooth SGD][smooth] uses the gradient at the play. Preserve the needed pairing and integrability conditions when proving a common reduction. For random history-dependent weights, check centering of the weighted error separately.
+2. **Singular metrics.** [Full-matrix AdaGrad][full] allows multiple solutions and projections. Its pathwise bound holds for any valid choice. A stochastic implementation on general sample spaces still needs a measurable, causal selection or explicit hypotheses on the run. Test zero and rank-deficient gradient histories.
+3. **External assumptions.** Keep the [MAX-CUT complexity premise][hardness] and the [random restricted-isometry input][rip] visible in the public statements. They are hypotheses of reductions. A successful axiom audit alone cannot establish them.
+
+Before either book adopts a release, compile its original theorem statements against the shared proofs, rerun its audit and replay, and verify the links in its proof index. Keep chapter names and numbering in the book repositories.
+
+## Reproduce the inventory
+
+Run from this repository with Python 3.10 or newer. The commands below use temporary, detached checkouts.
+
+```sh
+work=$(mktemp -d)
+git clone --quiet --no-checkout https://github.com/eladhazan/LeanOCO.git "$work/oco"
+git -C "$work/oco" checkout --quiet --detach 47fa365237039ab40067498dd7e553219a6cb71f
+git clone --quiet --no-checkout https://github.com/eladhazan/LeanOptML.git "$work/optml"
+git -C "$work/optml" checkout --quiet --detach 88bf80d32d344e49b7076d846c4a4b2f2a22b6e6
+python3 scripts/audit_sources.py "$work/oco" "$work/optml" > "$work/inventory.json"
+diff -u docs/audit-snapshot.json "$work/inventory.json"
+```
+
+Add `--modules` to the [script](../scripts/audit_sources.py) to list imports and declaration counts per module. The [snapshot](audit-snapshot.json) records counts and hashes of sorted module names and source digests. Text is normalized to LF with trailing whitespace at end of file removed.
+
+[ml]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/lakefile.toml
+[oco]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/lakefile.toml
+[index]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/docs/Book.md
+[cut]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/LeanOptML/Chapter01.lean#L3
+[root]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO.lean
+[ocheck]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/scripts/check.sh
+[mcheck]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/scripts/check.sh
+[projection]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter02/Projection.lean#L28-L55
+[ogd]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter03/OGD.lean#L32-L77
+[ordinary]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter03/OGD.lean#L101
+[ordinaryml]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/LeanOptML/Chapter04.lean#L104-L111
+[strong]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter03/OGD.lean#L167
+[strongml]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/LeanOptML/Chapter04.lean#L120-L127
+[average]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter02/Averaging.lean#L83-L87
+[sgd]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter03/MeasureSGD.lean#L28
+[support]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/LeanOptML/StrongConvexity.lean#L25
+[mirror]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter05/Euclidean.lean#L92
+[noise]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter06/Bandit.lean#L41-L47
+[smooth]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/LeanOptML/Chapter03.lean#L119-L132
+[full]: https://github.com/eladhazan/LeanOCO/blob/47fa365237039ab40067498dd7e553219a6cb71f/LeanOCO/Chapter05/Full.lean#L61-L93
+[hardness]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/LeanOptML/MaxCut.lean#L209
+[rip]: https://github.com/eladhazan/LeanOptML/blob/88bf80d32d344e49b7076d846c4a4b2f2a22b6e6/LeanOptML/Recovery.lean#L26-L38

@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Run after scripts/check.sh. The temporary checkout is detached. An optional
+# argument points to an already built, pinned LeanOptML checkout.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+ml_rev=88bf80d32d344e49b7076d846c4a4b2f2a22b6e6
+oco_rev=47fa365237039ab40067498dd7e553219a6cb71f
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+if [[ $# == 0 ]]; then
+  ml="$work/LeanOptML"
+  git init -q "$ml"
+  git -C "$ml" fetch -q --depth 1 https://github.com/eladhazan/LeanOptML.git "$ml_rev"
+  git -C "$ml" checkout -q --detach FETCH_HEAD
+  (
+    cd "$ml"
+    lake env true
+    # Cache only dependencies of the modules reached by the compatibility tests.
+    mapfile -t imports < <(awk '/^(public )?import Mathlib[.]/ {print $NF}' \
+      LeanOptML/{Chapter04,StrongConvexity}.lean \
+      .lake/packages/LeanOCO/LeanOCO/{Basic,Chapter02/{Averaging,Polyak,Projection},Chapter03/{LowerBound,MeasureLowerBound,MeasureSGD,OGD,RandomWalk,SGD},Chapter05/{Bregman,Euclidean,MirrorDescent},Chapter06/Bandit}.lean | sort -u)
+    lake exe cache get "${imports[@]}"
+    lake build LeanOptML.Chapter04 LeanOptML.StrongConvexity LeanOCO.Chapter02.Averaging LeanOCO.Chapter05.Euclidean
+  )
+else
+  ml=$(realpath "$1")
+fi
+oco="$ml/.lake/packages/LeanOCO"
+test "$(git -C "$ml" rev-parse HEAD)" = "$ml_rev"
+test "$(git -C "$oco" rev-parse HEAD)" = "$oco_rev"
+python3 scripts/audit_sources.py "$oco" "$ml" > "$work/inventory.json"
+diff -u docs/audit-snapshot.json "$work/inventory.json"
+# Only the integration test sees the books. Lake resolves Mathlib in the library.
+export LEAN_PATH="$ml/.lake/build/lib/lean:$oco/.lake/build/lib/lean${LEAN_PATH:+:$LEAN_PATH}"
+lake env lean -DwarningAsError=true tests/Books.lean

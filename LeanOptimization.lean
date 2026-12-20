@@ -15,4 +15,16 @@ public import LeanOptimization.Acceleration.Restart
 public import LeanOptimization.Acceleration.Stochastic
 public import LeanOptimization.VarianceReduction.SVRG
 public import LeanOptimization.Sampling.Accelerated
+public import LeanOptimization.OnlineControl.Bellman
+public import LeanOptimization.OnlineControl.Cayley
+public import LeanOptimization.OnlineControl.Controllers
+public import LeanOptimization.OnlineControl.Guarantees
+public import LeanOptimization.OnlineControl.Hardness
+public import LeanOptimization.OnlineControl.Identification
+public import LeanOptimization.OnlineControl.Learning
+public import LeanOptimization.OnlineControl.Nonlinear
+public import LeanOptimization.OnlineControl.Policies
+public import LeanOptimization.OnlineControl.Quadratic
+public import LeanOptimization.OnlineControl.Rank
+public import LeanOptimization.OnlineControl.SquareLoss
 public import LeanOptimization.OnlineControl.StableRegret

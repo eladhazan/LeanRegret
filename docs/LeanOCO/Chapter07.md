@@ -50,7 +50,7 @@ Mathlib's spectral theorem supplies a [unit top eigenvector](../../LeanOCO/Chapt
 
 For Algorithm 26, use Algorithm 25's step sizes, including the initial full step. With $D^2\le 2k^2$, the [matrix completion theorem](../../LeanOCO/Chapter07/MatrixRate.lean#L43) gives a feasible iterate with $f(X_{T+1})-f(U)\le 4k^2/(T+1)$ for every feasible $U$ after $T\ge 1$ updates.
 
-**Rectangular matrices.** For the original nuclear norm constraint, the [linear oracle](../../LeanOCO/Chapter07/Rectangular.lean#L51) returns $-k uv^\top$ given a leading singular pair. Lean uses the variational characterization of that pair and the atomic description of the ball. An SVD supplies a decomposition into unit outer products with nonnegative weights summing to at most $k$. The theorem checks optimality against every such decomposition. It does not analyze the running time of a numerical eigensolver or SVD.
+**Rectangular matrices.** For the original nuclear norm constraint, the [linear oracle](../../LeanOCO/Chapter07/Rectangular.lean#L51) returns $-k uv^\top$ given a leading singular pair. Lean uses the variational characterization of that pair and the atomic description of the ball. An SVD supplies a decomposition into unit outer products with nonnegative weights summing to at most $k$. The theorem checks optimality against every such decomposition. The [shared projection results](../LeanOptML/Exercises.md#rectangular-matrices) give the nuclear norm and rank projections from a thin SVD. Timing a numerical solver remains an empirical question.
 
 ## Online conditional gradient
 
@@ -130,7 +130,7 @@ $$
 ## Exercises
 
 1. The [nuclear norm bound](../../LeanOCO/Chapter07/Nuclear.lean#L26) uses Mathlib's singular values. Their support has cardinality equal to the rank, so bounding each term by one gives the claim.
-2. Given a rectangular singular value decomposition with orthonormal columns and nonnegative singular values, the [trace identities](../../LeanOCO/Chapter07/Nuclear.lean#L58) follow by taking the positive square roots of both Gram matrices. The existence of an SVD is an input to this argument.
+2. The [general trace identities](../../LeanOptimization/Matrix/NuclearTrace.lean#L64) hold for every real rectangular matrix. Given a rectangular singular value decomposition with orthonormal columns and nonnegative singular values, the [trace identities](../../LeanOCO/Chapter07/Nuclear.lean#L58) follow by taking the positive square roots of both Gram matrices. The existence of an SVD is an input to this argument.
 3. For [part (a)](../../LeanOCO/Chapter07/TraceSpectrum.lean#L71) the trace is at most one. For [part (b)](../../LeanOCO/Chapter07/Exercises.lean#L16) take a top unit eigenvector of the symmetric part. If the largest eigenvalue is negative, return zero.
 4. The [power schedule inequality](../../LeanOCO/Chapter07/Exercises.lean#L57) holds for any real $t\ge 1$ and $0\le c\le 1$. The key estimate is $(t+1)^c\le t^c+1$.
 

@@ -37,6 +37,15 @@ run_cmd do
     unless reliesOn env name ``IsProjectedRun.weighted do
       throwError "{name} no longer uses the common weighted inequality"
   let shared := [
+    (``UnknownScales.unknown_scales_energy, ``UnknownScales.find_bound),
+    (``UnknownScales.unknown_scales_energy, ``UnknownScales.energy_regret),
+    (``UnknownScales.unknown_scales, ``UnknownScales.regret),
+    (``Adaptive.PSD.trace_optimum, ``Adaptive.trace_optimum),
+    (``Adaptive.PSD.trace_optimum, ``Adaptive.PSD.pinv_spec),
+    (``Adaptive.PSD.trace_increment, ``Adaptive.trace_increment),
+    (``MatrixTheory.nuclear_trace, ``MatrixTheory.gram_root_traces),
+    (``Nuclear.topK, ``Nuclear.truncatedSVD),
+    (``Nuclear.leadingPair, ``Nuclear.rectangular_oracle),
     (``MirrorRun.regret_forward, ``mirror_step),
     (``MirrorRun.regret_reverse, ``mirror_step),
     (``LeaderRun.regret, ``LeaderRun.be_the_leader),

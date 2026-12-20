@@ -15,3 +15,7 @@ public import LeanOptimization.Acceleration.Restart
 public import LeanOptimization.Acceleration.Stochastic
 public import LeanOptimization.VarianceReduction.SVRG
 public import LeanOptimization.Sampling.Accelerated
+public import LeanOptimization.FirstOrder.DiameterSearch
+public import LeanOptimization.Adaptive.Pseudoinverse
+public import LeanOptimization.Matrix.NuclearTrace
+public import LeanOptimization.Matrix.Projections

@@ -22,6 +22,11 @@ The [common proof](LeanOptimization/FirstOrder/Convex.lean#L83) tracks a fixed
 comparator before taking the infimum. Both books retain their original notation
 and theorem names.
 
+[Selected OptML exercise results](docs/LeanOptML/Exercises.md) include projected
+descent with unknown diameter and gradient bound, Moore–Penrose inverses for
+singular AdaGrad metrics, rectangular nuclear norm identities and Frobenius
+projections onto rank constraints and nuclear norm balls.
+
 ## Use LeanRegret
 
 With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
@@ -34,7 +39,7 @@ git = "https://github.com/eladhazan/LeanRegret.git"
 rev = "v1.0.0"
 ```
 
-For the forthcoming chapter, use a revision of `main` that includes it.
+For the exercise results and the forthcoming chapter, use a revision of `main` that includes them.
 The `v1.0.0` tag preserves the two released books.
 
 ## Build and check

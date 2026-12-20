@@ -72,7 +72,17 @@ run_cmd do
     (``Sampling.ControlRun.budget, ``Sampling.resample),
     (``Sampling.ControlRun.budget, ``Sampling.ControlRun.predictable),
     (``FrankWolfe.Run.delayed_rate, ``FrankWolfe.Run.inexact_rate),
-    (``FrankWolfe.Run.delayed_rate, ``FrankWolfe.Run.delay_distance)]
+    (``FrankWolfe.Run.delayed_rate, ``FrankWolfe.Run.delay_distance),
+    (``OnlineControl.gpc_regret, ``OnlineControl.Model.Bounds.regret),
+    (``OnlineControl.grc_regret, ``OnlineControl.Model.Bounds.regret),
+    (``OnlineControl.Model.Bounds.regret, ``OnlineControl.projected_control_regret),
+    (``OnlineControl.projected_control_regret, ``IsProjectedRun.weighted),
+    (``OnlineControl.Identification.sample_bound, ``OnlineControl.Concentration.moment_tail),
+    (``OnlineControl.Identification.sample_bound, ``OnlineControl.Identification.reconstruct),
+    (``OnlineControl.Identification.fitted_regret, ``OnlineControl.Model.Bounds.regret),
+    (``OnlineControl.Identification.fitted_regret, ``OnlineControl.Identification.transfer_regret),
+    (``OnlineControl.Spectral.theorem_11_3, ``OnlineControl.Spectral.eigenfilter_bound),
+    (``OnlineControl.Spectral.theorem_11_3, ``OnlineControl.Spectral.hilbert_decay)]
   for (name, dep) in shared do
     unless reliesOn env name dep do
       throwError "{name} no longer uses {dep}"

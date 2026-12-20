@@ -34,3 +34,6 @@ name = "OCOSolutions"
 [[lean_lib]]
 name = "AllBooks"
 roots = ["LeanRegret.All"]
+
+[[lean_lib]]
+name = "OptMLSolutions"

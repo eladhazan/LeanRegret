@@ -13,6 +13,7 @@ the Lean companions to two textbooks by Elad Hazan. Follow each book in order or
 | [OCO exercise solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) | [All 75 exercises](docs/OCOSolutions/README.md) | `import OCOSolutions` |
 | Forthcoming OCO chapter | [14. Regret minimization with an oracle](docs/LeanOCO/OracleRegret.md) | `import LeanOCO.OracleRegret` |
 | [*Optimization for Machine Learning*, Version 1.0 (PDF)](https://www.ehazan.com/optml/OptML-v1.0.pdf) | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
+| [OptML exercise solutions (PDF)](https://www.ehazan.com/optml/solutions/OptML-Solutions.pdf) | [26 exercises and two in-text proofs](docs/OptMLSolutions/README.md) | `import OptMLSolutions` |
 | Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
 | Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
 
@@ -53,7 +54,7 @@ rev = "v1.1.0"
 ```
 
 The v1.1.0 release includes all 75 OCO exercises and the forthcoming OCO chapter.
-For development, use `rev = "main"` and commit the resulting `lake-manifest.json`.
+For all OptML exercise proofs, use `rev = "main"` and commit the resulting `lake-manifest.json`.
 Use `rev = "v1.0.0"` to reproduce the original two-book release without the later exercises and forthcoming chapter.
 
 ## Build and check
@@ -65,7 +66,7 @@ From the checkout root run
 bash scripts/check.sh
 ```
 
-The default target compiles both books, the OCO exercises and the shared library. The script also
+The default target compiles both books, both exercise collections and the shared library. The script also
 checks the declaration types against the original editions, audits axioms,
 tests the proof links and replays the compiled proofs with Lean's kernel.
 See the [verification guide](docs/Verification.md) for the scope of these checks.

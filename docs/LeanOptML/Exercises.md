@@ -1,5 +1,7 @@
 # Selected exercise results
 
+[All OptML exercise solutions and proofs](../OptMLSolutions/README.md)
+
 [OptML proof index](Book.md) · [Lecture notes](https://www.ehazan.com/optml/) · [Shared library](../../LeanOptimization.lean)
 
 These results are available through `import LeanRegret` on the main branch. The numbers below refer to exercises in Version 1.0. The theorem and algorithm numbers in the main index have their own numbering.

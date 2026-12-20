@@ -11,6 +11,14 @@ are needed only for the optional historical comparison.
 and is included in kernel replay on the current branch. The counts below
 describe the original v1.0.0 release.
 
+## OptML exercises on main
+
+The [exercise audit](../tests/OptMLSolutions.lean) checks every theorem reference
+for 26 numbered exercises and two in-text proofs and audits transitive axioms.
+The [index](OptMLSolutions/README.md) links to the shared proofs where applicable.
+For MovieLens, numerical errors and timings are empirical. Regenerate the index
+with `python3 scripts/optml_exercises.py` after moving declarations.
+
 ## OCO exercises in v1.1.0
 
 Run `bash scripts/check.sh` from v1.1.0 or main to include the

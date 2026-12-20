@@ -7,7 +7,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX_ROWS = {"LeanOCO": 141, "LeanOptML": 68, "OCOSolutions": 75}
+INDEX_ROWS = {"LeanOCO": 141, "LeanOptML": 68, "OCOSolutions": 75, "OptMLSolutions": 28}
 LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 DECL = re.compile(r"(?:noncomputable )?(?:def|theorem|lemma|structure|abbrev|class|alias) (\S+)")
 
@@ -59,7 +59,7 @@ def main():
         rows = set()
         for source in sorted((ROOT / "docs" / book).glob("*.md")):
             for n, line in enumerate(lines(source), 1):
-                index = "README.md" if book == "OCOSolutions" else "Book.md"
+                index = "README.md" if book.endswith("Solutions") else "Book.md"
                 row = source.name == index and line.startswith("|") and ".lean#L" in line
                 where = f"{source.relative_to(ROOT)}:{n}"
                 if row:

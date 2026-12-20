@@ -2,7 +2,7 @@
 
 The numbering follows [Version 1.0 of the lecture notes](https://www.ehazan.com/optml/OptML-v1.0.pdf). Click a declaration to open its proof or definition. The source column identifies the book that supplies the declaration. Both collections are part of this checkout. The notes use one-based round numbers for several algorithms whose Lean trajectories start at zero.
 
-[Selected exercise results](Exercises.md) · [Shared proofs](../LeanOCO/Index.md#shared-proofs) · [OCO index](../LeanOCO/Book.md) · [Axiom audit](../../tests/LeanOptMLAudit.lean)
+[All exercise solutions](../OptMLSolutions/README.md) · [Selected exercise results](Exercises.md) · [Shared proofs](../LeanOCO/Index.md#shared-proofs) · [OCO index](../LeanOCO/Book.md) · [Axiom audit](../../tests/LeanOptMLAudit.lean)
 
 **Read a chapter in the PDF**  
 [Ch. 1](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=11) · [Ch. 2](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=19) · [Ch. 3](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=31) · [Ch. 4](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=39) · [Ch. 5](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=51) · [Ch. 6](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=67) · [Ch. 7](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=77) · [Ch. 8](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=83) · [Ch. 9](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=87) · [Ch. 10](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=97) · [Ch. 11](https://www.ehazan.com/optml/OptML-v1.0.pdf#page=107)

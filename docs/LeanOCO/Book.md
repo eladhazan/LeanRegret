@@ -2,7 +2,9 @@
 
 This guide follows [Version 3.0 of the book](https://www.ehazan.com/oco/OCO-v3.0.pdf). See [numbering changes](#numbering-changes) for the corresponding references in the [earlier arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). Each chapter begins with a link to its proof notes. Each row points to a Lean declaration, sometimes one of several needed for the result. For alternatives and the exact hypotheses see the notes and the [statement checks](Corrections.md).
 
-The tables cover 83 numbered results, 16 definitions, one numbered example and 39 numbered algorithms. Separate entries cover the two-expert example in §12.2.2 and Remark 3 after Theorem 12.5. The chapter notes give the assumptions and describe any revisions to the statements in arXiv v3. An algorithm may appear as a recursion, a specification of legal runs or a reduction with an oracle. The index excludes exercises.
+The tables cover 83 numbered results, 16 definitions, one numbered example and 39 numbered algorithms. Separate entries cover the two-expert example in §12.2.2 and Remark 3 after Theorem 12.5. The chapter notes give the assumptions and describe any revisions to the statements in arXiv v3. An algorithm may appear as a recursion, a specification of legal runs or a reduction with an oracle. The [exercise index](../OCOSolutions/README.md) covers all 75 exercises separately.
+
+[Read the solutions](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) or use `import OCOSolutions` for their Lean proofs. For Chapter 6, see the two proofs of the [mixed-feedback lower bound](../OCOSolutions/MixedFeedback.md) and the [log-free bound for one query](../OCOSolutions/OneQuery.md).
 
 [Shared proofs](Index.md#shared-proofs) · [OptML index](../LeanOptML/Book.md) · [Proof guide](Index.md) · [Axiom audit](../../tests/LeanOCOAudit.lean)
 

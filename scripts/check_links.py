@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline check of the two proof indexes and their local Markdown notes."""
+"""Offline check of the book and exercise proof indexes and their local Markdown notes."""
 
 from functools import cache
 from pathlib import Path
@@ -7,9 +7,9 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX_ROWS = {"LeanOCO": 141, "LeanOptML": 68}
+INDEX_ROWS = {"LeanOCO": 141, "LeanOptML": 68, "OCOSolutions": 75}
 LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
-DECL = re.compile(r"(?:noncomputable )?(?:def|theorem|lemma|structure|abbrev|class) (\S+)")
+DECL = re.compile(r"(?:noncomputable )?(?:def|theorem|lemma|structure|abbrev|class|alias) (\S+)")
 
 
 @cache
@@ -26,7 +26,7 @@ def headings(path):
     }
 
 
-def check(source, url, label, is_ml_row):
+def check(source, url, label, verify_name):
     filename, _, anchor = url.partition("#")
     target = (source.parent / filename).resolve() if filename else source
     if not target.is_relative_to(ROOT) or not target.exists():
@@ -45,7 +45,7 @@ def check(source, url, label, is_ml_row):
     if not decl:
         return "expected a Lean declaration"
     # OCO uses code spans for declaration names. OptML escapes underscores.
-    if is_ml_row or (label.startswith("`") and label.endswith("`")):
+    if verify_name or (label.startswith("`") and label.endswith("`")):
         name = label.strip("`").replace(r"\_", "_")
         actual = decl.group(1)
         if actual != name and not name.endswith("." + actual):
@@ -59,7 +59,8 @@ def main():
         rows = set()
         for source in sorted((ROOT / "docs" / book).glob("*.md")):
             for n, line in enumerate(lines(source), 1):
-                row = source.name == "Book.md" and line.startswith("|") and ".lean#L" in line
+                index = "README.md" if book == "OCOSolutions" else "Book.md"
+                row = source.name == index and line.startswith("|") and ".lean#L" in line
                 where = f"{source.relative_to(ROOT)}:{n}"
                 if row:
                     item = line.split("|")[1].strip()
@@ -73,7 +74,7 @@ def main():
                         continue
                     links += 1
                     anchors += ".lean#L" in url
-                    error = check(source, url, label, row and book == "LeanOptML")
+                    error = check(source, url, label, row and book != "LeanOCO")
                     if error:
                         failures.append(f"{where}: {error} in {url}")
         if len(rows) != expected:
@@ -81,7 +82,7 @@ def main():
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1
-    print(f"Checked {sum(INDEX_ROWS.values())} book entries and {links} local links "
+    print(f"Checked {sum(INDEX_ROWS.values())} book and exercise entries and {links} local links "
           f"including {anchors} Lean declaration anchors.")
     return 0
 

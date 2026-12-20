@@ -19,7 +19,7 @@ def replay(modules):
 
 def main():
     modules = []
-    for root in ("LeanOptimization", "LeanOCO", "LeanOptML", "LeanRegret"):
+    for root in ("LeanOptimization", "LeanOCO", "LeanOptML", "LeanRegret", "OCOSolutions"):
         paths = [Path(root + ".lean"), *sorted(Path(root).rglob("*.lean"))]
         for path in paths:
             compiled = Path(".lake/build/lib/lean") / path.with_suffix(".olean")

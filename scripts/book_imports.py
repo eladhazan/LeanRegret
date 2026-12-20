@@ -32,7 +32,7 @@ def resolve(roots, tests):
 
 if __name__ == "__main__":
     roots = {name: Path(".") for name in
-             ("LeanRegret", "LeanOptimization", "LeanOCO", "LeanOptML")}
+             ("LeanRegret", "LeanOptimization", "LeanOCO", "LeanOptML", "OCOSolutions")}
     roots["Lemmata"] = Path(".lake/packages/lemmata/lean")
     tests = [Path("LeanRegret/All.lean"), Path("Audit.lean"),
              *Path("tests").glob("*.lean"), *Path("examples").glob("*.lean")]

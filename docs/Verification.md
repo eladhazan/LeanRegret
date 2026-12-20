@@ -11,7 +11,22 @@ are needed only for the optional historical comparison.
 and is included in kernel replay on the current branch. The counts below
 describe the original v1.0.0 release.
 
-## What was checked
+## OCO exercises on main
+
+Run `bash scripts/check.sh` from the current branch to include the
+[exercise proofs](OCOSolutions/README.md). The [Lean audit](../tests/OCOSolutions.lean)
+resolves every reference for all 75 exercises, checks the axiom dependencies
+of every public theorem in `OCOSolutions`, and checks ten dependencies on
+shared results. The production replay includes the entire collection.
+
+[The index generator](../scripts/oco_exercises.py) checks exercise numbering,
+the five experiment labels and links to named declarations. After editing
+[the proof map](OCOSolutions/exercises.tsv) or moving a declaration, run
+`python3 scripts/oco_exercises.py`. The formal statements specify the precise
+hypotheses and conclusions. The numerical outputs are checked separately
+by the [notebook and replay script](https://www.ehazan.com/oco/solutions/OCO-Solutions.zip).
+
+## What was checked for v1.0.0
 
 | Check | Result for this consolidation |
 | --- | --- |
@@ -54,7 +69,7 @@ in batches of up to 12 modules, verifying that each module completed. It runs
 two batches at a time by default. On a smaller machine, use
 `LEANREGRET_WORKERS=1 bash scripts/check.sh`. The
 audit allows only `propext`, `Classical.choice` and `Quot.sound` in the checked
-declarations. The merged package contains 37 core modules, 167 OCO modules
+declarations. The v1.0.0 release contains 37 core modules, 167 OCO modules
 including the MAX-CUT import, 36 OptML modules and two entry points.
 
 The regular check compares current types to [the recorded signatures](../tests/baseline.tsv).

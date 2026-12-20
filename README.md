@@ -10,6 +10,7 @@ the Lean companions to two textbooks by Elad Hazan. Follow each book in order or
 | Read | Proof index | Lean import |
 | --- | --- | --- |
 | [*Introduction to Online Convex Optimization*, Version 3.0 (PDF)](https://www.ehazan.com/oco/OCO-v3.0.pdf) | [Chapters 1–13](docs/LeanOCO/Book.md) | `import LeanOCO` |
+| [OCO exercise solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) | [All 75 exercises](docs/OCOSolutions/README.md) | `import OCOSolutions` |
 | Forthcoming OCO chapter | [14. Regret minimization with an oracle](docs/LeanOCO/OracleRegret.md) | `import LeanOCO.OracleRegret` |
 | [*Optimization for Machine Learning*, Version 1.0 (PDF)](https://www.ehazan.com/optml/OptML-v1.0.pdf) | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
 | Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
@@ -21,6 +22,13 @@ online gradient descent bound with coefficient $3/2$. That estimate suffices for
 The [common proof](LeanOptimization/FirstOrder/Convex.lean#L83) tracks a fixed
 comparator before taking the infimum. Both books retain their original notation
 and theorem names.
+
+The [OCO exercise index](docs/OCOSolutions/README.md) links each solution to
+its exact Lean statements. It includes both proofs of the
+[mixed-feedback lower bound](docs/OCOSolutions/MixedFeedback.md) in 6.2
+and the [log-free one-query bound](docs/OCOSolutions/OneQuery.md) in 6.5.
+For the five experiments the [notebook](https://www.ehazan.com/oco/solutions/OCO-Experiments.ipynb)
+computes the numerical results and Lean verifies the listed mathematical steps.
 
 [Selected OptML exercise results](docs/LeanOptML/Exercises.md) include projected
 descent with unknown diameter and gradient bound, Moore–Penrose inverses for
@@ -41,11 +49,11 @@ With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
 [[require]]
 name = "LeanRegret"
 git = "https://github.com/eladhazan/LeanRegret.git"
-rev = "v1.0.0"
+rev = "main"
 ```
 
-For the exercise results and the forthcoming chapter, use a revision of `main` that includes them.
-The `v1.0.0` tag preserves the two released books.
+Commit the resulting `lake-manifest.json` to pin a particular revision.
+Use `rev = "v1.0.0"` to reproduce the original two-book release without the later exercises and forthcoming chapter.
 
 ## Build and check
 
@@ -56,7 +64,7 @@ From the checkout root run
 bash scripts/check.sh
 ```
 
-The default target compiles both books and the shared library. The script also
+The default target compiles both books, the OCO exercises and the shared library. The script also
 checks the declaration types against the original editions, audits axioms,
 tests the proof links and replays the compiled proofs with Lean's kernel.
 See the [verification guide](docs/Verification.md) for the scope of these checks.

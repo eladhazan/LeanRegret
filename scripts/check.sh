@@ -16,7 +16,8 @@ for test in Audit.lean examples/DependentNoise.lean tests/*.lean; do
   echo "Checking $test"
   lake env lean -DwarningAsError=true "$test"
 done
+python3 scripts/oco_exercises.py --check
 python3 scripts/check_links.py
 python3 scripts/check_books.py
-# Replay all four module families. The OCO root alone omits the MAX-CUT import.
+# Replay all five module families. The OCO root alone omits the MAX-CUT import.
 lake env python3 scripts/replay.py

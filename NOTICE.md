@@ -1,6 +1,7 @@
 # Source history and terms
 
-This checkout combines three previously separate projects by Elad Hazan.
+This checkout combines the original three projects by Elad Hazan and the
+[OCO exercise proofs](docs/OCOSolutions/README.md).
 It preserves the original Lean namespaces, authorship notices and source references.
 
 | Material | Revision |
@@ -16,11 +17,11 @@ Copyright 2026 Elad Hazan
 Elad Hazan licenses all of his Lean source code in this repository under the
 [Apache License, Version 2.0](LICENSE) (SPDX identifier `Apache-2.0`).
 This includes the shared library, both textbook formalizations (`LeanOCO`
-and `LeanOptML`), examples, tests and audit code. The grant also covers his
+and `LeanOptML`), the `OCOSolutions` proofs, examples, tests and audit code. The grant also covers his
 Lean code in [v1.0.0](https://github.com/eladhazan/LeanRegret/tree/e6463ff5932a7c42832d342bf65a8833d6583802),
 the revision linked from the books.
 
-The grant excludes the books themselves, including their text, figures,
+The grant excludes the books and solution guides, including their text, figures,
 LaTeX sources and PDFs. Each book retains its own copyright and terms.
 Third-party material and dependencies, including Mathlib and
 [Lemmata](https://github.com/ZIB-IOL/lemmata), retain their own licenses.

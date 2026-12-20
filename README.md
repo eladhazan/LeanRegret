@@ -229,4 +229,9 @@ The [source audit](docs/Audit.md) describes the original results and the
 [verification guide](docs/Verification.md) explains the combined checks.
 
 Developed from Elad Hazan’s textbooks with assistance from OpenAI Codex.
-See [provenance and licensing](NOTICE.md) for the source revisions and scope.
+
+## License
+
+Elad Hazan’s Lean code, including both textbook formalizations, is available
+under the [Apache License 2.0](LICENSE). The books and third-party materials
+have separate terms. See [source credits and license scope](NOTICE.md).

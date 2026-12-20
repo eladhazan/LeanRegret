@@ -27,8 +27,8 @@ The [OCO exercise index](docs/OCOSolutions/README.md) links each solution to
 its exact Lean statements. It includes both proofs of the
 [mixed-feedback lower bound](docs/OCOSolutions/MixedFeedback.md) in 6.2
 and the [log-free one-query bound](docs/OCOSolutions/OneQuery.md) in 6.5.
-For the five experiments the [notebook](https://www.ehazan.com/oco/solutions/OCO-Experiments.ipynb)
-computes the numerical results and Lean verifies the listed mathematical steps.
+For the five experiments, the PDF reports the numerical results and Lean
+verifies the listed mathematical steps.
 
 [Selected OptML exercise results](docs/LeanOptML/Exercises.md) include projected
 descent with unknown diameter and gradient bound, Moore–Penrose inverses for

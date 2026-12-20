@@ -6,8 +6,8 @@ Elad Hazan and Karan Singh, version 1.2 β. This working index follows the 58 nu
 
 - **Proof (32)** — The mathematical claim is proved under the indicated interpretation.
 - **Scoped (11)** — A version with explicit restrictions or a narrower model is proved.
-- **Repair (8)** — The original statement or proof needs a change. The links give the corrected version or a counterexample.
-- **Partial (7)** — A substantive part is proved. The row identifies what remains.
+- **Repair (9)** — The original statement or proof needs a change. The links give the corrected version or a counterexample.
+- **Partial (6)** — A substantive part is proved. The row identifies what remains.
 
 These are editorial judgments about correspondence to the text. Lean checks the linked statements under their hypotheses. A proof of a revised inequality does not certify the original one.
 
@@ -18,6 +18,8 @@ These are editorial judgments about correspondence to the text. Lean checks the 
 $$R (G + L d \gamma^2 b) \sqrt{T}.$$
 
 Here $R$ bounds initial parameter distance, $G$ bounds parameter subgradients, $L$ is the cost Lipschitz constant, $d$ is the state-to-cost-input gain and $b$ bounds the policy's injection into the next state. The step is $R/(G\sqrt T)$. For GPC, $b=\beta h$ with unit disturbances. For GRC, $b=\beta(h+1)Z$ with natural observation bound $Z$. In both cases $\beta$ bounds the input map. Use the transition sequence's gain, a common baseline and a gradient oracle for the replay loss.
+
+**Why fix the baseline?** In the scalar plant $A=B=0$ with unit disturbances and zero start, the state is one after the initial round. With baseline zero and total absolute coefficient mass at most one, every learned action is at most one. A policy with baseline one and unit lag-one coefficient plays two. With cost $|2-u|$ on the reachable actions, the regret is at least one in every round after the first. This tests a comparison that allows the baseline to change. If the comparison class fixes the same baseline as the learner, the shared regret proof applies.
 
 **Identification.** For the zero-start scalar plant $A=0$, $B=1$, take independent uniform signs $u_t$ and set $w_{2i}=0$, $w_{2i+1}=u_{2i}$. Each disturbance is independent of the current action. With $k=1$, Algorithm 5 returns $\widehat B=1$ and $\widehat A=1+n^{-1}\sum_i u_{2i}u_{2i+1}$. Negating all odd probes pairs estimates around one. At least half have error at least one for every positive block count.
 
@@ -46,9 +48,9 @@ The conclusion bounds both Frobenius errors by $\varepsilon$ with failure probab
 | 6.1 | 89 | Proof | [`ogd`](../LeanOptimization/OnlineControl/Learning.lean#L62) | Projected gradient descent with the decreasing step and coefficient 3/2. The optimum is expressed as an infimum. |
 | 6.3 | 91 | Proof | [`transfer`](../LeanOptimization/OnlineControl/Learning.lean#L22) · [`transfer_abs`](../LeanOptimization/OnlineControl/Learning.lean#L32) | Transfer regret through a comparator with cumulative approximation error at most εT. |
 | 6.6 | 94 | Scoped | [`dac_stable`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L351) | The state bound is γ(1 + ‖B‖γ). The printed bound follows for nonexpansive B and γ ≥ 1. |
-| 6.7 | 95 | Partial | [`approximate_linear`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L420) · [`dac_horizon`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L940) | For fixed baseline and zero starts, a gain difference and input map bounded by γ give mass γ³ and memory γ log(γ⁵/ε). The printed γ² mass is unresolved. |
+| 6.7 | 95 | Repair | [`linear_is_dac`](../LeanOptimization/OnlineControl/Baseline.lean#L29) · [`prescribed_baseline`](../LeanOptimization/OnlineControl/Baseline.lean#L114) · [`common_baseline`](../LeanOptimization/OnlineControl/Baseline.lean#L122) | Varying the baseline gives exact inclusion. With a common baseline, separately bounded gains and zero starts, mass 2γ³ and memory γ log(4γ⁶/ε) suffice. The unit-budget example rules out γ² for every prescribed baseline. |
 | 6.8 | 95 | Proof | [`move_system`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L382) · [`fold_feedback`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L375) | Restore the baseline gain, including its effect on action error. |
-| 7.2 | 107 | Partial | [`gpc_regret`](../LeanOptimization/OnlineControl/Guarantees.lean#L54) · [`gpc_trajectory`](../LeanOptimization/OnlineControl/Policies.lean#L100) · [`gpc_point`](../LeanOptimization/OnlineControl/Policies.lean#L111) | Square-root regret with fixed baseline feedback, closed-loop sequence gain, unit disturbances and a supporting replay oracle. The operation count remains open. |
+| 7.2 | 107 | Partial | [`gpc_regret`](../LeanOptimization/OnlineControl/Guarantees.lean#L54) · [`gpc_trajectory`](../LeanOptimization/OnlineControl/Policies.lean#L100) · [`changing_baseline`](../LeanOptimization/OnlineControl/Baseline.lean#L105) | Square-root regret with common baseline feedback, closed-loop sequence gain, unit disturbances and a supporting replay oracle. The unrestricted comparison can incur linear regret. Operation count remains open. |
 | 7.3 | 107 | Proof | [`convex_unary`](../LeanOptimization/OnlineControl/Controllers.lean#L85) | A fixed-parameter trajectory is affine, including a nonzero baseline. Convexity is required on the cost domain. |
 | 7.4 | 107 | Scoped | [`Bounds.gap`](../LeanOptimization/OnlineControl/Controllers.lean#L171) · [`Bounds.gradient`](../LeanOptimization/OnlineControl/Controllers.lean#L153) | The per-round difference includes feedback and input norms. G controls the gradient in parameter space. |
 | 8.1 | 115 | Repair | [`half_fail`](../LeanOptimization/OnlineControl/Identification.lean#L111) · [`reconstruct`](../LeanOptimization/OnlineControl/Reconstruction.lean#L85) · [`sample_bound`](../LeanOptimization/OnlineControl/SystemID.lean#L103) | Current-action independence is insufficient. Fixed disturbances give a simultaneous finite-sample guarantee for the actual least-squares fit. |

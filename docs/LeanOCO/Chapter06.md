@@ -25,6 +25,16 @@ $$
 
 With losses in $[0,1]$, the book's step $\sqrt{\log(n)/(nT)}$ gives $\tfrac32\sqrt{Tn\log n}$. Multiplying the step by $\sqrt2$ gives $\sqrt{2Tn\log n}$. These are upper bounds. The single-arm and empty-horizon cases have zero regret.
 
+### Adaptive observations
+
+A learner's forecast may depend on all earlier observations. The
+[squared forecast bound](../../LeanOptimization/Sampling/AdaptiveComparison.lean#L29)
+compares each coordinate with a second moment under a common reference
+transition. If the initial squared norm is at most $B$ and the local
+comparison errors sum to at most $c_r$ at each state in round $r$, the
+squared norm after $t$ steps is at most $B+\sum_{r<t}c_r$. The transition
+can depend on both the current state and the round.
+
 ## The reduction to first-order algorithms
 
 [Definition 6.4, Algorithm 22 and Lemma 6.5](../../LeanOCO/Chapter06/Bandit.lean) represent a policy by its action on past gradients. The full-information bound applies to every sequence of differentiable convex losses. Lean also allows a smaller class if it is closed under adding linear functions. At the center $x_t$, tilt the loss by the linear functional with coefficient $g_t-\nabla f_t(x_t)$. This makes its gradient exactly $g_t$. The pathwise guarantee now applies to the actual gradient history.
@@ -88,6 +98,29 @@ K=[-1,1],\quad u=-1,\quad f_t(y)=\frac{y+1}{16384},\quad T=32^4,\quad
 $$
 
 The dimension is one, $D=2$ and $G=1/16384$. The estimate has magnitude at most $1/256$, so each step moves the center by at most $2^{-22}$. All centers remain within $1/4$ of zero. Every query stays at least $23/32$ from $u$. Summing gives regret at least **46** for every direction sequence, whereas the printed expression is **36**. This disproves the uniform coefficient for the given $G$. The exponent $3/4$ survives.
+
+## Varying the radius and centering the estimator
+
+Write $B(x,r)$ for the average on the ball and $S(x,r)$ for the average on
+its boundary. For continuous losses and $r>0$, the
+[radius derivative](../../LeanOCO/Chapter06/Radius.lean#L46) complements the
+[gradient in the center](../../LeanOCO/Chapter06/Sphere.lean#L145).
+
+$$
+\partial_r B(x,r)=\frac{n}{r}\big(S(x,r)-B(x,r)\big).
+$$
+
+The [two-radius comparison](../../LeanOCO/Chapter06/Radius.lean#L344)
+bounds the loss on a sampling sphere using a comparator at a larger radius.
+For convex losses bounded by one in absolute value on a convex set containing
+the unit ball, it needs no Lipschitz bound. Strong convexity gives an
+additional quadratic term. Only the smaller sphere is sampled.
+
+A [baseline fixed before sampling](../../LeanOCO/Chapter06/Centered.lean#L51)
+leaves the expected gradient unchanged. For a $G$-Lipschitz loss,
+subtracting its value at the center gives a
+[variance bound](../../LeanOCO/Chapter06/Centered.lean#L102) of $n^2G^2$
+uniformly over positive radii.
 
 ## Self-concordance and SCRiBLe
 

@@ -104,3 +104,16 @@ For $n>1$, $T>0$ and $G_\infty>0$, the choice $\eta=\sqrt{\log n}/(2G_\infty\sqr
 [ScaleOGD.lean](../../LeanOCO/Chapter05/ScaleOGD.lean) proves the initial scalar bound $\sqrt{2}D\sqrt{\sum_t\lVert g_t\rVert^2}$, including rounds before the first nonzero gradient.
 
 [Section 5.6](AdaGrad.md) derives the exact dependence of the regret coefficient on the learning rate and states the range condition for singular comparators.
+
+### Positive definite matrices with a trace budget
+
+For $A\succ0$ and $b>0$, the [optimal trace budget theorem](../../LeanOptimization/Adaptive/TraceBudget.lean#L77)
+minimizes $\operatorname{tr}(X^{-1}A)$ over positive definite $X$ with
+$\operatorname{tr} X\le b$. It proves uniqueness as well as attainment.
+The [weighted square identity](../../LeanOptimization/Adaptive/TraceBudget.lean#L35)
+also yields a [supporting affine bound](../../LeanOptimization/Adaptive/TraceBudget.lean#L69)
+for the trace of the square root at $A$. The comparison matrix can be singular.
+The [square-root order theorem](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L116)
+also applies to singular matrices. For a singular metric, the
+[Moore–Penrose benchmark](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L163)
+requires range inclusion.

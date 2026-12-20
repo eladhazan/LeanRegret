@@ -19,3 +19,6 @@ public import LeanOptimization.FirstOrder.DiameterSearch
 public import LeanOptimization.Adaptive.Pseudoinverse
 public import LeanOptimization.Matrix.NuclearTrace
 public import LeanOptimization.Matrix.Projections
+public import LeanOptimization.FirstOrder.Simplex
+public import LeanOptimization.Adaptive.TraceBudget
+public import LeanOptimization.Sampling.AdaptiveComparison

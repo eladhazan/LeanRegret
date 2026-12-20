@@ -23,9 +23,11 @@ public import LeanOCO.Chapter05.LocalNorm
 public import LeanOCO.Chapter05.ScaleOGD
 public import LeanOCO.Chapter05.SimpleRates
 public import LeanOCO.Chapter06.BarrierRank
+public import LeanOCO.Chapter06.Centered
 public import LeanOCO.Chapter06.Exp3
 public import LeanOCO.Chapter06.Explore
 public import LeanOCO.Chapter06.FKMExample
+public import LeanOCO.Chapter06.Radius
 public import LeanOCO.Chapter06.SCRiBLe
 public import LeanOCO.Chapter06.SphereScalar
 public import LeanOCO.Chapter07.MatrixCompletion

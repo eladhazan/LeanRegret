@@ -27,6 +27,11 @@ descent with unknown diameter and gradient bound, Moore–Penrose inverses for
 singular AdaGrad metrics, rectangular nuclear norm identities and Frobenius
 projections onto rank constraints and nuclear norm balls.
 
+[Ball smoothing](docs/LeanOCO/Chapter06.md#varying-the-radius-and-centering-the-estimator)
+now covers derivatives in the center and radius, a two-radius comparison
+for bounded convex losses and variance bounds for centered sphere estimates.
+Import `LeanOCO` to use these results.
+
 ## Use LeanRegret
 
 With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
@@ -75,9 +80,12 @@ open LeanOptimization
 | Topic | What the proofs share | Start here |
 |---|---|---|
 | Projected descent | One weighted inequality for regret, deterministic descent and SGD | [Weighted](LeanOptimization/FirstOrder/Weighted.lean) |
+| Simplex projection | Thresholded coordinates, arbitrary total mass and a squared-distance certificate | [Simplex](LeanOptimization/FirstOrder/Simplex.lean) |
 | Mirror descent | One projection step, with separate bounds for the two orientations of the Bregman divergence | [Mirror](LeanOptimization/Regularization/Mirror.lean) |
 | Follow the regularized leader | Prefix minimization, stability, and the precise equivalence with lazy mirror descent | [Leader](LeanOptimization/Regularization/Leader.lean) |
 | AdaGrad | One changing-metric inequality for diagonal and full matrices, including singular cases | [Metric](LeanOptimization/Adaptive/Metric.lean) · [Fixed benchmarks](LeanOptimization/Adaptive/Benchmark.lean) |
+| Trace constraints | A trace tangent bound and the unique positive definite minimizer | [Trace budgets](LeanOptimization/Adaptive/TraceBudget.lean) |
+| Adaptive observations | Compare forecasts through one common reference transition | [Squared forecasts](LeanOptimization/Sampling/AdaptiveComparison.lean) |
 | Regret to convergence | Weighted averages, random iterates, random regret bounds and biased oracle errors | [Online to batch](LeanOptimization/Reductions/OnlineToBatch.lean) · [Oracle](LeanOptimization/Reductions/Oracle.lean) |
 | High probability | Weighted concentration for two dependent sampling gaps on one filtration | [Bounded noise](LeanOptimization/Reductions/Bounded.lean) |
 | Online Newton | Positive definite initial metrics, leverage costs and exp-concave losses | [Potential](LeanOptimization/SecondOrder/OnlineRun.lean) · [Regret](LeanOptimization/SecondOrder/OnlineNewton.lean) |

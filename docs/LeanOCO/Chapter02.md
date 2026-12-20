@@ -41,6 +41,16 @@ $$
 
 For comparison, Algorithm 5 in arXiv v3 adds $\rho\lVert x-x_1\rVert^2/2$. This raises the smoothness parameter to $\beta+\rho$. To retain the printed step $1/\beta$, the proof uses a direct telescoping comparison with an error term $\rho D^2$. Setting $\rho=\beta\log T/(D^2 T)$ gives the explicit bound $\beta(D^2/2+\log T)/T$ after $T$ updates.
 
+### Projection onto a simplex
+
+For any threshold $\theta$, set $p_i=\max(u_i-\theta,0)$. The
+[active set identity](../../LeanOptimization/FirstOrder/Simplex.lean#L40)
+computes the mass of $p$, allowing ties at the threshold. Once the mass
+is $m$, the [projection inequality](../../LeanOptimization/FirstOrder/Simplex.lean#L50)
+gives $\lVert u-p\rVert^2+\lVert p-v\rVert^2\le\lVert u-v\rVert^2$
+for every nonnegative $v$ of mass $m$. This certifies the projection
+independently of the algorithm that found the threshold.
+
 ## Lemma 2.8 and ball smoothing
 
 Let $F(x)$ be the average of $f(x+\delta v)$ over the unit ball. [UnitBall.lean](../../LeanOCO/Chapter02/UnitBall.lean) proves equality with the average over the radius-$\delta$ ball centered at $x$. The dimension is finite. We assume global $G$-Lipschitz continuity and require strong convexity only on the translated domains used in the average. This avoids imposing global strong convexity and bounded slope simultaneously.

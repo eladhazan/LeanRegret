@@ -93,7 +93,7 @@ open LeanOptimization
 | Mirror descent | One projection step, with separate bounds for the two orientations of the Bregman divergence | [Mirror](LeanOptimization/Regularization/Mirror.lean) |
 | Follow the regularized leader | Prefix minimization, stability, and the precise equivalence with lazy mirror descent | [Leader](LeanOptimization/Regularization/Leader.lean) |
 | AdaGrad | One changing-metric inequality for diagonal and full matrices, including singular cases | [Metric](LeanOptimization/Adaptive/Metric.lean) · [Fixed benchmarks](LeanOptimization/Adaptive/Benchmark.lean) |
-| Trace constraints | A trace tangent bound and the unique positive definite minimizer | [Trace budgets](LeanOptimization/Adaptive/TraceBudget.lean) |
+| Trace constraints | Any positive trace budget, including singular metrics with the range condition. The minimizer is unique for nonzero input. | [Positive definite](LeanOptimization/Adaptive/TraceBudget.lean) · [Moore–Penrose](LeanOptimization/Adaptive/Pseudoinverse.lean#L122) |
 | Adaptive observations | Compare forecasts through one common reference transition | [Squared forecasts](LeanOptimization/Sampling/AdaptiveComparison.lean) |
 | Regret to convergence | Weighted averages, random iterates, random regret bounds and biased oracle errors | [Online to batch](LeanOptimization/Reductions/OnlineToBatch.lean) · [Oracle](LeanOptimization/Reductions/Oracle.lean) |
 | High probability | Weighted concentration for two dependent sampling gaps on one filtration | [Bounded noise](LeanOptimization/Reductions/Bounded.lean) |

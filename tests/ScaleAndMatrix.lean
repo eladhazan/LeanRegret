@@ -26,6 +26,20 @@ example (hz : (0 : Matrix ι ι ℝ).PosSemidef) :
     Adaptive.PSD.pinv 0 hz = 0 := by
   simpa using (Adaptive.PSD.pinv_spec hz).1.2.1.symm
 
+/-- Equality under any positive budget determines the metric on the whole space.
+The input may be singular and the range condition is explicit. -/
+example [DecidableEq ι] {A H : Matrix ι ι ℝ} (ha : 0 ≤ A) (hn : A ≠ 0)
+    {b : ℝ} (hb : 0 < b) (hh : H.PosSemidef) (ht : H.trace ≤ b)
+    (hr : LinearMap.range A.mulVecLin ≤ LinearMap.range H.mulVecLin)
+    (he : (Adaptive.PSD.pinv H hh * A).trace = (CFC.sqrt A).trace ^ 2 / b) :
+    H = ((CFC.sqrt A).trace / b)⁻¹ • CFC.sqrt A := by
+  obtain ⟨_, _, _, _, hmin⟩ := Adaptive.PSD.optimal_trace_budget ha hb
+  exact (hmin H hh ht hr).2 hn he
+
+/-- A zero input costs zero for every metric, whether singular or invertible. -/
+example (H : Matrix ι ι ℝ) (hh : H.PosSemidef) :
+    (Adaptive.PSD.pinv H hh * 0).trace = 0 := by simp
+
 /-- No SVD hypotheses enter the trace formula. -/
 example [DecidableEq ι] [DecidableEq κ] (X : Matrix ι κ ℝ) :
     (CFC.sqrt (X * Xᴴ)).trace = (CFC.sqrt (Xᴴ * X)).trace := by

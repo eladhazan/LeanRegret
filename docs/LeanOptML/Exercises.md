@@ -8,8 +8,8 @@ These results are available through `import LeanRegret` on the main branch. The 
 | --- | --- | --- |
 | 2.1 | Best rank-k approximation in Frobenius norm, including ties | [topK](../../LeanOptimization/Matrix/Projections.lean#L364) · [truncatedSVD](../../LeanOptimization/Matrix/Projections.lean#L306) |
 | 4.2 | Online gradient descent with unknown diameter and gradient bound | [unknown_scales_energy](../../LeanOptimization/FirstOrder/DiameterSearch.lean#L129) · [unknown_scales](../../LeanOptimization/FirstOrder/DiameterSearch.lean#L150) |
-| 6.1 | Monotonicity of the matrix square root and the AdaGrad trace inequality | [sqrt_mono](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L116) · [trace_increment](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L154) |
-| 6.2 | Optimal trace budget with a Moore–Penrose inverse and range inclusion | [trace_optimum](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L163) · [pinv_spec](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L108) |
+| 6.1 | Monotonicity of the matrix square root and the AdaGrad trace inequality | [sqrt_mono](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L52) · [trace_increment](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L90) |
+| 6.2 | Optimal trace budget with a Moore–Penrose inverse and range inclusion | [trace_optimum](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L105) · [pinv_spec](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L44) |
 | 9.2 | Nuclear norm and both Gram matrix traces for any real rectangular matrix | [nuclear_trace](../../LeanOptimization/Matrix/NuclearTrace.lean#L64) · [gram_root_traces](../../LeanOptimization/Matrix/NuclearTrace.lean#L55) |
 | 9.4 | Nuclear norm ball projection and linear minimization from a thin SVD | [nuclearProjection](../../LeanOptimization/Matrix/Projections.lean#L172) · [leadingPair](../../LeanOptimization/Matrix/Projections.lean#L115) · [nuclearBudget_iff](../../LeanOptimization/Matrix/Projections.lean#L351) |
 
@@ -28,7 +28,9 @@ The diameter in the bound is the true diameter. The algorithm needs neither that
 
 ## Singular metrics
 
-For positive semidefinite $A$ and $H$, [range inclusion](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L54) is equivalent to the existence of $V$ satisfying $HV=\sqrt A$. This connects the [original AdaGrad benchmark](../../LeanOptimization/Adaptive/Benchmark.lean) to the objective $\operatorname{tr}(H^\dagger A)$. The library proves the four Moore–Penrose equations, positivity and uniqueness. The trace minimum is $(\operatorname{tr}\sqrt A)^2$, attained at the normalized square root for nonzero $A$ and at zero for $A=0$.
+For positive semidefinite $A$ and $H$, [range inclusion](../../LeanOptimization/Adaptive/Full.lean#L132) is equivalent to the existence of $V$ satisfying $HV=\sqrt A$. This connects the [original AdaGrad benchmark](../../LeanOptimization/Adaptive/Benchmark.lean) to the objective $\operatorname{tr}(H^\dagger A)$. The library proves the four Moore–Penrose equations, positivity and uniqueness.
+
+For [any trace budget](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L122) $b>0$, the minimum is $(\operatorname{tr}\sqrt A)^2/b$. When $A\ne0$, the unique minimizer is $b\sqrt A/\operatorname{tr}\sqrt A$, even for singular $A$. At $A=0$ every feasible metric gives zero cost.
 
 ## Rectangular matrices
 

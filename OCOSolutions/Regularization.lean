@@ -9,6 +9,7 @@ public import LeanOCO.Chapter05.Gaussian
 public import LeanOCO.Chapter05.Gauge
 public import LeanOptimization.Adaptive.Pseudoinverse
 public import LeanOptimization.Adaptive.TraceBudget
+public import LeanOptimization.Matrix.NuclearTrace
 public import LeanOCO.Chapter07.Nuclear
 public import LeanOCO.Chapter07.TraceSpectrum
 public import LeanOCO.Chapter07.Exercises
@@ -16,7 +17,6 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.FieldSimp
 
 @[expose] public section
-
 /-!
 # Regularization and projection-free optimization
 
@@ -491,69 +491,69 @@ open scoped MatrixOrder
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
 
-private theorem traceRootSpectrum {A : Matrix ι ι ℝ} (ha : A.PosSemidef) :
-    (CFC.sqrt A).trace = (A.charpoly.roots.map Real.sqrt).sum := by
-  rw [CFC.sqrt_eq_cfc, cfc_nnreal_eq_real _ A, ha.1.cfc_eq,
-    IsHermitian.cfc, Unitary.conjStarAlgAut_apply, trace_mul_cycle, Unitary.coe_star_mul_self,
-    Matrix.one_mul, trace_diagonal, ha.1.roots_charpoly_eq_eigenvalues]
-  simp [Function.comp_def, max_eq_left (ha.eigenvalues_nonneg _)]
+/-!
+### Two ways to read the trace formulas
 
-private theorem zeroRoots (q : Polynomial ℝ) (hq : q ≠ 0) (n : ℕ) :
-    ((Polynomial.X ^ n * q).roots.map Real.sqrt).sum = (q.roots.map Real.sqrt).sum := by
-  rw [Polynomial.roots_mul (mul_ne_zero (pow_ne_zero _ Polynomial.X_ne_zero) hq),
-    Polynomial.roots_X_pow]
-  have h : (Multiset.map Real.sqrt (n • ({0} : Multiset ℝ))).sum = 0 := by
-    induction n with
-    | zero => simp
-    | succ k ih => simp [succ_nsmul, ih]
-  simp [h]
+The book starts with a factorization. A compact SVD uses one column per
+positive singular value. The Lean statement also permits zeros on
+the diagonal. In either case the trace of the positive square root
+is the sum of the supplied diagonal entries.
 
-private theorem sameEigenvalues {E : Type*} [NormedAddCommGroup E]
-    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] {F G : E →ₗ[ℝ] E}
-    (hf : F.IsSymmetric) (hg : G.IsSymmetric) (he : F = G)
-    {n : ℕ} (hn : Module.finrank ℝ E = n) (i : Fin n) :
-    hf.eigenvalues hn i = hg.eigenvalues hn i := by
-  subst G
-  rfl
+When only the matrix is given, the two Gram matrices can have different
+sizes. Their characteristic polynomials can differ by powers of the
+indeterminate. Those factors add zeros, which do not affect the sum
+after taking square roots. The shared matrix library proves this once
+for rectangular matrices, including matrices of rank zero.
 
-/-- The trace identity follows from the characteristic polynomial
-identity for rectangular products. Extra zero eigenvalues contribute zero. -/
+The next two statements use the same singular values as Exercise 7.1.
+The examples below connect the factorization in the book to these
+singular values and apply the rank bound to both Gram matrices.
+-/
+
+-- These two shared identities also underpin the rectangular matrix
+-- arguments in the OptML exercises.
+open LeanOptimization.MatrixTheory
+  (gram_root_traces nuclear_trace)
+
+/-- The traces agree without choosing a basis of singular vectors.
+For a wide matrix the left Gram matrix has fewer rows. For a tall
+matrix the right one does. -/
 theorem gramRootTraces (X : Matrix ι κ ℝ) :
-    (CFC.sqrt (X * Xᴴ)).trace = (CFC.sqrt (Xᴴ * X)).trace := by
-  rw [traceRootSpectrum (posSemidef_self_mul_conjTranspose X),
-    traceRootSpectrum (posSemidef_conjTranspose_mul_self X),
-    ← zeroRoots _ (charpoly_monic _).ne_zero (Fintype.card κ),
-    charpoly_mul_comm', zeroRoots _ (charpoly_monic _).ne_zero]
+    (CFC.sqrt (X * Xᴴ)).trace = (CFC.sqrt (Xᴴ * X)).trace :=
+  gram_root_traces X
 
-/-- Exercise 7.2 without a supplied SVD. The same Mathlib singular values
-as in Exercise 7.1 give both trace formulas for every real rectangular matrix. -/
+/-- Exercise 7.2 without a supplied SVD. Mathlib indexes singular values
+by natural numbers and pads the sequence with zeros. Summing over the
+support counts every positive singular value with its multiplicity.
+
+For the zero matrix this support is empty and both traces vanish. -/
 theorem nuclearTraceAll (X : Matrix ι κ ℝ) :
     let s := X.toEuclideanLin.singularValues
     (CFC.sqrt (X * Xᴴ)).trace = ∑ i ∈ s.support, s i ∧
-    (CFC.sqrt (Xᴴ * X)).trace = ∑ i ∈ s.support, s i := by
-  let T := X.toEuclideanLin
-  have hn : Module.finrank ℝ (EuclideanSpace ℝ κ) = Fintype.card κ := finrank_euclideanSpace
-  have ha := (posSemidef_conjTranspose_mul_self X).isHermitian
-  have he : (Xᴴ * X).toEuclideanLin = T.adjoint ∘ₗ T := by
-    rw [← Matrix.toEuclideanLin_conjTranspose_eq_adjoint]
-    exact Matrix.toLpLin_mul 2 2 2 _ _
-  have hroot : (CFC.sqrt (Xᴴ * X)).trace = ∑ i ∈ T.singularValues.support, T.singularValues i := by
-    rw [traceRootSpectrum (posSemidef_conjTranspose_mul_self X), ha.roots_charpoly_eq_eigenvalues₀]
-    have hs : T.singularValues.support ⊆ range (Fintype.card κ) := by
-      intro i hi
-      exact mem_range.mpr (by
-        by_contra! h
-        exact (Finsupp.mem_support_iff.mp hi) (T.singularValues_of_finrank_le (hn.trans_le h)))
-    rw [sum_subset hs (fun _ _ h => Finsupp.notMem_support_iff.mp h),
-      ← Fin.sum_univ_eq_sum_range]
-    simp only [Multiset.map_map, Function.comp_def, RCLike.ofReal_real_eq_id, id_eq]
-    change ∑ i, Real.sqrt (ha.eigenvalues₀ i) =
-      ∑ i : Fin (Fintype.card κ), T.singularValues i
-    refine Fintype.sum_congr _ _ (fun i => ?_)
-    rw [T.singularValues_fin hn, Matrix.IsHermitian.eigenvalues₀]
-    congr 1
-    exact sameEigenvalues _ _ he hn i
-  exact ⟨(gramRootTraces X).trans hroot, hroot⟩
+    (CFC.sqrt (Xᴴ * X)).trace = ∑ i ∈ s.support, s i :=
+  nuclear_trace X
+
+variable (X : Matrix ι κ ℝ)
+
+-- A supplied diagonal need not be sorted or indexed by the same type
+-- as Mathlib's singular values. Compare the sums using the left trace.
+example {ρ : Type*} [Fintype ρ] [DecidableEq ρ]
+    {U : Matrix ι ρ ℝ} {V : Matrix κ ρ ℝ} {σ : ρ → ℝ}
+    (hX : X = U * diagonal σ * Vᴴ)
+    (hU : Uᴴ * U = 1) (hV : Vᴴ * V = 1) (hs : ∀ i, 0 ≤ σ i) :
+    let s := X.toEuclideanLin.singularValues
+    ∑ i, σ i = ∑ i ∈ s.support, s i :=
+  (nuclearTrace hX hU hV hs).1.symm.trans (nuclearTraceAll X).1
+
+-- Applying Exercise 7.1 to either expression gives the same rank bound.
+example (h : ∀ i, X.toEuclideanLin.singularValues i ≤ 1) :
+    let r := (Module.finrank ℝ X.toEuclideanLin.range : ℝ)
+    (CFC.sqrt (X * Xᴴ)).trace ≤ r ∧
+    (CFC.sqrt (Xᴴ * X)).trace ≤ r := by
+  have hr := nuclearRank X.toEuclideanLin h
+  obtain ⟨left, right⟩ := nuclearTraceAll X
+  exact ⟨left.trans_le hr, right.trans_le hr⟩
+
 end SingularValues
 
 /-- Exercise 7.3(a). The two optimization problems have exactly the same

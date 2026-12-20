@@ -3,6 +3,7 @@ module
 public import LeanOptimization.Adaptive.Metric
 public import Mathlib.Algebra.Order.Star.Real
 public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Full-matrix AdaGrad
@@ -95,6 +96,77 @@ theorem full_drift (ha : A.PosSemidef) (hb : B.PosSemidef)
 
 end Drift
 
+-- The existence argument only uses range inclusion and positive semidefiniteness.
+-- Both the per-round energy estimate and the fixed-metric benchmark use it.
+namespace PSD
+
+variable {H S P : Matrix ι ι ℝ}
+
+/-- Squaring a real symmetric matrix preserves its range. -/
+theorem square_range (hs : S.IsHermitian) :
+    LinearMap.range (S * S).mulVecLin = LinearMap.range S.mulVecLin := by
+  apply Submodule.eq_of_le_of_finrank_eq
+  · rw [mulVecLin_mul]
+    exact LinearMap.range_comp_le_range _ _
+  · change (S * S).rank = S.rank
+    simpa only [hs.eq] using rank_conjTranspose_mul_self S
+
+/-- Choose preimages of the columns separately. -/
+theorem range_factor :
+    LinearMap.range S.mulVecLin ≤ LinearMap.range H.mulVecLin ↔
+      ∃ V : Matrix ι ι ℝ, H * V = S := by
+  constructor
+  · intro h
+    have hcol (j : ι) : S.col j ∈ LinearMap.range H.mulVecLin := by
+      apply h
+      rw [range_mulVecLin]
+      exact Submodule.subset_span ⟨j, rfl⟩
+    choose v hv using fun j => LinearMap.mem_range.mp (hcol j)
+    refine ⟨Matrix.of fun i j => v j i, Matrix.ext fun i j => ?_⟩
+    exact congrFun (hv j) i
+  · rintro ⟨V, rfl⟩
+    rw [mulVecLin_mul]
+    exact LinearMap.range_comp_le_range _ _
+
+/-- Range inclusion for a symmetric square reduces to one matrix equation. -/
+theorem square_range_factor (hs : S.IsHermitian) :
+    LinearMap.range (S * S).mulVecLin ≤ LinearMap.range H.mulVecLin ↔
+      ∃ V : Matrix ι ι ℝ, H * V = S := by
+  rw [square_range hs, range_factor]
+
+/-- All four defining equations, with conjugate transpose equal to transpose over ℝ. -/
+def IsMoorePenrose (H P : Matrix ι ι ℝ) : Prop :=
+  H * P * H = H ∧ P * H * P = P ∧ (H * P).IsHermitian ∧ (P * H).IsHermitian
+
+/-- Solve H²V = H. Then H V is the orthogonal projection onto the range of H,
+and Vᵀ H V satisfies all four equations and is positive semidefinite. -/
+theorem exists_pinv (hH : H.PosSemidef) :
+    ∃ P, IsMoorePenrose H P ∧ P.PosSemidef := by
+  obtain ⟨V, hv⟩ := (range_factor (S := H) (H := H * H)).mp
+    (square_range hH.isHermitian).symm.le
+  have ht : Vᴴ * (H * H) = H := by
+    simpa only [conjTranspose_mul, hH.isHermitian.eq] using congrArg Matrix.conjTranspose hv
+  have he : Vᴴ * H = H * V := calc
+    _ = Vᴴ * (H * H * V) := by rw [hv]
+    _ = _ := by rw [← Matrix.mul_assoc, ht]
+  have eh : H * V * H = H := by rw [← he, Matrix.mul_assoc, ht]
+  have es : (H * V).IsHermitian := by
+    rw [Matrix.IsHermitian, conjTranspose_mul, hH.isHermitian.eq, he]
+  let P := Vᴴ * H * V
+  have hp : H * P = H * V := by
+    unfold P
+    rw [he, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hv]
+  have ph : P * H = H * V := by
+    unfold P
+    rw [Matrix.mul_assoc Vᴴ, Matrix.mul_assoc Vᴴ, eh, he]
+  refine ⟨P, ⟨by rw [hp, eh], ?_, by rw [hp]; exact es, by rw [ph]; exact es⟩,
+    hH.conjTranspose_mul_mul_same V⟩
+  rw [ph]
+  unfold P
+  rw [he, ← Matrix.mul_assoc, ← Matrix.mul_assoc, eh]
+
+end PSD
+
 section Increment
 
 variable {S C P B : Matrix ι ι ℝ}
@@ -136,28 +208,11 @@ theorem trace_increment (hs : S.PosSemidef) (hc : C.PosSemidef)
   rw [← he, mul_sub, trace_sub, trace_sandwich, trace_sandwich, hsp]
   linarith only [h]
 
-/-- A PSD generalized inverse can be formed from a spectral inverse by congruence. -/
+/-- The first Moore–Penrose equation suffices for the energy bound. -/
 theorem exists_psd_inverse (hs : S.PosSemidef) :
     ∃ P : Matrix ι ι ℝ, P.PosSemidef ∧ S * P * S = S := by
-  classical
-  let e := Unitary.conjStarAlgAut ℝ (Matrix ι ι ℝ) hs.1.eigenvectorUnitary
-  let d := hs.1.eigenvalues
-  have hd : e (diagonal d) = S := hs.1.spectral_theorem.symm
-  let b := fun i => (d i)⁻¹
-  let J := e (diagonal b)
-  have he : S * J * S = S := by
-    have hh : diagonal d * diagonal b * diagonal d = diagonal d := by
-      rw [diagonal_mul_diagonal, diagonal_mul_diagonal]
-      congr 1
-      funext i
-      exact mul_inv_mul_cancel (d i)
-    unfold J
-    rw [← hd, ← map_mul, ← map_mul, hh]
-  have ht : S * Jᴴ * S = S := by
-    simpa only [conjTranspose_mul, hs.1.eq, Matrix.mul_assoc] using
-      congrArg (fun M : Matrix ι ι ℝ => Mᴴ) he
-  refine ⟨_, hs.conjTranspose_mul_mul_same J, ?_⟩
-  rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ht, he]
+  obtain ⟨P, hp, hpsd⟩ := PSD.exists_pinv hs
+  exact ⟨P, hpsd, hp.1⟩
 
 /-- The rank-one trace cost is independent of both solution choices. -/
 theorem trace_cost_eq {g v : ι → ℝ} (hs : S.PosSemidef)

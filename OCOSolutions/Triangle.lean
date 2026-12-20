@@ -291,7 +291,7 @@ theorem light_arm (hd : 2 ≤ d) (t : ℕ) (ht : 0 < t)
   linarith only [hl, hu, ht', mul_le_mul_of_nonneg_right hd' ht'.le,
     mul_le_mul_of_nonneg_right htune ht'.le, mul_nonneg ht'.le (sq_nonneg ε)]
 
-/-- One oblivious sequence forces the stated regret against arm i, which
+/-- One oblivious sequence forces the stated regret against arm j, which
 minimizes every loss separately. The bound becomes √(dT)/48 for T ≥ d. -/
 theorem mixed_feedback_lower_bound (hd : 2 ≤ d) (t : ℕ) (ht : 0 < t)
     (s : Ω → S) (hs : Measurable s) :
@@ -299,33 +299,46 @@ theorem mixed_feedback_lower_bound (hd : 2 ≤ d) (t : ℕ) (ht : 0 < t)
       (∀ z ∈ zs, ∀ k, 0 ≤ loss j η z j ∧ loss j η z j ≤ loss j η z k ∧ loss j η z k ≤ 1) ∧
       Real.sqrt ((min t d : ℕ) * (t:ℝ)) / 48 <
         ∫ ω, regret P j η zs (s ω) ∂μ := by
-  let n : ℝ := ↑(min t d : ℕ)
-  have hn : 0 < n := by unfold n; positivity
-  have hnt : n ≤ (t:ℝ) := by unfold n; exact_mod_cast min_le_left t d
-  have hnd : n ≤ (d:ℝ) := by unfold n; exact_mod_cast min_le_right t d
-  have ht' : (0:ℝ) < t := by positivity
-  let η := Real.sqrt n / (3 * Real.sqrt t)
-  have hpos : 0 < η := by unfold η; positivity
-  have he : 0 ≤ η ∧ η ≤ 1/2 := by
-    refine ⟨hpos.le, ?_⟩
-    unfold η
-    rw [div_le_iff₀ (by positivity)]
-    linarith only [Real.sqrt_nonneg (t:ℝ), Real.sqrt_le_sqrt hnt]
-  have htune : 9 * η^2 * t ≤ d := by
-    unfold η
-    rw [div_pow, mul_pow, Real.sq_sqrt hn.le, Real.sq_sqrt ht'.le]
-    field_simp
-    linarith
-  obtain ⟨j, hM⟩ := light_arm P η μ hd t ht he htune s hs
-  have hx : Real.sqrt (n*t) / 48 = η * t / 16 := by
-    rw [Real.sqrt_mul hn.le]
-    unfold η
-    field_simp
-    nlinarith [Real.sq_sqrt ht'.le]
-  by_contra! h
-  have hb := average_le P j η μ t s hs (Real.sqrt (n*t) / 48) (fun zs hlen hz =>
-    h j η zs hlen (fun z hm => admissible j η he (hz z hm)))
-  rw [hx] at hb
-  nlinarith only [mul_lt_mul_of_pos_left hM hpos, hb]
+  exact of_light_arm (fun η he htune => light_arm P η μ hd t ht he htune s hs)
+where
+  /-- Both arguments use the same discount and averaging step. Only the
+  estimate on the expected mass of an arm depends on the argument. -/
+  of_light_arm (hlight : ∀ η : ℝ, 0 ≤ η ∧ η ≤ 1/2 → 9 * η^2 * t ≤ d →
+      ∃ j, (∫ ω, mass P j η t (s ω) ∂μ) < 3/4 * t) :
+      ∃ (j : Fin d) (η : ℝ) (zs : List ℝ), zs.length = t ∧
+        (∀ z ∈ zs, ∀ k, 0 ≤ loss j η z j ∧ loss j η z j ≤ loss j η z k ∧ loss j η z k ≤ 1) ∧
+        Real.sqrt ((min t d : ℕ) * (t:ℝ)) / 48 <
+          ∫ ω, regret P j η zs (s ω) ∂μ := by
+    let n : ℝ := ↑(min t d : ℕ)
+    have hn : 0 < n := by unfold n; positivity
+    have hnt : n ≤ (t:ℝ) := by unfold n; exact_mod_cast min_le_left t d
+    have hnd : n ≤ (d:ℝ) := by unfold n; exact_mod_cast min_le_right t d
+    have ht' : (0:ℝ) < t := by positivity
+    let η := Real.sqrt n / (3 * Real.sqrt t)
+    have hpos : 0 < η := by unfold η; positivity
+    have he : 0 ≤ η ∧ η ≤ 1/2 := by
+      refine ⟨hpos.le, ?_⟩
+      unfold η
+      rw [div_le_iff₀ (by positivity)]
+      linarith only [Real.sqrt_nonneg (t:ℝ), Real.sqrt_le_sqrt hnt]
+    have htune : 9 * η^2 * t ≤ d := by
+      unfold η
+      rw [div_pow, mul_pow, Real.sq_sqrt hn.le, Real.sq_sqrt ht'.le]
+      field_simp
+      linarith
+    obtain ⟨j, hM⟩ := hlight η he htune
+    have hx : Real.sqrt (n*t) / 48 = η * t / 16 := by
+      rw [Real.sqrt_mul hn.le]
+      unfold η
+      field_simp
+      nlinarith [Real.sq_sqrt ht'.le]
+    by_contra! h
+    have hb := average_le P j η μ t s hs (Real.sqrt (n*t) / 48) (fun zs hlen hz =>
+      h j η zs hlen (fun z hm => admissible j η he (hz z hm)))
+    rw [hx] at hb
+    nlinarith only [mul_lt_mul_of_pos_left hM hpos, hb]
+
+/-- Shared final step for the elementary and entropy arguments in Exercise 6.2. -/
+alias lower_bound_of_light_arm := mixed_feedback_lower_bound.of_light_arm
 
 end OCOSolutions.Triangle

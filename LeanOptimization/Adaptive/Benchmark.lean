@@ -3,7 +3,7 @@ module
 public import LeanOptimization.Adaptive.AdaGrad
 
 /-!
-# Fixed PSD metrics under a unit trace budget
+# Fixed PSD metrics under a trace budget
 
 The matrix optimization lemma from LeanOptML Chapter 6 applies to both
 benchmarks of LeanOCO Chapter 5. A competitor must cover every active
@@ -22,19 +22,95 @@ section Full
 
 variable {H P S V : Matrix ι ι ℝ} {g v : ℕ → ι → ℝ} {T : ℕ}
 
-/-- For A = S², solving H V = S expresses the range condition. The
+/-- For symmetric S and A = S², solving H V = S expresses the range condition. The
 quadratic cost is exactly tr(H⁺ A) for any generalized inverse P of H. -/
-theorem solved_cost (hs : S.PosSemidef) (hh : H.PosSemidef)
+theorem solved_cost_hermitian (hs : S.IsHermitian) (hh : H.PosSemidef)
     (hv : H * V = S) (hp : H * P * H = H) :
     (P * (S * S)).trace = (Vᴴ * H * V).trace := by
   have ht : Vᴴ * H = S := by
-    simpa only [conjTranspose_mul, hh.1.eq, hs.1.eq]
+    simpa only [conjTranspose_mul, hh.1.eq, hs.eq]
       using congrArg (fun M : Matrix ι ι ℝ => Mᴴ) hv
   rw [← Matrix.mul_assoc, Matrix.trace_mul_comm (P * S) S, ← Matrix.mul_assoc]
   calc
     _ = (Vᴴ * H * P * (H * V)).trace := by rw [ht, hv]
     _ = (Vᴴ * (H * P * H) * V).trace := by simp only [Matrix.mul_assoc]
     _ = _ := by rw [hp]
+
+/-- For A = S², solving H V = S expresses the range condition. The
+quadratic cost is exactly tr(H⁺ A) for any generalized inverse P of H. -/
+theorem solved_cost (hs : S.PosSemidef) (hh : H.PosSemidef)
+    (hv : H * V = S) (hp : H * P * H = H) :
+    (P * (S * S)).trace = (Vᴴ * H * V).trace :=
+  solved_cost_hermitian hs.isHermitian hh hv hp
+
+/-- Complete the square in the metric H. The gap is the squared Frobenius norm
+of √H (V - c I), so equality determines H up to scale even when H is singular. -/
+theorem trace_solve_gap (hs : S.IsHermitian) (hh : H.PosSemidef) (hv : H * V = S) (c : ℝ) :
+    2 * c * S.trace ≤ (Vᴴ * H * V).trace + c ^ 2 * H.trace ∧
+    (2 * c * S.trace = (Vᴴ * H * V).trace + c ^ 2 * H.trace ↔ S = c • H) := by
+  classical
+  let D := V - c • (1 : Matrix ι ι ℝ)
+  have ht : Vᴴ * H = S := by
+    simpa only [conjTranspose_mul, hh.1.eq, hs.eq] using congrArg Matrix.conjTranspose hv
+  have he : (Dᴴ * H * D).trace = (Vᴴ * H * V).trace + c ^ 2 * H.trace - 2 * c * S.trace := by
+    unfold D
+    rw [conjTranspose_sub, conjTranspose_smul, star_trivial, conjTranspose_one,
+      sub_mul, Matrix.smul_mul, one_mul, mul_sub, sub_mul, sub_mul]
+    simp only [Matrix.smul_mul, Matrix.mul_smul, mul_one, hv, ht, trace_sub, trace_smul,
+      smul_eq_mul]
+    ring
+  refine ⟨sub_nonneg.mp (he ▸ (hh.conjTranspose_mul_mul_same D).trace_nonneg), ?_⟩
+  have hz : (Dᴴ * H * D).trace = 0 ↔ H * D = 0 := by
+    obtain ⟨R, hr, hsq⟩ := exists_psd_sqrt hh
+    have hd : Rᴴ * R = H := by rw [hr.1.eq, hsq]
+    rw [← hd, conjTranspose_mul_self_mul_eq_zero,
+      ← trace_conjTranspose_mul_self_eq_zero_iff (A := R * D), conjTranspose_mul]
+    simp only [Matrix.mul_assoc]
+  rw [eq_comm, ← sub_eq_zero, ← he, hz]
+  unfold D
+  rw [mul_sub, hv, Matrix.mul_smul, mul_one, sub_eq_zero]
+
+/-- With any positive budget b the normalized root is optimal. When S is
+nonzero this optimizer is unique, including on a proper subspace. -/
+theorem trace_budget (hs : S.PosSemidef) {b : ℝ} (hb : 0 < b) :
+    let M := (S.trace / b)⁻¹ • S
+    M.PosSemidef ∧ M.trace ≤ b ∧
+    (∃ W : Matrix ι ι ℝ, M * W = S ∧ (Wᴴ * M * W).trace = S.trace ^ 2 / b) ∧
+    ∀ H V : Matrix ι ι ℝ, H.PosSemidef → H.trace ≤ b → H * V = S →
+      S.trace ^ 2 / b ≤ (Vᴴ * H * V).trace ∧
+      (S ≠ 0 → (Vᴴ * H * V).trace = S.trace ^ 2 / b → H = M) := by
+  classical
+  let c := S.trace / b
+  have hcb : c * b = S.trace := div_mul_cancel₀ _ hb.ne'
+  have hcost : c * S.trace = S.trace ^ 2 / b := by unfold c; rw [div_mul_eq_mul_div, sq]
+  have hz (h : c = 0) : S = 0 := hs.trace_eq_zero_iff.mp (by rw [← hcb, h, zero_mul])
+  refine ⟨hs.smul (inv_nonneg.mpr (div_nonneg hs.trace_nonneg hb.le)), ?_, ?_, ?_⟩
+  · change (c⁻¹ • S).trace ≤ b
+    rw [trace_smul, smul_eq_mul]
+    by_cases h : c = 0
+    · simp [h, hb.le]
+    rw [← hcb, inv_mul_cancel_left₀ h]
+  · let W : Matrix ι ι ℝ := c • 1
+    have hw : (c⁻¹ • S) * W = S := by
+      unfold W
+      rw [Matrix.smul_mul, Matrix.mul_smul, mul_one]
+      by_cases h : c = 0
+      · simp [hz h]
+      exact inv_smul_smul₀ h S
+    refine ⟨W, hw, ?_⟩
+    change (Wᴴ * (c⁻¹ • S) * W).trace = _
+    rw [Matrix.mul_assoc, hw]
+    unfold W
+    rw [conjTranspose_smul, star_trivial, conjTranspose_one, Matrix.smul_mul, one_mul,
+      trace_smul, smul_eq_mul, hcost]
+  · intro H V hh ht hv
+    obtain ⟨hl, he⟩ := trace_solve_gap hs.isHermitian hh hv c
+    have hsq : c ^ 2 * b = c * S.trace := by rw [sq, mul_assoc, hcb]
+    have htr := (mul_le_mul_of_nonneg_left ht (sq_nonneg c)).trans_eq hsq
+    refine ⟨by linarith only [hl, htr, hcost], ?_⟩
+    intro hn heq
+    have he' := he.mp (by linarith only [hl, htr, hcost, heq])
+    exact (inv_smul_smul₀ (show c ≠ 0 from mt hz hn) H).symm.trans (congrArg (c⁻¹ • ·) he'.symm)
 
 /-- Proposition 6.2. The normalized root attains the minimum, whose
 value is tr(S)². If S = 0 then Lean's total inverse gives the zero optimizer. -/
@@ -44,35 +120,9 @@ theorem trace_optimum (hs : S.PosSemidef) :
     (∃ W : Matrix ι ι ℝ, M * W = S ∧ (Wᴴ * M * W).trace = S.trace ^ 2) ∧
     ∀ H V : Matrix ι ι ℝ, H.PosSemidef → H.trace ≤ 1 → H * V = S →
       S.trace ^ 2 ≤ (Vᴴ * H * V).trace := by
-  classical
-  dsimp only
-  refine ⟨hs.smul (inv_nonneg.mpr hs.trace_nonneg), ?_, ?_, ?_⟩
-  · rw [trace_smul, smul_eq_mul]
-    by_cases hz : S.trace = 0
-    · simp [hz]
-    rw [inv_mul_cancel₀ hz]
-  · let W : Matrix ι ι ℝ := S.trace • 1
-    have hw : ((S.trace)⁻¹ • S) * W = S := by
-      unfold W
-      rw [Matrix.smul_mul, Matrix.mul_smul, mul_one, smul_smul]
-      by_cases hz : S.trace = 0
-      · simp [hs.trace_eq_zero_iff.mp hz]
-      rw [inv_mul_cancel₀ hz, one_smul]
-    refine ⟨W, hw, ?_⟩
-    rw [Matrix.mul_assoc, hw]
-    unfold W
-    rw [conjTranspose_smul, star_trivial, conjTranspose_one, Matrix.smul_mul, one_mul,
-      trace_smul, smul_eq_mul, pow_two]
-  · intro H V hh htr hv
-    have ht : Vᴴ * H = S := by
-      simpa only [conjTranspose_mul, hh.1.eq, hs.1.eq]
-        using congrArg (fun M : Matrix ι ι ℝ => Mᴴ) hv
-    have h := (hh.conjTranspose_mul_mul_same (V - S.trace • (1 : Matrix ι ι ℝ))).trace_nonneg
-    rw [conjTranspose_sub, conjTranspose_smul, star_trivial, conjTranspose_one,
-      sub_mul, Matrix.smul_mul, one_mul, mul_sub, sub_mul, sub_mul] at h
-    simp only [Matrix.smul_mul, Matrix.mul_smul, mul_one, hv, ht, trace_sub, trace_smul, smul_eq_mul] at h
-    rw [ht]
-    linarith only [h, mul_le_mul_of_nonneg_left htr (sq_nonneg S.trace)]
+  obtain ⟨hm, ht, hw, hmin⟩ := trace_budget hs zero_lt_one
+  simp only [div_one] at hm ht hw hmin
+  exact ⟨hm, ht, hw, fun H V hh htr hv => (hmin H V hh htr hv).1⟩
 
 /-- Covariance under a linear transformation. -/
 private theorem sum_outer_mulVec (M : Matrix ι ι ℝ) (g : ℕ → ι → ℝ) (T : ℕ) :

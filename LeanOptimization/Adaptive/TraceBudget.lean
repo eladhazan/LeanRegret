@@ -1,6 +1,6 @@
 module
 
-public import LeanOptimization.Adaptive.Full
+public import LeanOptimization.Adaptive.Benchmark
 
 /-!
 # Square roots and positive definite trace budgets
@@ -35,34 +35,12 @@ Equality forces S to be a scalar multiple of X. -/
 theorem trace_square_gap (hx : X.PosDef) (hs : S.IsHermitian) (c : ℝ) :
     2 * c * S.trace ≤ (X⁻¹ * (S * S)).trace + c ^ 2 * X.trace ∧
     (2 * c * S.trace = (X⁻¹ * (S * S)).trace + c ^ 2 * X.trace → S = c • X) := by
-  let D := S - c • X
-  have he : (Dᴴ * X⁻¹ * D).trace =
-      (X⁻¹ * (S * S)).trace + c ^ 2 * X.trace - 2 * c * S.trace := by
-    have hd := (isUnit_iff_isUnit_det X).mp hx.isUnit
-    have hD : Dᴴ = D := (hs.sub (hx.isHermitian.smul (by simp [IsSelfAdjoint] : IsSelfAdjoint c))).eq
-    rw [hD]
-    unfold D
-    rw [sub_mul, smul_mul_assoc, mul_nonsing_inv X hd, mul_sub,
-      sub_mul, sub_mul, smul_mul_assoc, one_mul, mul_smul_comm,
-      nonsing_inv_mul_cancel_right X S hd, smul_mul_assoc, one_mul,
-      trace_sub, trace_sub, trace_sub, trace_mul_comm (S * X⁻¹) S,
-      ← Matrix.mul_assoc]
-    simp only [trace_smul, smul_eq_mul]
-    rw [trace_mul_comm (S * S) X⁻¹]
-    ring
-  constructor
-  · exact sub_nonneg.mp (he ▸ (hx.inv.posSemidef.conjTranspose_mul_mul_same D).trace_nonneg :
-      0 ≤ (X⁻¹ * (S * S)).trace + c ^ 2 * X.trace - 2 * c * S.trace)
-  intro h
-  have hz : ((CFC.sqrt X⁻¹ * D)ᴴ * (CFC.sqrt X⁻¹ * D)).trace = 0 := by
-    rw [conjTranspose_mul, (sqrt_posDef hx.inv).isHermitian.eq, Matrix.mul_assoc,
-      ← Matrix.mul_assoc (CFC.sqrt X⁻¹), CFC.sqrt_mul_sqrt_self _ hx.inv.posSemidef.nonneg,
-      ← Matrix.mul_assoc, he, h, sub_self]
-  have hd := trace_conjTranspose_mul_self_eq_zero_iff.mp hz
-  apply sub_eq_zero.mp
-  change D = 0
-  have hu := (isUnit_iff_isUnit_det _).mp (sqrt_posDef hx.inv).isUnit
-  rw [← nonsing_inv_mul_cancel_left _ D hu, hd, Matrix.mul_zero]
+  have hd := (isUnit_iff_isUnit_det X).mp hx.isUnit
+  have hv : X * (X⁻¹ * S) = S := mul_nonsing_inv_cancel_left _ _ hd
+  have h := trace_solve_gap hs hx.posSemidef hv c
+  rw [← solved_cost_hermitian hs hx.posSemidef hv (show X * X⁻¹ * X = X by
+    rw [mul_nonsing_inv X hd, one_mul])] at h
+  exact ⟨h.1, h.2.mp⟩
 
 /-- An affine upper bound on the trace of the square root at any positive
 definite base point A. The argument B may be singular. -/
@@ -86,28 +64,21 @@ theorem optimal_trace_budget [Nonempty ι] (ha : A.PosDef) {b : ℝ} (hb : 0 < b
   have hp : P.PosDef := sqrt_posDef ha
   have hc : 0 < c := div_pos hp.trace_pos hb
   have hcb : c * b = P.trace := div_mul_cancel₀ _ hb.ne'
-  have hcost : c * P.trace = P.trace ^ 2 / b := by unfold c; rw [div_mul_eq_mul_div, sq]
-  have hsq : c ^ 2 * b = c * P.trace := by rw [sq, mul_assoc, hcb]
-  have he : P * P = A := CFC.sqrt_mul_sqrt_self _ ha.posSemidef.nonneg
   have hy : Y.PosDef := hp.smul (inv_pos.mpr hc)
-  have hu := (isUnit_iff_isUnit_det _).mp hy.isUnit
-  refine ⟨hy, ?_, ?_, ?_⟩
+  have hsolve (M : Matrix ι ι ℝ) (hm : M.PosDef) (V : Matrix ι ι ℝ) (hv : M * V = P) :
+      (M⁻¹ * A).trace = (Vᴴ * M * V).trace := by
+    have eq := solved_cost hp.posSemidef hm.posSemidef hv (show M * M⁻¹ * M = M by
+      rw [mul_nonsing_inv M ((isUnit_iff_isUnit_det M).mp hm.isUnit), one_mul])
+    rw [CFC.sqrt_mul_sqrt_self _ ha.posSemidef.nonneg] at eq
+    exact eq
+  obtain ⟨_, _, ⟨W, hw, hval⟩, hmin⟩ := trace_budget hp.posSemidef hb
+  refine ⟨hy, ?_, (hsolve Y hy W hw).trans hval, ?_⟩
   · change (c⁻¹ • P).trace = b
     rw [trace_smul, smul_eq_mul, ← hcb, inv_mul_cancel_left₀ hc.ne']
-  · have eq : Y * (c • P) = A := by
-      unfold Y
-      rw [smul_mul_assoc, mul_smul_comm, inv_smul_smul₀ hc.ne', he]
-    change (Y⁻¹ * A).trace = P.trace ^ 2 / b
-    rw [← eq, nonsing_inv_mul_cancel_left _ _ hu, trace_smul, smul_eq_mul, hcost]
   intro M hm ht
-  obtain ⟨hl, huniq⟩ := trace_square_gap hm hp.isHermitian c
-  rw [he] at hl huniq
-  have htr := (mul_le_mul_of_nonneg_left ht (sq_nonneg c)).trans_eq hsq
-  refine ⟨by change P.trace ^ 2 / b ≤ _; linarith only [hl, htr, hcost], ?_⟩
-  intro heq
-  change (M⁻¹ * A).trace = P.trace ^ 2 / b at heq
-  have hy' : P = c • M := huniq (by linarith only [hl, htr, hcost, heq])
-  change M = c⁻¹ • P
-  exact (inv_smul_smul₀ hc.ne' M).symm.trans (congrArg (c⁻¹ • ·) hy'.symm)
+  have hv : M * (M⁻¹ * P) = P := mul_nonsing_inv_cancel_left _ _ ((isUnit_iff_isUnit_det M).mp hm.isUnit)
+  obtain ⟨hl, he⟩ := hmin M _ hm.posSemidef ht hv
+  rw [hsolve M hm _ hv]
+  exact ⟨hl, he (fun h => hp.trace_pos.ne' (by rw [h, trace_zero]))⟩
 
 end LeanOptimization.Adaptive

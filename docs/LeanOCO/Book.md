@@ -108,13 +108,13 @@ Version 3.0 adds Algorithm 36 and Theorem 12.2 in §12.2.1. All other changes in
 | Theorem 5.8 | [`Oracle.mean_regret_sharp`](../../LeanOCO/Chapter05/FPLSharp.lean#L186) | Follow the perturbed leader for convex losses with a tuned step size |
 | Corollary 5.9 | [`Oracle.sampled_regret_sharp`](../../LeanOCO/Chapter05/FPLSharp.lean#L174) | Sampled linear leader in expectation |
 | Theorem 5.10 | [`algorithm18`](../../LeanOCO/Chapter05/ExpertFPL.lean#L578) | Expert advice with exponential perturbations |
-| Lemma 5.11 | [`full_trace_eq_sqrt_min`](../../LeanOCO/Chapter05/FullOpt.lean#L203) | Trace and optimal metric, including the range condition |
+| Lemma 5.11 | [`full_trace_eq_sqrt_min`](../../LeanOCO/Chapter05/FullOpt.lean#L111) | Trace and optimal metric, including the range condition |
 | Theorem 5.12 | [`IsFullRun.regret_le_tuned`](../../LeanOCO/Chapter05/Full.lean#L150) | AdaGrad with the step size used in the proof. The notes cover both variants |
 | Lemma 5.13 | [`IsFullRun.regret_le_drift`](../../LeanOCO/Chapter05/Full.lean#L132) | Time-varying potential and metric drift |
-| Lemma 5.14 | [`full_solve_trace`](../../LeanOCO/Chapter05/FullOpt.lean#L123) | Terminal energy, allowing singular matrices |
+| Lemma 5.14 | [`full_solve_trace`](../../LeanOCO/Chapter05/FullOpt.lean#L52) | Terminal energy, allowing singular matrices |
 | Lemma 5.15 | [`full_drift_sum`](../../LeanOCO/Chapter05/FullDrift.lean#L53) | Sum of metric changes |
-| Proposition 5.16 | [`full_opt_penalized`](../../LeanOCO/Chapter05/FullOpt.lean#L153) | Positive semidefinite metric optimization |
-| Corollary 5.17 | [`full_cost_minimum`](../../LeanOCO/Chapter05/FullOpt.lean#L196) | Optimal fixed comparator cost |
+| Proposition 5.16 | [`full_opt_penalized`](../../LeanOCO/Chapter05/FullOpt.lean#L73) | Positive semidefinite metric optimization |
+| Corollary 5.17 | [`full_cost_minimum`](../../LeanOCO/Chapter05/FullOpt.lean#L105) | Optimal fixed comparator cost |
 | Algorithm 13 | [`IsRFTLRun`](../../LeanOCO/Chapter05/RFTL.lean#L28) | Regularized follow the leader |
 | Algorithm 14 | [`IsAgileOMDRun`](../../LeanOCO/Chapter05/MirrorDescent.lean#L26) | Online mirror descent, lazy variant in Lemma 5.5 |
 | Algorithm 15 | [`egPlay`](../../LeanOCO/Chapter05/Exponentiated.lean#L36) | Exponentiated gradient |

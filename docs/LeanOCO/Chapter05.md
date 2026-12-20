@@ -105,15 +105,17 @@ For $n>1$, $T>0$ and $G_\infty>0$, the choice $\eta=\sqrt{\log n}/(2G_\infty\sqr
 
 [Section 5.6](AdaGrad.md) derives the exact dependence of the regret coefficient on the learning rate and states the range condition for singular comparators.
 
-### Positive definite matrices with a trace budget
+### Positive semidefinite matrices with a trace budget
 
-For $A\succ0$ and $b>0$, the [optimal trace budget theorem](../../LeanOptimization/Adaptive/TraceBudget.lean#L77)
+For $A\succ0$ and $b>0$, the [optimal trace budget theorem](../../LeanOptimization/Adaptive/TraceBudget.lean#L55)
 minimizes $\operatorname{tr}(X^{-1}A)$ over positive definite $X$ with
 $\operatorname{tr} X\le b$. It proves uniqueness as well as attainment.
 The [weighted square identity](../../LeanOptimization/Adaptive/TraceBudget.lean#L35)
-also yields a [supporting affine bound](../../LeanOptimization/Adaptive/TraceBudget.lean#L69)
+also yields a [supporting affine bound](../../LeanOptimization/Adaptive/TraceBudget.lean#L47)
 for the trace of the square root at $A$. The comparison matrix can be singular.
-The [square-root order theorem](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L116)
+The [square-root order theorem](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L52)
 also applies to singular matrices. For a singular metric, the
-[Moore–Penrose benchmark](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L163)
-requires range inclusion.
+[Moore–Penrose benchmark](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L105)
+requires range inclusion. The [same square completion](../../LeanOptimization/Adaptive/Benchmark.lean#L48)
+works for a singular metric $H$ whenever $HV=\sqrt A$. The [general budget theorem](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L122)
+gives the unique minimizer $b\sqrt A/\operatorname{tr}(\sqrt A)$ for all nonzero $A\succeq0$.

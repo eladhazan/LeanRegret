@@ -17,7 +17,10 @@ Run `bash scripts/check.sh` from v1.1.0 or main to include the
 [exercise proofs](OCOSolutions/README.md). The [Lean audit](../tests/OCOSolutions.lean)
 resolves every reference for all 75 exercises, checks the axiom dependencies
 of every public theorem in `OCOSolutions`, and checks required dependencies on
-shared results. The production replay includes the entire collection.
+shared results. On main, the checks also require both proofs of Exercise 6.2
+to use the same averaging step and require the entropy proof to establish its
+own bound on the arm weight. Exercise 7.2 uses the shared Gram trace and
+nuclear norm identities. The production replay includes the entire collection.
 
 On main, [the exercise check](../scripts/check_books.py) compares the built
 library with [a separate baseline](../tests/exercise-baseline.tsv) from

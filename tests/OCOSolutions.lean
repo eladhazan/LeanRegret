@@ -35,8 +35,7 @@ run_cmd do
   logInfo m!"{rows.length} exercises, {references} references, {seen.toList.length} distinct indexed theorems. Audited {checked.toList.length} public theorem declarations."
 
 /- Check proof reuse as well as statement availability. Follow exercise helpers up to
-the first shared theorem. An unused import cannot
-satisfy these checks. -/
+the first shared theorem. An unused import cannot satisfy these checks. -/
 open Lean in
 private partial def usesShared (env : Environment) (root target : Name) : Bool := Id.run do
   let mut todo := [root]
@@ -62,6 +61,13 @@ run_cmd do
     (``Regularization.rootTraceInequality, ``LeanOptimization.Adaptive.trace_sqrt_tangent),
     (``Regularization.optimalTraceBudget, ``LeanOptimization.Adaptive.optimal_trace_budget),
     (``Triangle.mixed_feedback_lower_bound, ``LeanOptimization.Sampling.sum_sq_forecast_le),
+    (``Triangle.mixed_feedback_lower_bound, ``Triangle.light_arm),
+    (``Triangle.mixed_feedback_lower_bound, ``Triangle.average_le),
+    (``EntropyCoin.entropy_lower_bound, ``EntropyCoin.entropy_light_arm),
+    (``EntropyCoin.entropy_lower_bound, ``Triangle.lower_bound_of_light_arm),
+    (``EntropyCoin.entropy_lower_bound, ``Triangle.average_le),
+    (``Regularization.gramRootTraces, ``LeanOptimization.MatrixTheory.gram_root_traces),
+    (``Regularization.nuclearTraceAll, ``LeanOptimization.MatrixTheory.nuclear_trace),
     (``Geometry.radius_derivative, ``LeanOCO.Chapter06.FKM.ballSmooth_radius_deriv),
     (``Geometry.log_free_regret, ``LeanOCO.Chapter06.FKM.two_radius_bound),
     (``Geometry.estimator_variance, ``LeanOCO.Chapter06.FKM.centeredEstimate_variance),
@@ -69,4 +75,6 @@ run_cmd do
   for (root, target) in required do
     unless usesShared env root target do
       throwError "{root} no longer uses {target}"
-  logInfo m!"Checked {required.length} proof dependencies on LeanRegret."
+  if usesShared env ``EntropyCoin.entropy_lower_bound ``Triangle.light_arm then
+    throwError "The entropy argument must establish its own light-arm bound"
+  logInfo m!"Checked {required.length} proof dependencies and independence of the entropy argument."

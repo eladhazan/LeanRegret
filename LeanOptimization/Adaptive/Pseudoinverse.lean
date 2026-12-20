@@ -1,7 +1,6 @@
 module
 
 public import LeanOptimization.Adaptive.Benchmark
-public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
 # Moore–Penrose inverse and trace bounds for singular metrics
@@ -23,69 +22,6 @@ open Matrix
 open scoped MatrixOrder
 
 variable {ι : Type*} [Fintype ι] {A B H S P Q : Matrix ι ι ℝ}
-
-/-- Squaring a real symmetric matrix preserves its range. -/
-theorem square_range (hs : S.IsHermitian) :
-    LinearMap.range (S * S).mulVecLin = LinearMap.range S.mulVecLin := by
-  apply Submodule.eq_of_le_of_finrank_eq
-  · rw [mulVecLin_mul]
-    exact LinearMap.range_comp_le_range _ _
-  · change (S * S).rank = S.rank
-    simpa only [hs.eq] using rank_conjTranspose_mul_self S
-
-/-- Choose preimages of the columns separately. -/
-theorem range_factor :
-    LinearMap.range S.mulVecLin ≤ LinearMap.range H.mulVecLin ↔
-      ∃ V : Matrix ι ι ℝ, H * V = S := by
-  constructor
-  · intro h
-    have hcol (j : ι) : S.col j ∈ LinearMap.range H.mulVecLin := by
-      apply h
-      rw [range_mulVecLin]
-      exact Submodule.subset_span ⟨j, rfl⟩
-    choose v hv using fun j => LinearMap.mem_range.mp (hcol j)
-    refine ⟨Matrix.of fun i j => v j i, Matrix.ext fun i j => ?_⟩
-    exact congrFun (hv j) i
-  · rintro ⟨V, rfl⟩
-    rw [mulVecLin_mul]
-    exact LinearMap.range_comp_le_range _ _
-
-/-- Range inclusion for a symmetric square reduces to one matrix equation. -/
-theorem square_range_factor (hs : S.IsHermitian) :
-    LinearMap.range (S * S).mulVecLin ≤ LinearMap.range H.mulVecLin ↔
-      ∃ V : Matrix ι ι ℝ, H * V = S := by
-  rw [square_range hs, range_factor]
-
-/-- All four defining equations, with conjugate transpose equal to transpose over ℝ. -/
-def IsMoorePenrose (H P : Matrix ι ι ℝ) : Prop :=
-  H * P * H = H ∧ P * H * P = P ∧ (H * P).IsHermitian ∧ (P * H).IsHermitian
-
-/-- Solve H²V = H. Then H V is the orthogonal projection onto the range of H,
-and Vᵀ H V satisfies all four equations and is positive semidefinite. -/
-theorem exists_pinv (hH : H.PosSemidef) :
-    ∃ P, IsMoorePenrose H P ∧ P.PosSemidef := by
-  obtain ⟨V, hv⟩ := (range_factor (S := H) (H := H * H)).mp
-    (square_range hH.isHermitian).symm.le
-  have ht : Vᴴ * (H * H) = H := by
-    simpa only [conjTranspose_mul, hH.isHermitian.eq] using congrArg Matrix.conjTranspose hv
-  have he : Vᴴ * H = H * V := calc
-    _ = Vᴴ * (H * H * V) := by rw [hv]
-    _ = _ := by rw [← Matrix.mul_assoc, ht]
-  have eh : H * V * H = H := by rw [← he, Matrix.mul_assoc, ht]
-  have es : (H * V).IsHermitian := by
-    rw [Matrix.IsHermitian, conjTranspose_mul, hH.isHermitian.eq, he]
-  let P := Vᴴ * H * V
-  have hp : H * P = H * V := by
-    unfold P
-    rw [he, ← Matrix.mul_assoc, ← Matrix.mul_assoc, hv]
-  have ph : P * H = H * V := by
-    unfold P
-    rw [Matrix.mul_assoc Vᴴ, Matrix.mul_assoc Vᴴ, eh, he]
-  refine ⟨P, ⟨by rw [hp, eh], ?_, by rw [hp]; exact es, by rw [ph]; exact es⟩,
-    hH.conjTranspose_mul_mul_same V⟩
-  rw [ph]
-  unfold P
-  rw [he, ← Matrix.mul_assoc, ← Matrix.mul_assoc, eh]
 
 /-- Uniqueness follows from the symmetry of both products. -/
 theorem pinv_unique (hp : IsMoorePenrose H P) (hq : IsMoorePenrose H Q) : P = Q := by
@@ -158,6 +94,12 @@ theorem trace_increment (hb : 0 ≤ B) (hab : B ≤ A) :
     (pinv_spec (CFC.sqrt_nonneg A).posSemidef).2
     (pinv_spec (CFC.sqrt_nonneg A).posSemidef).1.1
 
+private theorem range_sqrt_factor (ha : 0 ≤ A) (H : Matrix ι ι ℝ) :
+    LinearMap.range A.mulVecLin ≤ LinearMap.range H.mulVecLin ↔
+      ∃ V, H * V = CFC.sqrt A := by
+  simpa only [CFC.sqrt_mul_sqrt_self A ha] using
+    (square_range_factor (H := H) (CFC.sqrt_nonneg A).posSemidef.isHermitian)
+
 /-- Under a unit trace budget and range inclusion, the normalized square root
 minimizes tr(H⁺ A). At A = 0 the formula gives the zero matrix. -/
 theorem trace_optimum (ha : 0 ≤ A) :
@@ -169,15 +111,35 @@ theorem trace_optimum (ha : 0 ≤ A) :
       ∀ H : Matrix ι ι ℝ, ∀ hH : H.PosSemidef, H.trace ≤ 1 →
         LinearMap.range A.mulVecLin ≤ LinearMap.range H.mulVecLin →
         R.trace ^ 2 ≤ (pinv H hH * A).trace := by
-  have hr (H : Matrix ι ι ℝ) :
-      LinearMap.range A.mulVecLin ≤ LinearMap.range H.mulVecLin ↔
-        ∃ V, H * V = CFC.sqrt A := by
-    simpa only [CFC.sqrt_mul_sqrt_self A ha] using
-      (square_range_factor (H := H) (CFC.sqrt_nonneg A).posSemidef.isHermitian)
   obtain ⟨hm, ht, hw, hv, hmin⟩ := trace_budget_of_inverse ha
-  refine ⟨hm, ht, (hr _).mpr hw, hv _ (pinv_spec hm).1.1, ?_⟩
+  refine ⟨hm, ht, (range_sqrt_factor ha _).mpr hw, hv _ (pinv_spec hm).1.1, ?_⟩
   intro H hH htr hrange
-  obtain ⟨V,hV⟩ := (hr H).mp hrange
+  obtain ⟨V,hV⟩ := (range_sqrt_factor ha H).mp hrange
   exact hmin H V _ hH htr hV (pinv_spec hH).1.1
+
+/-- Under any positive trace budget, the Moore–Penrose optimum is unique for
+every nonzero positive semidefinite A, including matrices with a null space. -/
+theorem optimal_trace_budget (ha : 0 ≤ A) {b : ℝ} (hb : 0 < b) :
+    let R := CFC.sqrt A
+    let M := (R.trace / b)⁻¹ • R
+    ∃ hm : M.PosSemidef, M.trace ≤ b ∧
+      LinearMap.range A.mulVecLin ≤ LinearMap.range M.mulVecLin ∧
+      (pinv M hm * A).trace = R.trace ^ 2 / b ∧
+      ∀ H : Matrix ι ι ℝ, ∀ hH : H.PosSemidef, H.trace ≤ b →
+        LinearMap.range A.mulVecLin ≤ LinearMap.range H.mulVecLin →
+        R.trace ^ 2 / b ≤ (pinv H hH * A).trace ∧
+        (A ≠ 0 → (pinv H hH * A).trace = R.trace ^ 2 / b → H = M) := by
+  have hs := (CFC.sqrt_nonneg A).posSemidef
+  have hcost (H : Matrix ι ι ℝ) (hh : H.PosSemidef) (V : Matrix ι ι ℝ) (hv : H * V = CFC.sqrt A) :
+      (pinv H hh * A).trace = (Vᴴ * H * V).trace := by
+    simpa only [CFC.sqrt_mul_sqrt_self A ha] using solved_cost hs hh hv (pinv_spec hh).1.1
+  obtain ⟨hm, ht, ⟨W, hw, hval⟩, hmin⟩ := trace_budget hs hb
+  refine ⟨hm, ht, (range_sqrt_factor ha _).mpr ⟨W, hw⟩, (hcost _ hm W hw).trans hval, ?_⟩
+  intro H hH htr hrange
+  obtain ⟨V, hv⟩ := (range_sqrt_factor ha H).mp hrange
+  rw [hcost H hH V hv]
+  obtain ⟨hl, he⟩ := hmin H V hH htr hv
+  refine ⟨hl, fun hn => he fun hz => hn ?_⟩
+  simpa only [hz, zero_mul] using (CFC.sqrt_mul_sqrt_self A ha).symm
 
 end LeanOptimization.Adaptive.PSD

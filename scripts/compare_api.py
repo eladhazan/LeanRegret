@@ -4,11 +4,11 @@ import subprocess
 from pathlib import Path
 
 
-def inventory(root, namespace):
+def book_source(namespace):
     books = ("LeanOCO", "LeanOptML") if namespace == "both" else (namespace,)
     imports = "\n".join(f"import {book}" for book in books)
     condition = " || ".join(f"(`{book}).isPrefixOf name" for book in books)
-    source = """IMPORTS
+    return """IMPORTS
 open Lean in
 run_cmd do
   let env ← getEnv
@@ -17,6 +17,11 @@ run_cmd do
       let ty := (repr info.type).pretty 1000000 |>.replace "\\n" " "
       IO.println s!"API\\t{name}\\t{info.levelParams}\\t{ty}"
 """.replace("IMPORTS", imports).replace("CONDITION", condition)
+
+
+def inventory(root, namespace):
+    source = (Path(__file__).with_name("ExerciseAPI.lean").read_text(encoding="utf-8")
+              if namespace == "OCOSolutions" else book_source(namespace))
     result = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=root, input=source,
                             text=True, stdout=subprocess.PIPE)
     if result.returncode:
@@ -35,7 +40,7 @@ run_cmd do
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("book", choices=["LeanOCO", "LeanOptML", "both"])
+    parser.add_argument("book", choices=["LeanOCO", "LeanOptML", "both", "OCOSolutions"])
     parser.add_argument("before", type=Path)
     parser.add_argument("after", type=Path)
     args = parser.parse_args()
@@ -47,7 +52,7 @@ def main():
         for name in sorted(names):
             print(kind, name)
     print(f"{args.book}: {len(old)} baseline declarations, {len(removed)} removed, "
-          f"{len(changed)} changed types, {len(added)} additions")
+          f"{len(changed)} changed, {len(added)} additions")
     if removed or changed:
         raise SystemExit(1)
 

@@ -16,8 +16,21 @@ describe the original v1.0.0 release.
 Run `bash scripts/check.sh` from v1.1.0 or main to include the
 [exercise proofs](OCOSolutions/README.md). The [Lean audit](../tests/OCOSolutions.lean)
 resolves every reference for all 75 exercises, checks the axiom dependencies
-of every public theorem in `OCOSolutions`, and checks ten dependencies on
+of every public theorem in `OCOSolutions`, and checks required dependencies on
 shared results. The production replay includes the entire collection.
+
+On main, [the exercise check](../scripts/check_books.py) compares the built
+library with [a separate baseline](../tests/exercise-baseline.tsv) from
+[v1.1.0](https://github.com/eladhazan/LeanRegret/tree/af14359d87ad36057126c04cc75591bba935b433).
+It preserves the exercise numbers, declaration kinds, universe parameters and
+types of 246 theorems and two definitions. [Lean](../scripts/ExerciseAPI.lean)
+also follows the statements through 313 supporting definitions in this package,
+including the auxiliary functions generated for recursion. The check covers
+definition bodies so that a change to the loss or regret in 6.2 or the scheduled
+gap in 6.5 cannot pass just because the theorem still has the same type.
+Theorem proofs can change. A dash in the exercise column marks a supporting
+definition. To compare two built checkouts directly, run
+`python3 scripts/compare_api.py OCOSolutions path/to/v1.1.0 .`.
 
 [The index generator](../scripts/oco_exercises.py) checks exercise numbering,
 the five experiment labels and links to named declarations. After editing

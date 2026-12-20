@@ -1,4 +1,5 @@
-"""Check the two book APIs and tracked PDF targets without fetching the old repositories."""
+"""Check both book APIs, OCO exercises and tracked PDF targets against local baselines."""
+from collections import Counter
 import csv
 import hashlib
 from pathlib import Path
@@ -24,6 +25,30 @@ def check_api():
     print(f"Checked {len(expected)} public types and universe lists, {len(now)-len(expected)} additions.")
 
 
+def exercise_signatures(directory):
+    # Keep the exercise numbers and declaration kind readable. The digest covers
+    # the universes, type and (for definitions only) body emitted by Lean.
+    result = {}
+    for name, entry in inventory(directory, "OCOSolutions").items():
+        ids, kind, signature = entry.split("\t", 2)
+        result[name] = (ids, kind, hashlib.sha256(signature.encode()).hexdigest())
+    return result
+
+
+def check_exercises():
+    with Path("tests/exercise-baseline.tsv").open(encoding="utf-8") as stream:
+        expected = {name: (ids, kind, digest)
+                    for name, ids, kind, digest in csv.reader(stream, delimiter="\t")}
+    counts = Counter((ids != "-", kind) for ids, kind, _ in expected.values())
+    if counts != {(True, "theorem"): 246, (True, "def"): 2, (False, "def"): 313}:
+        raise SystemExit("Incomplete v1.1.0 exercise baseline")
+    now = exercise_signatures(Path("."))
+    changed = sorted(k for k, v in expected.items() if now.get(k) != v)
+    if changed:
+        raise SystemExit(f"Missing or changed exercise references, types or definitions: {changed}")
+    print("Checked 248 indexed exercise declarations and 313 supporting definitions.")
+
+
 def check_map():
     # The mapping records source positions for the original editions. Fail if
     # an edit shifts any target, including moving a declaration to another file.
@@ -47,3 +72,4 @@ def check_map():
 if __name__ == "__main__":
     check_map()
     check_api()
+    check_exercises()

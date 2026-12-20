@@ -23,9 +23,13 @@ a counterexample to the previous claim is useful when available.
 
 Run `bash scripts/check.sh` from the project root. Add a test under
 `tests/` for any claim of equivalence, stronger constants or reuse.
-The original type inventory records the two editions. Avoid regenerating it
-from a modified checkout to silence a compatibility failure. If a proof moves,
-update the index and the [PDF map](docs/proof-links/README.md) together.
+Keep [the original book signatures](tests/baseline.tsv) and
+[the v1.1.0 exercise baseline](tests/exercise-baseline.tsv) tied to their
+published sources. If a check fails, preserve the released statement and its
+underlying definitions. Give a new result a separate name. For the exercise
+index, run `python3 scripts/oco_exercises.py` after moving a declaration.
+For a book proof, update the index and the [PDF map](docs/proof-links/README.md)
+together.
 
 In your pull request, list the changed theorems, identify any extra hypotheses
 and describe the checks you ran. Credit the sources and state any assumptions

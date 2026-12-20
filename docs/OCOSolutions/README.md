@@ -2,11 +2,11 @@
 
 **75 exercises · 70 mathematical proofs · 5 experiments**
 
-[Solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) · [LaTeX](https://www.ehazan.com/oco/solutions/OCO-Solutions.tex) · [Notebook](https://www.ehazan.com/oco/solutions/OCO-Experiments.ipynb) · [Book](https://www.ehazan.com/oco/OCO-v3.0.pdf) · [Download all files for the guide](https://www.ehazan.com/oco/solutions/OCO-Solutions.zip)
+[Solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) · [Book](https://www.ehazan.com/oco/OCO-v3.0.pdf)
 
 Select an exercise number to read the solution or a declaration to see its exact hypotheses in Lean. Use `import OCOSolutions` for the full collection. The book proofs remain available through `import LeanOCO`.
 
-A **proved** entry covers the mathematical result in the model described below. The argument, hypotheses or constants can differ from the prose. For example, 11.4 uses a finite population. For an **experiment**, Lean checks the listed mathematics and the notebook computes the empirical results.
+A **proved** entry covers the mathematical result in the model described below. The argument, hypotheses or constants can differ from the prose. For example, 11.4 uses a finite population. For an **experiment**, Lean checks the listed mathematics and the PDF reports the empirical results.
 
 [Chapter 1](#chapter-1) · [Chapter 2](#chapter-2) · [Chapter 3](#chapter-3) · [Chapter 4](#chapter-4) · [Chapter 5](#chapter-5) · [Chapter 6](#chapter-6) · [Chapter 7](#chapter-7) · [Chapter 8](#chapter-8) · [Chapter 9](#chapter-9) · [Chapter 10](#chapter-10) · [Chapter 11](#chapter-11) · [Chapter 12](#chapter-12) · [Chapter 13](#chapter-13)
 
@@ -128,7 +128,7 @@ A **proved** entry covers the mathematical result in the model described below. 
 | Exercise | Status | Scope and proof links |
 |---|---|---|
 | [11.1](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=39) Boosting by Euclidean projection | Proved | Full sampling-tree guarantee for anytime OGD. Also the fixed-horizon margin with the guide's 8m/γ² threshold on successful calls, and total cost given operation costs.<br>[ogdTraining](../../OCOSolutions/Tracking.lean#L234) · [fixedMargin](../../OCOSolutions/Tracking.lean#L244) · [trainingTime](../../OCOSolutions/Tracking.lean#L291) |
-| [11.2](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=39) Boosting one-pixel rules | Experiment | Weighted mistake rate, pixel selection and optimal polarity over all signed rules. The image data and trained ensemble are evaluated by the notebook.<br>[error_formula](../../OCOSolutions/Experiments.lean#L125) · [best_pixel](../../OCOSolutions/Experiments.lean#L139) |
+| [11.2](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=39) Boosting one-pixel rules | Experiment | Weighted mistake rate, pixel selection and optimal polarity over all signed rules. The results on image data for the trained ensemble are numerical.<br>[error_formula](../../OCOSolutions/Experiments.lean#L125) · [best_pixel](../../OCOSolutions/Experiments.lean#L139) |
 | [11.3](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=40) Agnostic boosting via correlation | Proved | The requested empirical formulation plus a proof on simultaneous weak success, including box OGD and existence of one threshold against all comparators.<br>[marginError](../../OCOSolutions/Tracking.lean#L313) · [thresholdBound](../../OCOSolutions/Tracking.lean#L319) · [agnosticReduction](../../OCOSolutions/Tracking.lean#L328) · [thresholdExists](../../OCOSolutions/Tracking.lean#L424) · [boxRegret](../../OCOSolutions/Tracking.lean#L445) · [agnosticVote](../../OCOSolutions/Tracking.lean#L496) |
 | [11.4](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=41) Sample complexity of the boosted vote | Proved | Explicit sample threshold from the guide, including amplification and ordered-record compression, in LeanRegret's finite-population model.<br>[recordBound](../../OCOSolutions/Tracking.lean#L524) · [invertSamples](../../OCOSolutions/Tracking.lean#L546) · [guideSample](../../OCOSolutions/Tracking.lean#L578) |
 

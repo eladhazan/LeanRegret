@@ -23,8 +23,10 @@ shared results. The production replay includes the entire collection.
 the five experiment labels and links to named declarations. After editing
 [the proof map](OCOSolutions/exercises.tsv) or moving a declaration, run
 `python3 scripts/oco_exercises.py`. The formal statements specify the precise
-hypotheses and conclusions. The numerical outputs are checked separately
-by the [notebook and replay script](https://www.ehazan.com/oco/solutions/OCO-Solutions.zip).
+hypotheses and conclusions. For five computational exercises, the Lean checks
+cover the mathematical steps listed in the index. The numerical results in the
+[solutions PDF](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf)
+were reproduced separately in Python.
 
 ## What was checked for v1.0.0
 

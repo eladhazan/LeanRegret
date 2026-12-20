@@ -39,14 +39,12 @@ for p in sorted((root / 'OCOSolutions').glob('*.lean')):
 report = [
     '# OCO exercise solutions', '',
     f"**{len(rows)} exercises · {counts['Proved']} mathematical proofs · {counts['Experiment']} experiments**", '',
-    f'[Solutions (PDF)]({guide}/OCO-Solutions.pdf) · [LaTeX]({guide}/OCO-Solutions.tex) · '
-    f'[Notebook]({guide}/OCO-Experiments.ipynb) · [Book](https://www.ehazan.com/oco/OCO-v3.0.pdf) · '
-    f'[Download all files for the guide]({guide}/OCO-Solutions.zip)', '',
+    f'[Solutions (PDF)]({guide}/OCO-Solutions.pdf) · [Book](https://www.ehazan.com/oco/OCO-v3.0.pdf)', '',
     'Select an exercise number to read the solution or a declaration to see its exact hypotheses in Lean. '
     'Use `import OCOSolutions` for the full collection. The book proofs remain available through `import LeanOCO`.', '',
     'A **proved** entry covers the mathematical result in the model described below. '
     'The argument, hypotheses or constants can differ from the prose. For example, 11.4 uses a finite population. '
-    'For an **experiment**, Lean checks the listed mathematics and the notebook computes the empirical results.', '',
+    'For an **experiment**, Lean checks the listed mathematics and the PDF reports the empirical results.', '',
     ' · '.join(f'[Chapter {c}](#chapter-{c})' for c in range(1,14)), '']
 last = None
 for key, state, names, note, title, page in rows:

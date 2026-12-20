@@ -15,3 +15,4 @@ public import LeanOptimization.Acceleration.Restart
 public import LeanOptimization.Acceleration.Stochastic
 public import LeanOptimization.VarianceReduction.SVRG
 public import LeanOptimization.Sampling.Accelerated
+public import LeanOptimization.OnlineControl.StableRegret

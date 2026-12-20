@@ -11,9 +11,9 @@ are needed only for the optional historical comparison.
 and is included in kernel replay on the current branch. The counts below
 describe the original v1.0.0 release.
 
-## OCO exercises on main
+## OCO exercises in v1.1.0
 
-Run `bash scripts/check.sh` from the current branch to include the
+Run `bash scripts/check.sh` from v1.1.0 or main to include the
 [exercise proofs](OCOSolutions/README.md). The [Lean audit](../tests/OCOSolutions.lean)
 resolves every reference for all 75 exercises, checks the axiom dependencies
 of every public theorem in `OCOSolutions`, and checks ten dependencies on

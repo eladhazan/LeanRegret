@@ -49,10 +49,11 @@ With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
 [[require]]
 name = "LeanRegret"
 git = "https://github.com/eladhazan/LeanRegret.git"
-rev = "main"
+rev = "v1.1.0"
 ```
 
-Commit the resulting `lake-manifest.json` to pin a particular revision.
+The v1.1.0 release includes all 75 OCO exercises and the forthcoming OCO chapter.
+For development, use `rev = "main"` and commit the resulting `lake-manifest.json`.
 Use `rev = "v1.0.0"` to reproduce the original two-book release without the later exercises and forthcoming chapter.
 
 ## Build and check

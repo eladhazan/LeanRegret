@@ -31,7 +31,22 @@ path because OptML Chapter 1 uses it. The combined audit includes this module.
 
 ## Running the checks
 
-Run `bash scripts/check.sh` from the root. With the pinned dependencies and
+The [v1.0.0 release check](https://github.com/eladhazan/LeanRegret/actions/runs/50482862795)
+used [Lean 4.35.0](https://github.com/eladhazan/LeanRegret/blob/e6463ff5932a7c42832d342bf65a8833d6583802/lean-toolchain)
+and [Mathlib `56a005855e`](https://github.com/eladhazan/LeanRegret/blob/e6463ff5932a7c42832d342bf65a8833d6583802/lake-manifest.json#L22-L25).
+The book audit checks transitive axiom dependencies. A proof that depends on
+`sorry` fails the audit even if the placeholder occurs in another lemma.
+
+To reproduce the release check, run
+
+```sh
+git clone https://github.com/eladhazan/LeanRegret.git
+cd LeanRegret
+git checkout --detach e6463ff5932a7c42832d342bf65a8833d6583802
+bash scripts/check.sh
+```
+
+With the pinned dependencies and
 Mathlib cache already present, `bash scripts/check.sh --cached` skips the
 download. [The replay script](../scripts/replay.py) enumerates all production
 sources. It invokes Lean 4.35.0's [per-module kernel check](../scripts/Replay.lean)

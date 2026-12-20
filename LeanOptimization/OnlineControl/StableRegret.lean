@@ -25,7 +25,7 @@ namespace LeanOptimization.OnlineControl
 
 open Finset
 
-variable {S E : Type*} [NormedAddCommGroup S] [NormedAddCommGroup E]
+variable {S E : Type*} [NormedAddCommGroup S]
 variable {T : ℕ} {F : ℕ → S →+ S} {b : ℕ → E → S} {x : ℕ → E}
 variable {γ B L δ : ℝ}
 
@@ -94,6 +94,8 @@ theorem recover_disturbance (actual : ℕ → S) (w : ℕ → S)
     actual (t+1) - (F t (actual t) + b t (x t)) = w t := by
   rw [ha t ht]
   abel
+
+variable [NormedAddCommGroup E]
 
 /-- First use of stability. Two fixed parameters give nearby responses. -/
 theorem replay_le (gain : HasGain F T γ) (hB : 0 ≤ B)

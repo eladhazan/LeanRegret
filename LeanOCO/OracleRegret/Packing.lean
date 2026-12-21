@@ -69,22 +69,30 @@ private theorem packing_induction (hD : 0 < D) (n : ℕ) (hn : n ≤ 2 ^ d) :
       · exact hp _ hy' _ hz' hne
 
 /-- Label 2^d well-separated decisions by all binary strings of length d. -/
-theorem expert_packing (hD : 0 < D) :
+theorem expert_packing_ball (hD : 0 < D) :
     ∃ p : (Fin d → Bool) → E, Function.Injective p ∧
-      (∀ b c, ‖p b - p c‖ ≤ D) ∧ (∀ b c, b ≠ c → D / 4 ≤ ‖p b - p c‖) := by
+      (∀ b, p b ∈ closedBall (0 : E) (D / 2)) ∧
+      (∀ b c, b ≠ c → D / 4 ≤ ‖p b - p c‖) := by
   classical
   obtain ⟨s, hs, hb, hp⟩ := packing_induction (d := d) hD _ le_rfl
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le
     (α := Fin d → Bool) (β := ↥s) (by simp [hs])
   let p := fun b => (e b).val
   have hi : Function.Injective p := fun _ _ h => e.injective (Subtype.ext h)
-  refine ⟨p, hi, ?_, ?_⟩
-  · intro b c
-    have h (a) : ‖p a‖ ≤ D / 2 := by
-      simpa only [mem_closedBall, dist_zero_right] using hb _ (e a).property
-    exact (norm_sub_le _ _).trans (by linarith [h b, h c])
-  · intro b c hbc
-    rw [← dist_eq_norm]
-    exact (hp _ (e b).property _ (e c).property (hi.ne hbc)).le
+  refine ⟨p, hi, fun b => hb _ (e b).property, ?_⟩
+  intro b c hbc
+  rw [← dist_eq_norm]
+  exact (hp _ (e b).property _ (e c).property (hi.ne hbc)).le
+
+/-- Diameter form of the Euclidean packing. -/
+theorem expert_packing (hD : 0 < D) :
+    ∃ p : (Fin d → Bool) → E, Function.Injective p ∧
+      (∀ b c, ‖p b - p c‖ ≤ D) ∧ (∀ b c, b ≠ c → D / 4 ≤ ‖p b - p c‖) := by
+  obtain ⟨p, hi, hb, hp⟩ := expert_packing_ball (d := d) hD
+  refine ⟨p, hi, ?_, hp⟩
+  intro b c
+  have h (a) : ‖p a‖ ≤ D / 2 := by
+    simpa only [mem_closedBall, dist_zero_right] using hb a
+  exact (norm_sub_le _ _).trans (by linarith [h b, h c])
 
 end LeanOCO.OracleRegret

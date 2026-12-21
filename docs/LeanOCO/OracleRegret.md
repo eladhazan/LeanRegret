@@ -12,6 +12,7 @@ open LeanOCO.OracleRegret
 #check gaussian_stability
 #check oracle_ftpl_exact
 #check oracle_ftpl
+#check ball_lower
 #check lipschitz_lower
 #check oracle_cube
 #check oracle_cube_half
@@ -25,7 +26,7 @@ open LeanOCO.OracleRegret
 | Remark | [Approximate oracle](../../LeanOCO/OracleRegret/FTPL.lean#L156) | Expected regret at most $2GD\sqrt{dT}+\sum_t\varepsilon_t$. |
 | Lemma 14.3 | [Stability](../../LeanOCO/OracleRegret/Stability.lean#L113) | The expected cost difference from the exact leader through round $t$ is at most $4G^2W/\sigma+\varepsilon_t$. |
 | Corollary 14.4 | [Cube vertices](../../LeanOCO/OracleRegret/FTPL.lean#L175) | An exact oracle gives expected average regret at most $2d/\sqrt T$ on $2^d$ experts. |
-| Theorem 14.5 | [Worst-case lower bound](../../LeanOCO/OracleRegret/Minimax.lean#L71) | Some fixed sequence forces expected regret at least $GD\min\{T,\sqrt{dT}\}/20$. |
+| Theorem 14.5 | [Euclidean ball](../../LeanOCO/OracleRegret/Minimax.lean#L153) and [finite packing](../../LeanOCO/OracleRegret/Minimax.lean#L124) | Some fixed sequence forces expected regret at least $GD\min\{T,\sqrt{dT}\}/20$. |
 
 ## What the learner can observe
 
@@ -114,10 +115,16 @@ also gives the right order for $T<d$.
 A [Euclidean packing](../../LeanOCO/OracleRegret/Packing.lean#L72)
 provides $2^d$ decisions at pairwise distance at least $D/4$.
 [Independent sign blocks](../../LeanOCO/OracleRegret/SignBlocks.lean#L76)
-reuse the Chapter 3 random walk. The learner sees every previous loss
+reuse the Chapter 3 random walk. A [sign-preserving extension](../../LeanOCO/OracleRegret/Extension.lean#L49)
+averages a Lipschitz extension and the negative of the extension of the
+negated values. This makes the two losses cancel at every point of the
+ball. The [same argument](../../LeanOCO/OracleRegret/Minimax.lean#L54)
+works on any compact metric space containing the packing.
+
+The learner sees every previous loss
 and may use a single random seed throughout. The sequence is fixed
-before the seed is drawn. The lower bound holds in the worst case over
-domains of diameter at most $D$. An individual domain can be easier.
+before the seed is drawn. The worst-case rate is sharp even on
+a convex decision set. An individual domain can be easier.
 
 ## Exercises
 

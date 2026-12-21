@@ -267,4 +267,4 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 | Theorem 14.2 | [`oracle_ftpl_exact`](../../LeanOCO/OracleRegret/Exact.lean#L24), [`oracle_ftpl`](../../LeanOCO/OracleRegret/FTPL.lean#L156) | Exact Gaussian FTPL and the additive error for approximate minimization |
 | Lemma 14.3 | [`gaussian_stability`](../../LeanOCO/OracleRegret/Stability.lean#L113) | One-step stability bound in terms of Gaussian width and oracle error |
 | Corollary 14.4 | [`oracle_cube`](../../LeanOCO/OracleRegret/FTPL.lean#L175), [`oracle_cube_half`](../../LeanOCO/OracleRegret/FTPL.lean#L218) | Regret for experts at cube vertices with one perturbed oracle call per round |
-| Theorem 14.5 | [`lipschitz_lower`](../../LeanOCO/OracleRegret/Minimax.lean#L71) | Matching worst-case regret for full-information Lipschitz losses, including short horizons |
+| Theorem 14.5 | [`ball_lower`](../../LeanOCO/OracleRegret/Minimax.lean#L153), [`lipschitz_lower`](../../LeanOCO/OracleRegret/Minimax.lean#L124) | Matching lower bound for Lipschitz losses on a Euclidean ball and on a finite packing |

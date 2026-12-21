@@ -1,7 +1,7 @@
 module
 
 public import LeanOCO.OracleRegret.Packing
-public import LeanOCO.OracleRegret.SignBlocks
+public import LeanOCO.OracleRegret.Extension
 
 /-!
 # The minimax lower bound for Lipschitz losses
@@ -49,24 +49,77 @@ theorem capped_rate (d T : ℕ) :
     rw [Real.le_sqrt (by positivity) (by positivity), sq]
     exact mul_le_mul_of_nonneg_right (by exact_mod_cast h) (by positivity)
 
-private theorem expected_total [MeasurableSpace X] [MeasurableSingletonClass X] [Finite X]
+/-- A separated subset suffices. The learner may play anywhere in the ambient
+compact metric space. Its full loss history determines the next decision rule. -/
+theorem packed_lower [MetricSpace X] [CompactSpace X] [MeasurableSpace X] [BorelSpace X]
+    (hd : 0 < d) (hT : 0 < T) (hG : 0 < G) (hD : 0 < D)
+    (p : (Fin d → Bool) → X) (hsep : ∀ b c, b ≠ c → D / 4 ≤ dist (p b) (p c))
     (μ : Measure Ω) [IsProbabilityMeasure μ] (A : List (X → ℝ) → Ω → X)
-    (hA : ∀ h, Measurable (A h)) (h : List (X → ℝ)) :
-    Integrable (fun ω => totalCost (fun l f => f (A l ω)) h) μ ∧
-    (∫ ω, totalCost (fun l f => f (A l ω)) h ∂μ) =
-      totalCost (fun l f => ∫ ω, f (A l ω) ∂μ) h := by
-  induction h with
-  | nil => simp [totalCost]
-  | cons f h ih =>
-    have hi : Integrable (fun ω => f (A h ω)) μ :=
-      (integrable_map_measure (measurable_of_finite f).aestronglyMeasurable
-        (hA h).aemeasurable).mp Integrable.of_finite
-    simp only [totalCost]
-    exact ⟨hi.add ih.1, by rw [integral_add hi ih.1, ih.2]⟩
+    (hA : ∀ h, Measurable (A h)) :
+    ∃ h : List (X → ℝ), h.length = T ∧
+      (∀ f ∈ h, ∀ x y, |f x - f y| ≤ G * dist x y) ∧
+      G * D * min (T : ℝ) (Real.sqrt ((d : ℝ) * T)) / 20 ≤
+        (∫ ω, totalCost (fun l f => f (A l ω)) h ∂μ) -
+          ⨅ u : X, totalCost (fun _ f => f u) h := by
+  classical
+  obtain ⟨F, hneg, hlip, heq⟩ := odd_extension p hG
+  have hF (f) : Continuous (F f) := by
+    apply LipschitzWith.continuous (K := ⟨G, hG.le⟩)
+    apply LipschitzWith.of_dist_le_mul
+    intro x y
+    rw [Real.dist_eq]
+    exact hlip f x y
+  let pay (l : List ((Fin d → Bool) → ℝ)) (f : (Fin d → Bool) → ℝ) :=
+    ∫ ω, F f (A (l.map F) ω) ∂μ
+  have hodd : ∀ l f, pay l (-f) = -pay l f := by
+    intro l f
+    simp [pay, hneg, integral_neg]
+  let k := min d T
+  have hk : 0 < k := lt_min hd hT
+  obtain ⟨S, _, hs⟩ := exists_subset_card_eq (s := (univ : Finset (Fin d)))
+    (n := k) (by simp [k])
+  obtain ⟨h, hlen, hb, bits, hreg⟩ := sign_blocks pay hodd
+    (Function.injective_id (α := Fin d → Bool))
+    (show 0 ≤ G * D / 8 by positivity) (T / k) (T % k) S
+  refine ⟨h.map F, by rw [List.length_map, hlen, hs, Nat.div_add_mod],
+    ?_, ?_⟩
+  · intro f hf
+    obtain ⟨g, _, rfl⟩ := List.mem_map.mp hf
+    exact hlip g
+  · have hc (l : List ((Fin d → Bool) → ℝ)) :
+        Continuous (fun x => totalCost (fun _ f => f x) (l.map F)) := by
+      induction l with
+      | nil => exact continuous_const
+      | cons f l ih => exact (hF f).add ih
+    have hcmp := ciInf_le (isCompact_range (hc h)).bddBelow (p bits)
+    have hagree : totalCost (fun _ f => f (p bits)) (h.map F) =
+        totalCost (fun _ f => f bits) h := by
+      suffices ∀ l : List ((Fin d → Bool) → ℝ), (∀ f ∈ l, ∀ x, |f x| ≤ G * D / 8) →
+          totalCost (fun _ f => f (p bits)) (l.map F) = totalCost (fun _ f => f bits) l from
+        this h hb
+      intro l
+      induction l with
+      | nil => intro _; rfl
+      | cons f l ih =>
+        intro bound
+        have fbound := bound f List.mem_cons_self
+        have hfl (b c) : |f b - f c| ≤ G * dist (p b) (p c) := by
+          by_cases he : b = c
+          · simp [he]
+          exact (abs_sub _ _).trans (by
+            nlinarith only [fbound b, fbound c, mul_le_mul_of_nonneg_left (hsep _ _ he) hG.le])
+        rw [List.map_cons, totalCost, totalCost, heq f hfl bits,
+          ih (fun g hg => bound g (List.mem_cons_of_mem _ hg))]
+    rw [hagree] at hcmp
+    rw [capped_rate, (extended_total μ A hA F hF h).2]
+    have hr := hreg bits (fun _ _ => rfl)
+    rw [hs] at hr
+    exact (block_rate hk (min_le_right d T) hG hD).trans (hr.trans
+      (sub_le_sub_left hcmp _))
 
 local notation "E" => EuclideanSpace ℝ (Fin d)
 
-/-- Theorem 14.5. Even with unrestricted computation and full feedback, every
+/-- Theorem 14.5 on the finite packing. Even with unrestricted computation and full feedback, every
 randomized learner incurs this expected regret on some fixed loss sequence. -/
 theorem lipschitz_lower (hd : 0 < d) (hT : 0 < T) (hG : 0 < G) (hD : 0 < D) :
     ∃ K : Set E, K.Finite ∧ K.Nonempty ∧ K.ncard = 2 ^ d ∧
@@ -87,37 +140,32 @@ theorem lipschitz_lower (hd : 0 < d) (hT : 0 < T) (hG : 0 < G) (hD : 0 < D) :
   · rintro _ ⟨b, rfl⟩ _ ⟨c, rfl⟩
     exact hdiam b c
   intro μ _ A hA
-  let pay (l : List (K → ℝ)) (f : K → ℝ) := ∫ ω, f (A l ω) ∂μ
-  have hodd : ∀ l f, pay l (-f) = -pay l f := by
-    intro l f
-    simp [pay, integral_neg]
+  let _ : CompactSpace K := isCompact_iff_compactSpace.mp hf.isCompact
   let q : (Fin d → Bool) → K := fun b => ⟨p b, Set.mem_range_self b⟩
-  have hq : Function.Injective q := fun _ _ h => hi (congrArg Subtype.val h)
-  let k := min d T
-  have hk : 0 < k := lt_min hd hT
-  obtain ⟨S, _, hs⟩ := exists_subset_card_eq (s := (univ : Finset (Fin d)))
-    (n := k) (by simp [k])
-  obtain ⟨h, hlen, hb, bits, hreg⟩ := sign_blocks pay hodd hq
-    (show 0 ≤ G * D / 8 by positivity) (T / k) (T % k) S
-  refine ⟨h, by rw [hlen, hs, Nat.div_add_mod], ?_, ?_⟩
-  · intro f hmem x y
-    by_cases he : x = y
-    · simp [he]
-    have hdxy : D / 4 ≤ ‖x.val - y.val‖ := by
-      obtain ⟨b, hx⟩ := x.property
-      obtain ⟨c, hy⟩ := y.property
-      rw [← hx, ← hy]
-      apply hsep b c
-      rintro rfl
-      exact he (Subtype.ext (hx.symm.trans hy))
-    exact (abs_sub _ _).trans (by
-      nlinarith only [hb f hmem x, hb f hmem y, mul_le_mul_of_nonneg_left hdxy hG.le])
-  · rw [capped_rate, (expected_total μ A hA h).2]
-    have hcmp := ciInf_le (Finite.bddBelow_range (fun u : K =>
-      totalCost (fun _ f => f u) h)) (q bits)
-    have hr := hreg bits (fun _ _ => rfl)
-    rw [hs] at hr
-    exact (block_rate hk (min_le_right d T) hG hD).trans (hr.trans
-      (sub_le_sub_left hcmp _))
+  have hs (b c) (hbc : b ≠ c) : D / 4 ≤ dist (q b) (q c) := by
+    change D / 4 ≤ dist (p b) (p c)
+    rw [dist_eq_norm]
+    exact hsep b c hbc
+  simpa only [Subtype.dist_eq, dist_eq_norm] using packed_lower hd hT hG hD q hs μ A hA
+
+/-- Theorem 14.5. The sharp worst-case rate holds on the entire Euclidean ball.
+The dimension penalty persists even when the decision set is convex. -/
+theorem ball_lower (hd : 0 < d) (hT : 0 < T) (hG : 0 < G) (hD : 0 < D) :
+    let K := Metric.closedBall (0 : E) (D / 2)
+    ∀ (μ : Measure Ω) [IsProbabilityMeasure μ] (A : List (K → ℝ) → Ω → K),
+      (∀ h, Measurable (A h)) → ∃ h : List (K → ℝ), h.length = T ∧
+      (∀ f ∈ h, ∀ x y : K, |f x - f y| ≤ G * ‖x.val - y.val‖) ∧
+      G * D * min (T : ℝ) (Real.sqrt ((d : ℝ) * T)) / 20 ≤
+        (∫ ω, totalCost (fun l f => f (A l ω)) h ∂μ) -
+          ⨅ u : K, totalCost (fun _ f => f u) h := by
+  intro K μ _ A hA
+  obtain ⟨p, _, hb, hsep⟩ := expert_packing_ball (d := d) hD
+  let _ : CompactSpace K := isCompact_iff_compactSpace.mp (isCompact_closedBall _ _)
+  let q : (Fin d → Bool) → K := fun b => ⟨p b, hb b⟩
+  have hs (b c) (hbc : b ≠ c) : D / 4 ≤ dist (q b) (q c) := by
+    change D / 4 ≤ dist (p b) (p c)
+    rw [dist_eq_norm]
+    exact hsep b c hbc
+  simpa only [Subtype.dist_eq, dist_eq_norm] using packed_lower hd hT hG hD q hs μ A hA
 
 end LeanOCO.OracleRegret

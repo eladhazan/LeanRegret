@@ -33,6 +33,10 @@ open Lean LeanOCO.OracleRegret
 #check oracle_ftpl_width
 #check regret_cap
 #check expert_packing
+#check expert_packing_ball
+#check odd_extension
+#check packed_lower
+#check ball_lower
 #check sign_blocks
 #check capped_rate
 #check lipschitz_lower
@@ -80,8 +84,13 @@ run_cmd do
     (``oracle_ftpl_exact, ``oracle_ftpl),
     (``oracle_ftpl_width, ``regret_width),
     (``lipschitz_lower, ``expert_packing),
-    (``lipschitz_lower, ``sign_blocks),
-    (``lipschitz_lower, ``capped_rate),
+    (``lipschitz_lower, ``packed_lower),
+    (``ball_lower, ``packed_lower),
+    (``ball_lower, ``expert_packing_ball),
+    (``packed_lower, ``odd_extension),
+    (``packed_lower, ``extended_total),
+    (``packed_lower, ``sign_blocks),
+    (``packed_lower, ``capped_rate),
     (``hazan_koren_le, ``probe_tradeoff),
     (``oracle_cube, ``oracle_ftpl),
     (``oracle_cube_half, ``oracle_cube),

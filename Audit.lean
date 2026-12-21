@@ -1,4 +1,5 @@
 import LeanOptimization
+import LeanOptimization.OnlineControl
 import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
@@ -18,7 +19,7 @@ private partial def reliesOn (env : Environment) (root target : Name) : Bool := 
     seen := seen.insert name
     if let some info := env.find? name then
       for dep in info.getUsedConstantsAsSet do
-        if (`LeanOptimization).isPrefixOf dep then todo := dep :: todo
+        if (`LeanOptimization).isPrefixOf (privateToUserName dep) then todo := dep :: todo
   return false
 
 run_cmd do
@@ -85,7 +86,14 @@ run_cmd do
     (``Sampling.ControlRun.budget, ``Sampling.resample),
     (``Sampling.ControlRun.budget, ``Sampling.ControlRun.predictable),
     (``FrankWolfe.Run.delayed_rate, ``FrankWolfe.Run.inexact_rate),
-    (``FrankWolfe.Run.delayed_rate, ``FrankWolfe.Run.delay_distance)]
+    (``FrankWolfe.Run.delayed_rate, ``FrankWolfe.Run.delay_distance),
+    (``OnlineControl.ChapterSix.dac_approximation, ``OnlineControl.Baseline.common_baseline),
+    (``OnlineControl.GPC.Plant.Run.regret, ``OnlineControl.projected_control_regret),
+    (``OnlineControl.Identification.identify_azuma, ``OnlineControl.Identification.moments_azuma),
+    (``OnlineControl.Identification.identify_azuma, ``OnlineControl.MatrixAzuma.matrix_azuma),
+    (``OnlineControl.Identification.identify_azuma, ``OnlineControl.Identification.least_squares_perturbation),
+    (``OnlineControl.MatrixAzuma.matrix_azuma_martingale, ``OnlineControl.MatrixAzuma.matrix_azuma_integral),
+    (``OnlineControl.Identification.fitted_policy_regret, ``OnlineControl.Identification.transfer_regret)]
   for (name, dep) in shared do
     unless reliesOn env name dep do
       throwError "{name} no longer uses {dep}"

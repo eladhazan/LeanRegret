@@ -3,7 +3,7 @@
 **Optimization and online learning in Lean 4**
 
 LeanRegret brings together a library of regret and convergence bounds and
-the Lean companions to two textbooks by Elad Hazan. Follow each book in order or explore a technique used by both.
+Lean companions to textbooks on optimization and online control.
 
 [Search the proofs](https://www.ehazan.com/LeanRegret/) · [Verify the results](docs/Verification.md) · [Contribute](CONTRIBUTING.md)
 
@@ -13,6 +13,7 @@ the Lean companions to two textbooks by Elad Hazan. Follow each book in order or
 | [OCO exercise solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) | [All 79 exercises](docs/OCOSolutions/README.md) | `import OCOSolutions` |
 | [*Optimization for Machine Learning*, Version 1.0 (PDF)](https://www.ehazan.com/optml/OptML-v1.0.pdf) | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
 | [OptML exercise solutions (PDF)](https://www.ehazan.com/optml/solutions/OptML-Solutions.pdf) | [26 exercises and two in-text proofs](docs/OptMLSolutions/README.md) | `import OptMLSolutions` |
+| *Introduction to Online Control* (revised chapters) | [Chapters 6–8](docs/OnlineControl.md) | `import LeanOptimization.OnlineControl` |
 | Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
 | Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
 

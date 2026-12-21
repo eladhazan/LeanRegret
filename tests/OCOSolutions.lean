@@ -23,7 +23,7 @@ run_cmd do
         seen := seen.insert n
       references := references + 1
     unless hasTheorem do throwError "No theorem for exercise {id}"
-  unless rows.length == 78 do throwError "Unexpected number of records"
+  unless rows.length == 79 do throwError "Unexpected number of records"
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   for (n, info) in env.constants do
     if (`OCOSolutions).isPrefixOf n && info.isTheorem && !n.isInternal then
@@ -75,6 +75,7 @@ run_cmd do
     (``Oracle.coordinate_query, ``LeanOCO.OracleRegret.coordinate_query),
     (``Oracle.block_perturbation, ``LeanOCO.OracleRegret.block_perturbation),
     (``Oracle.block_oracle_iff, ``LeanOCO.OracleRegret.block_oracle_iff),
+    (``Oracle.game_lower_bound, ``LeanOCO.OracleRegret.game_lower_bound),
     (``Oracle.oracle_finite, ``LeanOCO.OracleRegret.oracle_finite)]
   for (root, target) in required do
     unless usesShared env root target do

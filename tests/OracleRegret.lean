@@ -57,6 +57,14 @@ open Lean LeanOCO.OracleRegret
 #check block_oracle_iff
 #check finite_width
 #check oracle_finite
+#check game_lower_bound
+#check game_time_lower
+#check game_saddle
+#check game_best_responses
+#check game_binary
+#check response_lt
+#check GameRun.same_replies
+#check GameRun.indistinguishable
 
 run_cmd do
   let env ← getEnv
@@ -91,6 +99,11 @@ run_cmd do
     (``packed_lower, ``extended_total),
     (``packed_lower, ``sign_blocks),
     (``packed_lower, ``capped_rate),
+    (``game_lower_bound, ``game_time_lower),
+    (``game_time_lower, ``GameRun.sum_game_charge),
+    (``GameRun.sum_game_charge, ``GameRun.indistinguishable),
+    (``GameRun.indistinguishable, ``ProbeRun.few_guesses),
+    (``GameRun.indistinguishable, ``GameRun.same_replies),
     (``hazan_koren_le, ``probe_tradeoff),
     (``oracle_cube, ``oracle_ftpl),
     (``oracle_cube_half, ``oracle_cube),

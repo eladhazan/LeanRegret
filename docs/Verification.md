@@ -8,9 +8,9 @@ are needed only for the optional historical comparison.
 
 The current OCO book import includes [Chapter 14](LeanOCO/OracleRegret.md).
 Its [chapter audit](../tests/OracleRegret.lean) checks the oracle lower bound,
-the shared FTL–BTL proof, the comparison with Hedge and the three exercises.
-The [exercise index](OCOSolutions/README.md) now covers 78 exercises, including
-73 mathematical exercises and five experiments. The v1.0.0 and v1.1.0
+the shared FTL–BTL proof, the comparison with Hedge and the four exercises.
+The [exercise index](OCOSolutions/README.md) now covers 79 exercises, including
+74 mathematical exercises and five experiments. The v1.0.0 and v1.1.0
 counts below refer to the earlier releases.
 
 ## OptML exercises on main
@@ -24,7 +24,7 @@ with `python3 scripts/optml_exercises.py` after moving declarations.
 ## OCO exercises in v1.1.0
 
 The [Lean audit](../tests/OCOSolutions.lean) checks every reference for all 75 exercises in v1.1.0
-and all 78 on main, checks the axiom dependencies
+and all 79 on main, checks the axiom dependencies
 of every public theorem in `OCOSolutions`, and checks required dependencies on
 shared results. On main, the checks also require both proofs of Exercise 6.2
 to use the same averaging step and require the entropy proof to establish its

@@ -302,4 +302,22 @@ theorem hazan_koren {N T : ℕ} (hN : 0 < N) (hT : 0 < T) (A : Ω → ProbeRun N
     ∃ h, Real.sqrt N / 40 < ∫ ω, ((A ω).time h : ℝ) ∂μ :=
   hazan_koren_le hN hT A hcost htime (fun h => (hreg h).le)
 
+/-- The counting argument alone, also for traces with no predictions. Outside
+a set of mass at most 1/4, every early write that hits a mark is in a block
+already revealed. We specialize to a clock revealing one mark per slot. -/
+theorem ProbeRun.few_guesses {n : ℕ} (r : ProbeRun n 0)
+    (hs : ∀ h t, r.seen h t = t) :
+    ∃ bad : Finset (Fin n → Fin n), 4 * bad.card ≤ Fintype.card (Fin n → Fin n) ∧
+      ∀ h ∉ bad, ∀ k < n / 5, k < r.time h → ∀ j : Fin n,
+        r.write h k = mark h j → j.val < k := by
+  refine ⟨r.early, r.early_bound, ?_⟩
+  intro h hh k hk ht j hj
+  by_contra! hkj
+  have ex : ∃ l, r.write h l = mark h j := ⟨k, hj⟩
+  have hle := Nat.find_min' ex hj
+  apply hh
+  refine mem_biUnion.mpr ⟨Nat.find ex, mem_range.mpr (hle.trans_lt hk), ?_⟩
+  exact mem_filter.mpr ⟨mem_univ _, hle.trans_lt ht, j, by rw [hs]; omega,
+    Nat.find_spec ex, fun _ hlt => Nat.find_min ex hlt⟩
+
 end LeanOCO.OracleRegret

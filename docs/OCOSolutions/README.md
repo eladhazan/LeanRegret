@@ -1,6 +1,6 @@
 # OCO exercise solutions
 
-**78 exercises · 73 mathematical proofs · 5 experiments**
+**79 exercises · 74 mathematical proofs · 5 experiments**
 
 [Solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) · [Book](https://www.ehazan.com/oco/OCO-v3.0.pdf)
 
@@ -157,3 +157,4 @@ A **proved** entry covers the mathematical result in the model described below. 
 | [14.1](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=47) Implementing a linear perturbation | Proved | At most one normalized query with at most $d$ extra coordinate examples preserves every comparison. If the total weight is zero, all experts tie.<br>[coordinate_query](../../LeanOCO/OracleRegret/Coordinates.lean#L47) · [augmentedCost_mem](../../LeanOCO/OracleRegret/Coordinates.lean#L24) |
 | [14.2](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=47) Perturbing only the block index | Proved | The leading coordinates encode the block index. The last mark is guaranteed precisely when the additive error is less than $1/n$.<br>[block_oracle_iff](../../LeanOCO/OracleRegret/BlockPerturbation.lean#L67) · [block_perturbation](../../LeanOCO/OracleRegret/BlockPerturbation.lean#L18) · [block_gap](../../LeanOCO/OracleRegret/BlockPerturbation.lean#L46) |
 | [14.3](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=48) Regret for a finite set of networks | Proved | The finite set has Gaussian width at most $D\sqrt{\ln N}$. With an exact oracle the expected regret is at most $4GD\sqrt{T\ln N}$.<br>[oracle_finite](../../LeanOCO/OracleRegret/FiniteWidth.lean#L113) · [finite_width](../../LeanOCO/OracleRegret/FiniteWidth.lean#L94) |
+| [14.4](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=49) The value of a zero-sum game | Proved | Binary game with a pure saddle and exact best responses. In the explicit-list model, accuracy $1/4$ with probability at least $2/3$ requires expected work greater than $\sqrt{N}/120$ on some fixed instance.<br>[game_lower_bound](../../LeanOCO/OracleRegret/HiddenGame.lean#L332) · [game_time_lower](../../LeanOCO/OracleRegret/HiddenGame.lean#L297) · [game_saddle](../../LeanOCO/OracleRegret/HiddenGame.lean#L58) · [game_best_responses](../../LeanOCO/OracleRegret/HiddenGame.lean#L106) · [game_binary](../../LeanOCO/OracleRegret/HiddenGame.lean#L52) · [response_lt](../../LeanOCO/OracleRegret/HiddenGame.lean#L77) |

@@ -137,6 +137,14 @@ a convex decision set. An individual domain can be easier.
    gives a [regret bound](../../LeanOCO/OracleRegret/FiniteWidth.lean#L113) of
    $4GD\sqrt{T\ln N}$ for $N$ weight vectors.
 
+4. [The value of a zero-sum game](../../LeanOCO/OracleRegret/HiddenGame.lean#L332). The last mark
+   gives a [pure saddle](../../LeanOCO/OracleRegret/HiddenGame.lean#L58). The same [best response](../../LeanOCO/OracleRegret/HiddenGame.lean#L106)
+   works for both players. The model counts written indices and calls, allows
+   reuse of lists and grants a free mark after each step. Until a lucky guess,
+   all [oracle replies](../../LeanOCO/OracleRegret/HiddenGame.lean#L174) agree for both bits.
+   Coupling the two runs gives [expected time at least $n/60$](../../LeanOCO/OracleRegret/HiddenGame.lean#L297)
+   on a fixed zero-bit instance, where $n$ is the integer square root of $N$.
+
 ## Supplementary results on training with a fixed perturbation
 
 Averaging [stochastic gradients](../../LeanOCO/OracleRegret/Training.lean#L30)
@@ -150,4 +158,4 @@ exhibits a strict local minimum with global gap $2z$.
 
 Run `bash scripts/check.sh` from the repository root to build, audit and
 replay the proofs. The [chapter audit](../../tests/OracleRegret.lean)
-checks the chapter and all three exercises together.
+checks the chapter and all four exercises together.

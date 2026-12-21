@@ -9,6 +9,7 @@ public import LeanOCO.OracleRegret.Minimax
 public import LeanOCO.OracleRegret.Coordinates
 public import LeanOCO.OracleRegret.BlockPerturbation
 public import LeanOCO.OracleRegret.FiniteWidth
+public import LeanOCO.OracleRegret.HiddenGame
 public import LeanOCO.OracleRegret.ExpertWork
 
 /-!

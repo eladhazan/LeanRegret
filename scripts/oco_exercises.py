@@ -10,7 +10,7 @@ root = Path(__file__).resolve().parents[1]
 docs = root / 'docs' / 'OCOSolutions'
 guide = 'https://www.ehazan.com/oco/solutions'
 rows = [row.split('\t') for row in (docs / 'exercises.tsv').read_text().splitlines()]
-sizes = [3, 8, 4, 6, 11, 6, 5, 5, 7, 8, 4, 4, 4, 3]
+sizes = [3, 8, 4, 6, 11, 6, 5, 5, 7, 8, 4, 4, 4, 4]
 ids = [f'{ch}.{ex}' for ch, n in enumerate(sizes, 1) for ex in range(1, n+1)]
 if [r[0] for r in rows] != ids or any(len(r) != 6 for r in rows):
     raise ValueError(f'The exercise index must cover all {len(ids)} exercises in order')

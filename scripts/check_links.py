@@ -7,7 +7,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-INDEX_ROWS = {"LeanOCO": 146, "LeanOptML": 68, "OCOSolutions": 78, "OptMLSolutions": 28}
+INDEX_ROWS = {"LeanOCO": 147, "LeanOptML": 68, "OCOSolutions": 78, "OptMLSolutions": 28}
 LINK = re.compile(r"\[([^\]]*)\]\(([^)]+)\)")
 DECL = re.compile(r"(?:noncomputable )?(?:def|theorem|lemma|structure|abbrev|class|alias) (\S+)")
 

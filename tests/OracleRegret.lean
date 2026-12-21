@@ -29,6 +29,13 @@ open Lean LeanOCO.OracleRegret
 #check gaussian_stability
 #check regret_width
 #check oracle_ftpl
+#check oracle_ftpl_exact
+#check oracle_ftpl_width
+#check regret_cap
+#check expert_packing
+#check sign_blocks
+#check capped_rate
+#check lipschitz_lower
 #check oracle_cube
 #check cube_diameter_attained
 #check cube_half_eq
@@ -70,6 +77,11 @@ run_cmd do
     (``regret_width, ``expected_btl),
     (``regret_width, ``gaussian_stability),
     (``oracle_ftpl, ``regret_width),
+    (``oracle_ftpl_exact, ``oracle_ftpl),
+    (``oracle_ftpl_width, ``regret_width),
+    (``lipschitz_lower, ``expert_packing),
+    (``lipschitz_lower, ``sign_blocks),
+    (``lipschitz_lower, ``capped_rate),
     (``hazan_koren_le, ``probe_tradeoff),
     (``oracle_cube, ``oracle_ftpl),
     (``oracle_cube_half, ``oracle_cube),

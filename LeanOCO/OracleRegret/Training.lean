@@ -7,7 +7,7 @@ public import Mathlib.Analysis.Calculus.FDeriv.Add
 /-!
 # Using a training algorithm as an oracle
 
-Section 14.4. The perturbation g is fixed for the duration of training on
+Supplement to Section 14.3. The perturbation g is fixed for the duration of training on
 m past examples. The uniform mean below averages only over the example index.
 -/
 

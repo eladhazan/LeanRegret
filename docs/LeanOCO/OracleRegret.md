@@ -10,7 +10,9 @@ open LeanOCO.OracleRegret
 
 #check hazan_koren_le
 #check gaussian_stability
+#check oracle_ftpl_exact
 #check oracle_ftpl
+#check lipschitz_lower
 #check oracle_cube
 #check oracle_cube_half
 ```
@@ -18,10 +20,12 @@ open LeanOCO.OracleRegret
 | Book item | Declaration | Guarantee |
 | --- | --- | --- |
 | Theorem 14.1 | [Hazan–Koren lower bound](../../LeanOCO/OracleRegret/Probes.lean#L283) | Some fixed instance requires expected time greater than $\sqrt N/40$ for expected average regret at most $1/2$. |
-| Algorithm 40 | [Play](../../LeanOCO/OracleRegret/FTPL.lean#L42) and [oracle specification](../../LeanOCO/OracleRegret/Comparison.lean#L26) | One approximate minimization of the perturbed past sum per round. |
-| Theorem 14.2 | [Gaussian FTPL](../../LeanOCO/OracleRegret/FTPL.lean#L156) | Expected regret at most $2GD\sqrt{dT}+\sum_t\varepsilon_t$. |
+| Algorithm 40 | [Play](../../LeanOCO/OracleRegret/FTPL.lean#L42) and [oracle specification](../../LeanOCO/OracleRegret/Comparison.lean#L26) | One exact minimization of the perturbed past sum per round. |
+| Theorem 14.2 | [Exact Gaussian FTPL](../../LeanOCO/OracleRegret/Exact.lean#L24) | Expected regret at most $2GD\sqrt{dT}$. |
+| Remark | [Approximate oracle](../../LeanOCO/OracleRegret/FTPL.lean#L156) | Expected regret at most $2GD\sqrt{dT}+\sum_t\varepsilon_t$. |
 | Lemma 14.3 | [Stability](../../LeanOCO/OracleRegret/Stability.lean#L113) | The expected cost difference from the exact leader through round $t$ is at most $4G^2W/\sigma+\varepsilon_t$. |
 | Corollary 14.4 | [Cube vertices](../../LeanOCO/OracleRegret/FTPL.lean#L175) | An exact oracle gives expected average regret at most $2d/\sqrt T$ on $2^d$ experts. |
+| Theorem 14.5 | [Worst-case lower bound](../../LeanOCO/OracleRegret/Minimax.lean#L71) | Some fixed sequence forces expected regret at least $GD\min\{T,\sqrt{dT}\}/20$. |
 
 ## What the learner can observe
 
@@ -99,6 +103,21 @@ at learning rate $1/4$ achieves the same target in $16d$ rounds, with
 [$16d\,2^d$ weight updates](../../LeanOCO/OracleRegret/ExpertWork.lean#L44)
 in the usual implementation. Solving the global optimization problem
 inside the oracle is outside the unit-cost accounting.
+
+## Worst-case optimality
+
+For an exact oracle, setting $\sigma=2G\sqrt T$ gives the
+[width bound](../../LeanOCO/OracleRegret/Exact.lean#L34) $4GW\sqrt T$.
+The [per-round bound](../../LeanOCO/OracleRegret/Exact.lean#L50) of $GD$
+also gives the right order for $T<d$.
+
+A [Euclidean packing](../../LeanOCO/OracleRegret/Packing.lean#L72)
+provides $2^d$ decisions at pairwise distance at least $D/4$.
+[Independent sign blocks](../../LeanOCO/OracleRegret/SignBlocks.lean#L76)
+reuse the Chapter 3 random walk. The learner sees every previous loss
+and may use a single random seed throughout. The sequence is fixed
+before the seed is drawn. The lower bound holds in the worst case over
+domains of diameter at most $D$. An individual domain can be easier.
 
 ## Exercises
 

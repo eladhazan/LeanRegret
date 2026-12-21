@@ -2,7 +2,7 @@
 
 This guide follows [Version 3.0 of the book](https://www.ehazan.com/oco/OCO-v3.0.pdf). See [numbering changes](#numbering-changes) for the corresponding references in the [earlier arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). Each chapter begins with a link to its proof notes. Each row points to a Lean declaration, sometimes one of several needed for the result. For alternatives and the exact hypotheses see the notes and the [statement checks](Corrections.md).
 
-The tables cover 87 numbered results, 16 definitions, one numbered example and 40 numbered algorithms. Separate entries cover the two-expert example in §12.2.2 and Remark 3 after Theorem 12.5. The chapter notes give the assumptions and describe any revisions to the statements in arXiv v3. An algorithm may appear as a recursion, a specification of legal runs or a reduction with an oracle. The [exercise index](../OCOSolutions/README.md) covers all 78 exercises separately.
+The tables cover 88 numbered results, 16 definitions, one numbered example and 40 numbered algorithms. Separate entries cover the two-expert example in §12.2.2 and Remark 3 after Theorem 12.5. The chapter notes give the assumptions and describe any revisions to the statements in arXiv v3. An algorithm may appear as a recursion, a specification of legal runs or a reduction with an oracle. The [exercise index](../OCOSolutions/README.md) covers all 78 exercises separately.
 
 [Read the solutions](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) or use `import OCOSolutions` for their Lean proofs. For Chapter 6, see the two proofs of the [mixed-feedback lower bound](../OCOSolutions/MixedFeedback.md) and the [log-free bound for one query](../OCOSolutions/OneQuery.md).
 
@@ -263,7 +263,8 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
 | Theorem 14.1 | [`hazan_koren_le`](../../LeanOCO/OracleRegret/Probes.lean#L283) | Expected running time with a weighted optimization oracle at average regret at most 1/2 |
-| Algorithm 40 | [`play`](../../LeanOCO/OracleRegret/FTPL.lean#L42), [`Oracle`](../../LeanOCO/OracleRegret/Comparison.lean#L26) | Follow the perturbed leader with an approximate optimization oracle |
-| Theorem 14.2 | [`oracle_ftpl`](../../LeanOCO/OracleRegret/FTPL.lean#L156) | Expected regret with Gaussian perturbations and nonconvex Lipschitz costs |
+| Algorithm 40 | [`play`](../../LeanOCO/OracleRegret/FTPL.lean#L42), [`Oracle`](../../LeanOCO/OracleRegret/Comparison.lean#L26) | Follow the perturbed leader with an exact optimization oracle |
+| Theorem 14.2 | [`oracle_ftpl_exact`](../../LeanOCO/OracleRegret/Exact.lean#L24), [`oracle_ftpl`](../../LeanOCO/OracleRegret/FTPL.lean#L156) | Exact Gaussian FTPL and the additive error for approximate minimization |
 | Lemma 14.3 | [`gaussian_stability`](../../LeanOCO/OracleRegret/Stability.lean#L113) | One-step stability bound in terms of Gaussian width and oracle error |
 | Corollary 14.4 | [`oracle_cube`](../../LeanOCO/OracleRegret/FTPL.lean#L175), [`oracle_cube_half`](../../LeanOCO/OracleRegret/FTPL.lean#L218) | Regret for experts at cube vertices with one perturbed oracle call per round |
+| Theorem 14.5 | [`lipschitz_lower`](../../LeanOCO/OracleRegret/Minimax.lean#L71) | Matching worst-case regret for full-information Lipschitz losses, including short horizons |

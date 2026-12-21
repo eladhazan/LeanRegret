@@ -152,7 +152,7 @@ theorem regret_width (hK : IsCompact K) (hne : K.Nonempty) (hG : 0 < G)
   unfold W at *
   linarith only [hs, btl]
 
-/-- Theorem 14.2. The feasible set and the fixed Lipschitz costs can be nonconvex. -/
+/-- Approximate-oracle remark following Theorem 14.2. Errors are on the perturbed sums. -/
 theorem oracle_ftpl (hK : IsCompact K) (hne : K.Nonempty) (hT : 0 < T) (hG : 0 < G)
     (hD : ∀ x ∈ K, ∀ y ∈ K, ‖x - y‖ ≤ D)
     (hlip : ∀ t < T, ∀ x ∈ K, ∀ y ∈ K, |f t x - f t y| ≤ G * ‖x - y‖)

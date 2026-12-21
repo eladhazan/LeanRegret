@@ -4,6 +4,8 @@ public import LeanOCO.OracleRegret.Examples
 public import LeanOCO.OracleRegret.Training
 public import LeanOCO.OracleRegret.Probes
 public import LeanOCO.OracleRegret.FTPL
+public import LeanOCO.OracleRegret.Exact
+public import LeanOCO.OracleRegret.Minimax
 public import LeanOCO.OracleRegret.Coordinates
 public import LeanOCO.OracleRegret.BlockPerturbation
 public import LeanOCO.OracleRegret.FiniteWidth

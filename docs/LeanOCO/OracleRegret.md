@@ -10,6 +10,7 @@ import LeanOCO.OracleRegret
 open LeanOCO.OracleRegret
 
 #check hazan_koren
+#check gaussian_stability
 #check oracle_ftpl
 #check oracle_cube
 ```
@@ -17,9 +18,10 @@ open LeanOCO.OracleRegret
 | Book item | Declaration | Guarantee |
 | --- | --- | --- |
 | Theorem 14.1 | [Hazan–Koren lower bound](../../LeanOCO/OracleRegret/Probes.lean#L273) | Some fixed instance requires expected time greater than $\sqrt N/40$ for expected average regret below $1/2$. |
-| Algorithm 40 | [Play](../../LeanOCO/OracleRegret/FTPL.lean#L40) and [oracle specification](../../LeanOCO/OracleRegret/Comparison.lean#L26) | One approximate minimization of the perturbed past sum per round. |
-| Theorem 14.2 | [Gaussian FTPL](../../LeanOCO/OracleRegret/FTPL.lean#L118) | Expected regret at most $2GD\sqrt{dT}+\sum_t\varepsilon_t$. |
-| Corollary 14.3 | [Binary experts](../../LeanOCO/OracleRegret/FTPL.lean#L137) | An exact oracle gives expected average regret at most $2d/\sqrt T$ on $2^d$ experts. |
+| Algorithm 40 | [Play](../../LeanOCO/OracleRegret/FTPL.lean#L42) and [oracle specification](../../LeanOCO/OracleRegret/Comparison.lean#L26) | One approximate minimization of the perturbed past sum per round. |
+| Theorem 14.2 | [Gaussian FTPL](../../LeanOCO/OracleRegret/FTPL.lean#L156) | Expected regret at most $2GD\sqrt{dT}+\sum_t\varepsilon_t$. |
+| Lemma 14.3 | [Stability](../../LeanOCO/OracleRegret/Stability.lean#L113) | The expected cost difference from the exact leader through round $t$ is at most $4G^2W/\sigma+\varepsilon_t$. |
+| Corollary 14.4 | [Binary experts](../../LeanOCO/OracleRegret/FTPL.lean#L175) | An exact oracle gives expected average regret at most $2d/\sqrt T$ on $2^d$ experts. |
 
 ## What the learner can observe
 
@@ -50,15 +52,25 @@ of a finite-dimensional real inner product space. The oracle is measurable
 in its perturbation. Its error is measured against the **global** minimum.
 Convexity is unnecessary.
 
-The [one-round comparison](../../LeanOCO/OracleRegret/Comparison.lean#L92)
-uses an auxiliary independent Gaussian in the proof. The
-[width bound](../../LeanOCO/OracleRegret/FTPL.lean#L55) telescopes these
-comparisons. Bounding [Gaussian width](../../LeanOCO/OracleRegret/Potential.lean#L154)
-uses the [Chapter 5 moment estimate](../../LeanOCO/Chapter05/GaussianMoment.lean).
-For fixed costs and fixed oracle maps, the expected bound also holds
-[with one Gaussian draw reused across rounds](../../LeanOCO/OracleRegret/FTPL.lean#L154).
+The proof uses the [FTL–BTL lemma from Chapter 5](../../LeanOptimization/Regularization/Leader.lean#L22)
+with initial cost $-\langle z,u\rangle$. For each [fixed perturbation](../../LeanOCO/OracleRegret/FTPL.lean#L53),
+compare the predictions with exact leaders that have seen the current cost.
+Breaking ties by the smallest current cost makes the
+[leader's cost measurable](../../LeanOCO/OracleRegret/LeaderCost.lean#L22).
+In expectation the [leaders pay at most](../../LeanOCO/OracleRegret/FTPL.lean#L84)
+the best fixed cost plus $\sigma W$, where $W$ is the
+[Gaussian width](../../LeanOCO/OracleRegret/Potential.lean#L154).
 
-The [work estimate](../../LeanOCO/OracleRegret/FTPL.lean#L165) counts Gaussian draws,
+For [stability](../../LeanOCO/OracleRegret/Stability.lean#L113), evaluate the two
+successive perturbed objectives at the prediction and the exact leader,
+then [interchange the points](../../LeanOCO/OracleRegret/Stability.lean#L24).
+An auxiliary independent Gaussian appears only in this proof.
+[Adding the bounds](../../LeanOCO/OracleRegret/FTPL.lean#L104) gives expected regret at most
+$(\sigma + 4G^2T/\sigma)W+\sum_t \varepsilon_t$.
+For fixed costs and fixed oracle maps, the expected bound also holds
+[with one Gaussian draw reused across rounds](../../LeanOCO/OracleRegret/FTPL.lean#L192).
+
+The [work estimate](../../LeanOCO/OracleRegret/FTPL.lean#L203) counts Gaussian draws,
 scalings, copies of past column indices, oracle calls and predictions as unit
 operations. The cost of solving a global optimization problem is external.
 

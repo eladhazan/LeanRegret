@@ -1,6 +1,7 @@
 module
 
 public import LeanOCO.Chapter05.GaussianMoment
+public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
 # Gaussian perturbations in the oracle comparison
@@ -41,7 +42,7 @@ theorem gaussian_add_law (a b : ℝ) :
   ring
 
 /-- Integrability and change of variables for the two Gaussian perturbations
-in the proof of the comparison inequality (14.4). -/
+used in the Gaussian stability proof. -/
 theorem gaussian_pair (v : E → ℝ) (hv : Continuous v) (a b : ℝ)
     (hi : Integrable (fun g : E ↦ v (Real.sqrt (a ^ 2 + b ^ 2) • g)) (stdGaussian E)) :
     Integrable (fun p : E × E ↦ v (a • p.1 + b • p.2))
@@ -93,9 +94,9 @@ theorem gaussianReal_abs_integral :
   rw [integral_const_mul, integral_comp_abs (f := fun x ↦ x * Real.exp (-(1 / 2) * x ^ 2)), h]
   ring
 
-/-- Doubling the absolute Gaussian projection dominates the length in expectation. -/
-theorem gaussian_abs_lower (u : E) :
-    ‖u‖ ≤ 2 * ∫ g : E, |⟪g, u⟫| ∂stdGaussian E := by
+/-- The stability estimate uses the lower bound 3/4 on the absolute first moment. -/
+theorem gaussian_abs_stability (u : E) :
+    3 * ‖u‖ ≤ 4 * ∫ g : E, |⟪g, u⟫| ∂stdGaussian E := by
   have h : (∫ g : E, |⟪g, u⟫| ∂stdGaussian E) =
       ‖u‖ * (2 * (Real.sqrt (2 * Real.pi))⁻¹) := by
     rw [← integral_map (φ := fun g : E ↦ ⟪g, u⟫) (f := fun x : ℝ ↦ |x|)
@@ -103,9 +104,14 @@ theorem gaussian_abs_lower (u : E) :
     simp_rw [abs_mul, abs_of_nonneg (norm_nonneg u)]
     rw [integral_const_mul, gaussianReal_abs_integral]
   rw [h]
-  have hs : Real.sqrt (2 * Real.pi) ≤ 4 :=
-    Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith [Real.pi_le_four]⟩
+  have hs : Real.sqrt (2 * Real.pi) ≤ 8 / 3 :=
+    Real.sqrt_le_iff.mpr ⟨by norm_num, by linarith [Real.pi_lt_d2]⟩
   field_simp
   nlinarith [mul_le_mul_of_nonneg_left hs (norm_nonneg u)]
+
+/-- Doubling the absolute Gaussian projection dominates the length in expectation. -/
+theorem gaussian_abs_lower (u : E) :
+    ‖u‖ ≤ 2 * ∫ g : E, |⟪g, u⟫| ∂stdGaussian E := by
+  linarith only [gaussian_abs_stability u, norm_nonneg u]
 
 end LeanOCO.OracleRegret

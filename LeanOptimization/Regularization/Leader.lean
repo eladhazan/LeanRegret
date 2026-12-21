@@ -16,6 +16,25 @@ namespace LeanOptimization
 
 open Finset Filter Topology
 
+/-- Be the leader (OCO Lemma 5.4). Treat `R` as the initial cost and let
+`x t` minimize the objective after `t` losses. No convexity or linearity
+is required, so the same lemma applies to perturbed nonconvex objectives. -/
+theorem be_the_leader {α : Type*} {K : Set α} {R : α → ℝ} {f : ℕ → α → ℝ}
+    {x : ℕ → α} {T : ℕ} (mem : ∀ t ≤ T, x t ∈ K)
+    (optimal : ∀ t ≤ T, ∀ z ∈ K,
+      R (x t) + ∑ s ∈ range t, f s (x t) ≤ R z + ∑ s ∈ range t, f s z)
+    {u : α} (hu : u ∈ K) :
+    R (x 0) + ∑ t ∈ range T, f t (x (t+1)) ≤ R u + ∑ t ∈ range T, f t u := by
+  let V (t : ℕ) := R (x t) + ∑ s ∈ range t, f s (x t)
+  have h (t : ℕ) (ht : t ∈ range T) : f t (x (t+1)) ≤ V (t+1) - V t := by
+    have j := mem_range.mp ht
+    unfold V
+    rw [sum_range_succ, ← add_assoc, le_sub_iff_add_le, add_comm]
+    exact add_le_add (optimal t j.le _ (mem _ j)) le_rfl
+  have hs := sum_le_sum h
+  rw [sum_range_sub V, le_sub_iff_add_le, add_comm] at hs
+  simpa only [V, range_zero, sum_empty, add_zero] using hs.trans (optimal T le_rfl _ hu)
+
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
 /-- The objective after the first `t` linearized losses. -/
@@ -102,20 +121,13 @@ theorem leaderObjective_succ (R : E → ℝ) (g : ℕ → E) (η : ℝ) (t : ℕ
   unfold leaderObjective
   rw [sum_range_succ, mul_add, add_assoc]
 
-/-- The change in the optimal objective pays for the next play. -/
+/-- Apply the general be-the-leader lemma to the scaled linear costs. -/
 theorem LeaderRun.be_the_leader (r : LeaderRun K R g x η T) (hu : u ∈ K) :
     R (x 0) + η * ∑ t ∈ range T, inner ℝ (g t) (x (t+1)) ≤ leaderObjective R g η T u := by
-  let V (t : ℕ) := leaderObjective R g η t (x t)
-  have h (t : ℕ) (ht : t ∈ range T) :
-      η * inner ℝ (g t) (x (t+1)) ≤ V (t+1) - V t := by
-    have j := mem_range.mp ht
-    unfold V
-    rw [leaderObjective_succ, le_sub_iff_add_le, add_comm]
-    exact add_le_add (r.optimal t j.le _ (r.mem _ j)) le_rfl
-  have hs := sum_le_sum h
-  rw [sum_range_sub V, ← mul_sum, le_sub_iff_add_le, add_comm] at hs
-  simpa only [V, leaderObjective, range_zero, sum_empty, mul_zero, add_zero] using
-    hs.trans (r.optimal T le_rfl _ hu)
+  simp only [leaderObjective, mul_sum]
+  refine LeanOptimization.be_the_leader (R := R) (f := fun t z => η * inner ℝ (g t) z)
+    r.mem ?_ hu
+  simpa only [leaderObjective, mul_sum] using r.optimal
 
 /-- A comparator-specific stability decomposition for arbitrary losses. -/
 theorem LeaderRun.stability (r : LeaderRun K R g x η T) (hu : u ∈ K)

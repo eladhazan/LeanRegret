@@ -5,7 +5,7 @@ public import LeanOCO.Chapter05.GaussianMoment
 /-!
 # The experts problem on the binary cube
 
-Geometry and constants for Corollary 14.3 of *Introduction to Online Convex
+Geometry and constants for Corollary 14.4 of *Introduction to Online Convex
 Optimization*. An expert is a bit string, viewed as a point in Euclidean space.
 The cost bounds are required only on the vertices.
 -/

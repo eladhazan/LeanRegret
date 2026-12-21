@@ -1,12 +1,13 @@
 module
 
-public import LeanOCO.OracleRegret.Comparison
+public import LeanOCO.OracleRegret.Stability
+public import LeanOCO.OracleRegret.LeaderCost
 public import LeanOCO.OracleRegret.Cube
 
 /-!
 # Regret minimization with an optimization oracle
 
-Theorem 14.2 and Corollary 14.3 of *Introduction to Online Convex Optimization*.
+Theorem 14.2 and Corollary 14.4 of *Introduction to Online Convex Optimization*.
 Time is zero based. Costs and the approximate minimization maps are fixed before
 the draws. Linearity of expectation needs just the standard Gaussian marginal
 at each time, which includes the independent draws in Algorithm 40.
@@ -17,6 +18,7 @@ at each time, which includes the independent draws in Algorithm 40.
 namespace LeanOCO.OracleRegret
 
 open MeasureTheory ProbabilityTheory Finset Module
+open scoped RealInnerProductSpace
 
 variable {E Ω : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
   [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -45,11 +47,58 @@ noncomputable def expectedRegret (K : Set E) (f : ℕ → E → ℝ) (μ : Measu
     (x : ℕ → Ω → E) (T : ℕ) : ℝ :=
   (∫ ω, ∑ t ∈ range T, f t (x t ω) ∂μ) - ⨅ u : K, past f T u
 
-private theorem root_step {σ : ℝ} (hσ : 0 < σ) (G : ℝ) :
-    2 * (Real.sqrt (σ ^ 2 + (2 * G) ^ 2) - σ) ≤ 4 * G ^ 2 / σ := by
-  apply (le_div_iff₀ hσ).mpr
-  nlinarith only [Real.sq_sqrt (show 0 ≤ σ ^ 2 + (2 * G) ^ 2 by positivity),
-    sq_nonneg (Real.sqrt (σ ^ 2 + (2 * G) ^ 2) - σ)]
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Lemma 5.4 with initial cost u ↦ -⟪z,u⟫. Each b t is the cost of a
+leader that has already seen loss t. The comparison holds for each fixed z. -/
+theorem perturbed_be_the_leader (hK : IsCompact K) (hne : K.Nonempty)
+    (hL : ∀ t ≤ T, ContinuousOn (past f t) K) (z : E) {b : ℕ → ℝ}
+    (he : ∀ t < T, ∃ y ∈ K,
+      V K (past f (t+1)) z = ⟪z,y⟫ - past f (t+1) y ∧ f t y = b t) :
+    ∑ t ∈ range T, b t ≤ V K (fun _ => 0) z - V K (past f T) z := by
+  have leaders (t : ℕ) (ht : t ≤ T) : ∃ y ∈ K,
+      V K (past f t) z = ⟪z,y⟫ - past f t y ∧ ∀ i, t = i + 1 → f i y = b i := by
+    cases t with
+    | zero =>
+      obtain ⟨y,hy,ey⟩ := V_eq hK hne (hL 0 ht) z
+      exact ⟨y,hy,ey,by simp⟩
+    | succ i =>
+      obtain ⟨y,hy,ey,eb⟩ := he i ht
+      exact ⟨y,hy,ey,by simpa using eb⟩
+  choose! y hy ey eb using leaders
+  let R (u : E) := -⟪z,u⟫
+  have opt (t : ℕ) (ht : t ≤ T) (u : E) (hu : u ∈ K) :
+      R (y t) + past f t (y t) ≤ R u + past f t u := by
+    unfold R
+    linarith only [ey t ht, le_V hK hne (hL t ht) z hu]
+  have btl := LeanOptimization.be_the_leader (R := R) (f := f) hy opt (hy T le_rfl)
+  have hsum : ∑ t ∈ range T, f t (y (t+1)) = ∑ t ∈ range T, b t :=
+    sum_congr rfl fun t ht => eb (t+1) (mem_range.mp ht) t rfl
+  rw [hsum] at btl
+  have e0 := ey 0 (Nat.zero_le _)
+  rw [show past f 0 = fun _ => 0 by funext u; simp [past]] at e0
+  change -⟪z,y 0⟫ + _ ≤ -⟪z,y T⟫ + past f T (y T) at btl
+  linarith only [btl, e0, ey T le_rfl]
+
+/-- The expected cost of the exact look-ahead leaders exceeds the best
+fixed cost by at most the scale times the Gaussian width. -/
+theorem expected_btl (hK : IsCompact K) (hne : K.Nonempty)
+    (hL : ∀ t ≤ T, ContinuousOn (past f t) K) {b : ℕ → E → ℝ} {σ : ℝ} (hσ : 0 < σ)
+    (ib : ∀ t ∈ range T, Integrable (fun g : E => b t (σ • g)) (stdGaussian E))
+    (he : ∀ t < T, ∀ z, ∃ y ∈ K,
+      V K (past f (t+1)) z = ⟪z,y⟫ - past f (t+1) y ∧ f t y = b t z) :
+    (∑ t ∈ range T, ∫ g : E, b t (σ • g) ∂stdGaussian E) ≤
+      σ * Phi K (fun _ => 0) 1 + ⨅ u : K, past f T u := by
+  have i0 := integrable_V hK hne (L := fun _ => 0) continuousOn_const σ
+  have iT := integrable_V hK hne (hL T le_rfl) σ
+  have h := integral_mono (integrable_finsetSum _ ib) (i0.sub iT) fun g =>
+    perturbed_be_the_leader hK hne hL (σ • g) (b := fun t => b t (σ • g))
+      (fun t ht => he t ht _)
+  rw [integral_finsetSum _ ib, integral_sub' i0 iT] at h
+  have hT : -Phi K (past f T) σ ≤ ⨅ u : K, past f T u := by
+    let _ : Nonempty K := hne.to_subtype
+    exact le_ciInf fun u => neg_le.mp (neg_le_Phi hK hne (hL T le_rfl) σ u.property)
+  rw [sub_eq_add_neg] at h
+  exact h.trans (add_le_add (Phi_zero_width hK hne σ hσ.le) hT)
 
 /-- Equation (14.5) with the actual Gaussian width, before choosing the scale. -/
 theorem regret_width (hK : IsCompact K) (hne : K.Nonempty) (hG : 0 < G)
@@ -59,7 +108,6 @@ theorem regret_width (hK : IsCompact K) (hne : K.Nonempty) (hG : 0 < G)
     expectedRegret K f μ (play m σ g) T ≤
       (σ + 4 * G ^ 2 * T / σ) * Phi K (fun _ => 0) 1 + ∑ t ∈ range T, ε t := by
   let W := Phi K (fun _ => 0) 1
-  let A (t : ℕ) := Phi K (past f t) σ
   let cost (t : ℕ) (ω : Ω) := f t (play m σ g t ω)
   have hf (t : ℕ) (ht : t < T) : ContinuousOn (f t) K := by
     apply LipschitzOnWith.continuousOn (K := ⟨G, hG.le⟩)
@@ -72,47 +120,37 @@ theorem regret_width (hK : IsCompact K) (hne : K.Nonempty) (hG : 0 < G)
   have ic (t : ℕ) (ht : t ∈ range T) : Integrable (cost t) μ :=
     (hg t (mem_range.mp ht)).integrable_comp_of_integrable
       ((hm t (mem_range.mp ht)).integrable_cost hK (hf t (mem_range.mp ht)) σ)
-  have hW : 0 ≤ W := by
-    obtain ⟨u, hu⟩ := hne
-    simpa only [neg_zero] using
-      neg_le_Phi hK ⟨u, hu⟩ (L := fun _ => 0) continuousOn_const 1 hu
+  -- Couple all predictions with one draw, retaining each round's marginal.
+  have exists_cost (t : ℕ) (ht : t < T) := exists_leader_cost hK hne (hL (t+1) ht) (hf t ht)
+  choose! b hb he using exists_cost
+  have ib (t : ℕ) (ht : t ∈ range T) :
+      Integrable (fun z : E => b t (σ • z)) (stdGaussian E) :=
+    integrable_leader_cost hK (hf t (mem_range.mp ht)) (hb t (mem_range.mp ht))
+      (he t (mem_range.mp ht)) σ
+  have btl := expected_btl hK hne hL hσ ib he
   have step (t : ℕ) (ht : t ∈ range T) :
-      (∫ ω, cost t ω ∂μ) ≤ A t - A (t+1) + (4 * G ^ 2 / σ) * W + ε t := by
+      (∫ ω, cost t ω ∂μ) - (∫ z : E, b t (σ • z) ∂stdGaussian E) ≤
+        (4 * G ^ 2 / σ) * W + ε t := by
     have ht' := mem_range.mp ht
     have hi := (hm t ht').integrable_cost hK (hf t ht') σ
     have law := hg t ht'
-    have he : (∫ ω, cost t ω ∂μ) = ∫ z : E, f t (m t (σ • z)) ∂stdGaussian E := by
+    have eq : (∫ ω, cost t ω ∂μ) = ∫ z : E, f t (m t (σ • z)) ∂stdGaussian E := by
       have hi' : Integrable (fun z : E => f t (m t (σ • z))) (μ.map (g t)) :=
         law.map_eq.symm ▸ hi
-      have eq := integral_map law.measurable.aemeasurable hi'.aestronglyMeasurable
-      rw [law.map_eq] at eq
-      exact eq.symm
-    have hc := gaussian_comparison hK hne (hL t ht'.le) (hf t ht') hG.le
-      (hlip t ht') (hm t ht') σ
-    have hs := Real.le_sqrt_of_sq_le (show σ ^ 2 ≤ σ ^ 2 + (2 * G) ^ 2 from
-      le_add_of_nonneg_right (sq_nonneg _))
-    have hp := Phi_increment hK hne (hL t ht'.le) hs
-    have hd := mul_le_mul_of_nonneg_right (root_step hσ G) hW
-    unfold A
-    rw [he, past_succ]
-    unfold W at *
-    linarith only [hc, hp, hd]
+      have h := integral_map law.measurable.aemeasurable hi'.aestronglyMeasurable
+      rw [law.map_eq] at h
+      exact h.symm
+    rw [eq, ← integral_sub hi (ib t ht)]
+    apply gaussian_stability hK hne (hL t ht'.le) (hf t ht') hG.le (hlip t ht')
+      (hm t ht') (hb t ht') _ hσ
+    rw [← past_succ]
+    exact he t ht'
   have hs := sum_le_sum step
-  rw [sum_add_distrib, sum_add_distrib, sum_range_sub' A, sum_const, card_range,
-    nsmul_eq_mul] at hs
-  have h0 : A 0 ≤ σ * W := by
-    have hz : past f 0 = fun _ => 0 := by funext u; simp [past]
-    unfold A
-    rw [hz]
-    exact Phi_zero_width hK hne σ hσ.le
-  have hT : -A T ≤ ⨅ u : K, past f T u := by
-    let _ : Nonempty K := hne.to_subtype
-    refine le_ciInf fun u => ?_
-    exact neg_le.mp (neg_le_Phi hK hne (hL T le_rfl) σ u.property)
+  rw [sum_sub_distrib, sum_add_distrib, sum_const, card_range, nsmul_eq_mul] at hs
   change (∫ ω, ∑ t ∈ range T, cost t ω ∂μ) - _ ≤ _ * W + _
-  rw [integral_finsetSum _ ic]
-  rw [show 4 * G ^ 2 * T / σ = T * (4 * G ^ 2 / σ) by ring]
-  linarith only [hs, h0, hT]
+  rw [integral_finsetSum _ ic, show 4 * G ^ 2 * T / σ = T * (4 * G ^ 2 / σ) by ring]
+  unfold W at *
+  linarith only [hs, btl]
 
 /-- Theorem 14.2. The feasible set and the fixed Lipschitz costs can be nonconvex. -/
 theorem oracle_ftpl (hK : IsCompact K) (hne : K.Nonempty) (hT : 0 < T) (hG : 0 < G)
@@ -133,7 +171,7 @@ theorem oracle_ftpl (hK : IsCompact K) (hne : K.Nonempty) (hT : 0 < T) (hG : 0 <
   rw [hsq]
   ring
 
-/-- Corollary 14.3. The comparator is a single expert among the 2^d vertices. -/
+/-- Corollary 14.4. The comparator is a single expert among the 2^d vertices. -/
 theorem oracle_cube {d : ℕ} {f : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
     {m : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
     {g : ℕ → Ω → EuclideanSpace ℝ (Fin d)}

@@ -88,7 +88,8 @@ private theorem compare_fixed (hK : IsCompact K) (hne : K.Nonempty)
   change f x + _ + _ - ε ≤ _
   linarith only [h, hfxy, habs]
 
-/-- Equation (14.4). No convexity of the decision set or either cost is required. -/
+/-- Alternative one-sided comparison using only the potential before the new loss.
+The FTL–BTL proof uses the two successive potentials in `gaussian_stability`. -/
 theorem gaussian_comparison (hK : IsCompact K) (hne : K.Nonempty)
     (hL : ContinuousOn L K) (hf : ContinuousOn f K) (hG : 0 ≤ G)
     (hlip : ∀ x ∈ K, ∀ y ∈ K, |f x - f y| ≤ G * ‖x - y‖)

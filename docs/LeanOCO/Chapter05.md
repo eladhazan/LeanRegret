@@ -26,7 +26,7 @@ The Hessian theorems use derivatives at the feasible points, a positive definite
 
 [Algorithm 13](../../LeanOCO/Chapter05/RFTL.lean) minimizes $R(x)+\eta\sum_{s<t}\langle g_s,x\rangle$. For a given gradient sequence, minimizers exist on a nonempty compact set whenever $R$ is continuous there. The bounds allow any minimizing ties.
 
-* Lemma 5.4 compares the sequence of updated leaders with a fixed comparator.
+* Lemma 5.4 compares the sequence of updated leaders with a fixed comparator. Its [general form](../../LeanOptimization/Regularization/Leader.lean#L22) also applies to the nonconvex costs in [Chapter 14](OracleRegret.md).
 * Lemma 5.3 reduces regret to $\sum_t\langle g_t,x_t-x_{t+1}\rangle$ plus $(R(u)-R(x_1))/\eta$.
 * Theorem 5.2 bounds each stability term using optimality and the local norm. With $B_R(x_t,x_{t+1})=\tfrac12\lVert x_t-x_{t+1}\rVert_t^2$ the result is
 

@@ -73,3 +73,6 @@
 13.2	Proved	Geometry.polar_convexity Geometry.cone_bipolar	Convex polar of an arbitrary set and the supplementary bipolar identity for closed convex cones.	Convexity of the polar	45
 13.3	Proved	Geometry.necessary_oracle	Constructs a total response oracle by choice from LeanRegret's compactness argument for constant columns.	Necessity of Blackwell's condition	46
 13.4	Proved	Geometry.sufficient_rate Geometry.oracle_sufficient	Compact convex target and continuous separately affine game. Combines LeanRegret's Sion separation with OGD, including a causal uniform 3G/√T rate.	Sufficiency and an explicit approachability rate	46
+14.1	Proved	Oracle.coordinate_query Oracle.augmentedCost_mem	At most one normalized query with at most $d$ extra coordinate examples preserves every comparison. If the total weight is zero, all experts tie.	Implementing a linear perturbation	47
+14.2	Proved	Oracle.block_oracle_iff Oracle.block_perturbation Oracle.block_gap	The leading coordinates encode the block index. The last mark is guaranteed precisely when the additive error is less than $1/n$.	Perturbing only the block index	47
+14.3	Proved	Oracle.oracle_finite Oracle.finite_width	The finite set has Gaussian width at most $D\sqrt{\ln N}$. With an exact oracle the expected regret is at most $4GD\sqrt{T\ln N}$.	Regret for a finite set of networks	48

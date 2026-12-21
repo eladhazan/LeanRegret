@@ -14,3 +14,4 @@ public import OCOSolutions.Pinsker
 public import OCOSolutions.Games
 public import OCOSolutions.Tracking
 public import OCOSolutions.Experiments
+public import OCOSolutions.Oracle

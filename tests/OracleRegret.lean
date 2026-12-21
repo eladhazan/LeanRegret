@@ -2,10 +2,15 @@ import LeanOCO.OracleRegret
 import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
-/-! Audit the forthcoming chapter separately from the two released book interfaces. -/
+/-! Check the proofs and dependencies of Chapter 14, including its exercises. -/
 
 open Lean LeanOCO.OracleRegret
 
+#check marked_loss
+#check perturbation_changes_leader
+#check cube_hedge_half
+#check cube_hedge_updates
+#check cube_oracle_work
 #check repeated_cost
 #check probe_tradeoff
 #check hazan_koren_le
@@ -72,7 +77,10 @@ run_cmd do
     (``block_perturbation, ``bit_perturbation),
     (``block_oracle_iff, ``block_gap),
     (``oracle_finite, ``finite_width),
-    (``oracle_finite, ``regret_width)]
+    (``oracle_finite, ``regret_width),
+    (``cube_hedge_half, ``LeanOCO.Chapter01.hedge),
+    (``cube_hedge_updates, ``cube_card),
+    (``cube_oracle_work, ``cube_input_work)]
   for (name, dep) in steps do
     let some info := env.find? name | throwError "Missing {name}"
     unless info.getUsedConstantsAsSet.contains dep do

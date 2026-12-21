@@ -1,6 +1,6 @@
 # OCO exercise solutions
 
-**75 exercises · 70 mathematical proofs · 5 experiments**
+**78 exercises · 73 mathematical proofs · 5 experiments**
 
 [Solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) · [Book](https://www.ehazan.com/oco/OCO-v3.0.pdf)
 
@@ -8,7 +8,7 @@ Select an exercise number to read the solution or a declaration to see its exact
 
 A **proved** entry covers the mathematical result in the model described below. The argument, hypotheses or constants can differ from the prose. For example, 11.4 uses a finite population. For an **experiment**, Lean checks the listed mathematics and the PDF reports the empirical results.
 
-[Chapter 1](#chapter-1) · [Chapter 2](#chapter-2) · [Chapter 3](#chapter-3) · [Chapter 4](#chapter-4) · [Chapter 5](#chapter-5) · [Chapter 6](#chapter-6) · [Chapter 7](#chapter-7) · [Chapter 8](#chapter-8) · [Chapter 9](#chapter-9) · [Chapter 10](#chapter-10) · [Chapter 11](#chapter-11) · [Chapter 12](#chapter-12) · [Chapter 13](#chapter-13)
+[Chapter 1](#chapter-1) · [Chapter 2](#chapter-2) · [Chapter 3](#chapter-3) · [Chapter 4](#chapter-4) · [Chapter 5](#chapter-5) · [Chapter 6](#chapter-6) · [Chapter 7](#chapter-7) · [Chapter 8](#chapter-8) · [Chapter 9](#chapter-9) · [Chapter 10](#chapter-10) · [Chapter 11](#chapter-11) · [Chapter 12](#chapter-12) · [Chapter 13](#chapter-13) · [Chapter 14](#chapter-14)
 
 ## Chapter 1
 
@@ -149,3 +149,11 @@ A **proved** entry covers the mathematical result in the model described below. 
 | [13.2](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=45) Convexity of the polar | Proved | Convex polar of an arbitrary set and the supplementary bipolar identity for closed convex cones.<br>[polar_convexity](../../OCOSolutions/Geometry.lean#L287) · [cone_bipolar](../../OCOSolutions/Geometry.lean#L295) |
 | [13.3](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=46) Necessity of Blackwell's condition | Proved | Constructs a total response oracle by choice from LeanRegret's compactness argument for constant columns.<br>[necessary_oracle](../../OCOSolutions/Geometry.lean#L310) |
 | [13.4](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=46) Sufficiency and an explicit approachability rate | Proved | Compact convex target and continuous separately affine game. Combines LeanRegret's Sion separation with OGD, including a causal uniform 3G/√T rate.<br>[sufficient_rate](../../OCOSolutions/Geometry.lean#L324) · [oracle_sufficient](../../OCOSolutions/Geometry.lean#L335) |
+
+## Chapter 14
+
+| Exercise | Status | Scope and proof links |
+|---|---|---|
+| [14.1](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=47) Implementing a linear perturbation | Proved | At most one normalized query with at most $d$ extra coordinate examples preserves every comparison. If the total weight is zero, all experts tie.<br>[coordinate_query](../../LeanOCO/OracleRegret/Coordinates.lean#L47) · [augmentedCost_mem](../../LeanOCO/OracleRegret/Coordinates.lean#L24) |
+| [14.2](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=47) Perturbing only the block index | Proved | The leading coordinates encode the block index. The last mark is guaranteed precisely when the additive error is less than $1/n$.<br>[block_oracle_iff](../../LeanOCO/OracleRegret/BlockPerturbation.lean#L67) · [block_perturbation](../../LeanOCO/OracleRegret/BlockPerturbation.lean#L18) · [block_gap](../../LeanOCO/OracleRegret/BlockPerturbation.lean#L46) |
+| [14.3](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf#page=48) Regret for a finite set of networks | Proved | The finite set has Gaussian width at most $D\sqrt{\ln N}$. With an exact oracle the expected regret is at most $4GD\sqrt{T\ln N}$.<br>[oracle_finite](../../LeanOCO/OracleRegret/FiniteWidth.lean#L113) · [finite_width](../../LeanOCO/OracleRegret/FiniteWidth.lean#L94) |

@@ -4,14 +4,16 @@ from collections import Counter
 import re
 import sys
 
+from optml_exercises import shared_theorems
+
 root = Path(__file__).resolve().parents[1]
 docs = root / 'docs' / 'OCOSolutions'
 guide = 'https://www.ehazan.com/oco/solutions'
 rows = [row.split('\t') for row in (docs / 'exercises.tsv').read_text().splitlines()]
-sizes = [3, 8, 4, 6, 11, 6, 5, 5, 7, 8, 4, 4, 4]
+sizes = [3, 8, 4, 6, 11, 6, 5, 5, 7, 8, 4, 4, 4, 3]
 ids = [f'{ch}.{ex}' for ch, n in enumerate(sizes, 1) for ex in range(1, n+1)]
 if [r[0] for r in rows] != ids or any(len(r) != 6 for r in rows):
-    raise ValueError('The exercise index must cover all 75 exercises in order')
+    raise ValueError(f'The exercise index must cover all {len(ids)} exercises in order')
 pages = [int(r[5]) for r in rows]
 if min(pages) < 1 or sorted(pages) != pages or any(not r[4] for r in rows):
     raise ValueError('Missing exercise title or invalid guide page')
@@ -22,6 +24,7 @@ counts = Counter(r[1] for r in rows)
 if counts.keys() - {'Proved', 'Experiment'}:
     raise ValueError(counts)
 locations = {}
+shared = shared_theorems()
 for p in sorted((root / 'OCOSolutions').glob('*.lean')):
     # A Lean namespace may span several source files (for example Geometry).
     source = p.read_text()
@@ -35,7 +38,9 @@ for p in sorted((root / 'OCOSolutions').glob('*.lean')):
             decl = namespace + '.' + m[1]
             if decl in locations:
                 raise ValueError(f'Ambiguous declaration {decl}')
-            locations[decl] = f'../../{p.relative_to(root)}#L{n}'
+            # Follow same-name aliases to the proof. A renamed result opens at its alias.
+            alias = re.fullmatch(r'alias (\w+) := (LeanOCO\.[.\w]+\.\1)', line)
+            locations[decl] = shared[alias[2]] if alias else f'../../{p.relative_to(root)}#L{n}'
 report = [
     '# OCO exercise solutions', '',
     f"**{len(rows)} exercises · {counts['Proved']} mathematical proofs · {counts['Experiment']} experiments**", '',
@@ -45,7 +50,7 @@ report = [
     'A **proved** entry covers the mathematical result in the model described below. '
     'The argument, hypotheses or constants can differ from the prose. For example, 11.4 uses a finite population. '
     'For an **experiment**, Lean checks the listed mathematics and the PDF reports the empirical results.', '',
-    ' · '.join(f'[Chapter {c}](#chapter-{c})' for c in range(1,14)), '']
+    ' · '.join(f'[Chapter {c}](#chapter-{c})' for c in range(1, len(sizes)+1)), '']
 last = None
 for key, state, names, note, title, page in rows:
     c, num = key.split('.')

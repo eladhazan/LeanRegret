@@ -121,4 +121,12 @@ theorem repeated_cost {X : Type*} {T : ℕ} (hT : 0 < T) (f : X → ℝ) (x : �
   rw [add_comm, ← sub_le_iff_le_add, le_div_iff₀ (by positivity), mul_comm]
   exact h
 
+/-- If every available column has cost x on {0,1}, every mixture prefers
+zero. With one past column, the perturbation −2x makes one strictly better. -/
+theorem perturbation_changes_leader {Y : Type*} [Fintype Y]
+    (q : Y → ℝ) (h : ∑ y, q y = 1) :
+    let cost (x : ℝ) := ∑ y, q y * x
+    cost 0 < cost 1 ∧ cost 1 - 2 * 1 < cost 0 - 2 * 0 := by
+  simp [h]
+
 end LeanOCO.OracleRegret

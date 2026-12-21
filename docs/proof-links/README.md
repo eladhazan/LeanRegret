@@ -1,7 +1,11 @@
 # Matching the book PDFs to the merged Lean sources
 
-The rebuilt OCO 3.0 and OptML 1.0 PDFs link to the [LeanRegret v1.0.0 source](https://github.com/eladhazan/LeanRegret/tree/e6463ff5932a7c42832d342bf65a8833d6583802).
+The original 13-chapter OCO 3.0 and OptML 1.0 PDFs link to the [LeanRegret v1.0.0 source](https://github.com/eladhazan/LeanRegret/tree/e6463ff5932a7c42832d342bf65a8833d6583802).
 Their 265 proof links use the full commit ID so later edits cannot move the lines a reader sees.
+
+The expanded OCO book includes [Chapter 14](../LeanOCO/OracleRegret.md).
+The [book index](../LeanOCO/Book.md#chapter-14) lists the four new results and
+Algorithm 40. The link checker validates the declaration names and lines.
 
 The [TSV](proofs.tsv) records the original, pre-migration PDFs. It maps each Lean link annotation
 in those editions to the corresponding declaration in the current checkout.

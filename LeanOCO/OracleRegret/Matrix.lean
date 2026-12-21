@@ -262,4 +262,10 @@ theorem first_example_total (h : Fin n → Fin n) (hn : 0 < n) (i T : ℕ) :
     simp only [Nat.succ_ne_zero, ↓reduceIte, lastMark_zero, sum_const_zero, zero_add]
     rcases loss_binary h i (column h hn 0) with he | he <;> simp [he]
 
+/-- Figure 14.1. A marked expert pays zero up through its own reveal,
+then one on each later marked column. -/
+theorem marked_loss (h : Fin n → Fin n) (j t : Fin n) :
+    loss h (mark h j) (mark h t) = if t ≤ j then 0 else 1 := by
+  simp only [loss, marked_mark, true_and, (mark_strictMono h).le_iff_le]
+
 end LeanOCO.OracleRegret

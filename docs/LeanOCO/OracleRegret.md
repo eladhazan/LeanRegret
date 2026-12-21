@@ -1,9 +1,8 @@
 # Regret minimization with an oracle
 
-Forthcoming Chapter 14 of *Introduction to Online Convex Optimization*. The
-[Version 3.0 index](Book.md) covers Chapters 1–13. On the current branch,
-import [this chapter](../../LeanOCO/OracleRegret.lean) separately or use
-the combined import `LeanRegret.All`.
+[Chapter 14 · Version 3.0 PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=239) · [Lean sources](../../LeanOCO/OracleRegret) · [Exercise proofs](../OCOSolutions/README.md#chapter-14)
+
+The [book import](../../LeanOCO.lean) includes this chapter. To work on it separately, use
 
 ```lean
 import LeanOCO.OracleRegret
@@ -35,7 +34,8 @@ bounds the best iterate's suboptimality by the average regret.
 The [two-expert example](../../LeanOCO/OracleRegret/Examples.lean#L64)
 gives regret $T/2$ for even $T$. The harder instance has one hidden mark
 in each of $\lfloor\sqrt N\rfloor$ blocks. The [last mark](../../LeanOCO/OracleRegret/Matrix.lean#L114)
-pays zero on every round. The [weighted oracle](../../LeanOCO/OracleRegret/Matrix.lean#L169)
+pays zero on every round. [Figure 14.1](../../LeanOCO/OracleRegret/Matrix.lean#L267)
+shows when each marked expert starts paying one. The [weighted oracle](../../LeanOCO/OracleRegret/Matrix.lean#L169)
 returns the least minimizing index for every choice of positive weights
 on the query support.
 
@@ -58,7 +58,9 @@ Subtracting this quantity from the first loss [identifies the perfect expert](..
 The costs are fixed in advance and Lipschitz on a nonempty compact subset
 of a finite-dimensional real inner product space. The oracle is measurable
 in its perturbation. Its error is measured against the **global** minimum.
-Convexity is unnecessary.
+Convexity is unnecessary. The [two-vertex example](../../LeanOCO/OracleRegret/Examples.lean#L126)
+shows that adding a linear term can reverse a strict preference shared by
+every mixture of the original columns.
 
 The proof uses the [FTL–BTL lemma from Chapter 5](../../LeanOptimization/Regularization/Leader.lean#L22)
 with initial cost $-\langle z,u\rangle$. For each [fixed perturbation](../../LeanOCO/OracleRegret/FTPL.lean#L53),
@@ -91,7 +93,12 @@ still gives the lower bound when the expected average regret equals $1/2$.
 
 The [work estimate](../../LeanOCO/OracleRegret/FTPL.lean#L203) counts Gaussian draws,
 scalings, copies of past column indices, oracle calls and predictions as unit
-operations. The cost of solving a global optimization problem is external.
+operations. At $T=16d^2$ this takes [at most $544d^4$ operations](../../LeanOCO/OracleRegret/ExpertWork.lean#L49).
+With full information, [Hedge](../../LeanOCO/OracleRegret/ExpertWork.lean#L16)
+at learning rate $1/4$ achieves the same target in $16d$ rounds, with
+[$16d\,2^d$ weight updates](../../LeanOCO/OracleRegret/ExpertWork.lean#L44)
+in the usual implementation. Solving the global optimization problem
+inside the oracle is outside the unit-cost accounting.
 
 ## Exercises
 

@@ -77,3 +77,4 @@ public import LeanOCO.Chapter12.Product
 public import LeanOCO.Chapter12.Sampled
 public import LeanOCO.Chapter13.Polar
 public import LeanOCO.Chapter13.VectorGame
+public import LeanOCO.OracleRegret

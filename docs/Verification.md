@@ -6,10 +6,12 @@ version 3.0, Chapters 1–13, and *Optimization for Machine Learning* version
 package imports both collections from this checkout. The original repositories
 are needed only for the optional historical comparison.
 
-[Forthcoming OCO Chapter 14](LeanOCO/OracleRegret.md) has a separate
-[axiom audit](../tests/OracleRegret.lean). It builds with `LeanRegret.All`
-and is included in kernel replay on the current branch. The counts below
-describe the original v1.0.0 release.
+The current OCO book import includes [Chapter 14](LeanOCO/OracleRegret.md).
+Its [chapter audit](../tests/OracleRegret.lean) checks the oracle lower bound,
+the shared FTL–BTL proof, the comparison with Hedge and the three exercises.
+The [exercise index](OCOSolutions/README.md) now covers 78 exercises, including
+73 mathematical exercises and five experiments. The v1.0.0 and v1.1.0
+counts below refer to the earlier releases.
 
 ## OptML exercises on main
 
@@ -21,9 +23,8 @@ with `python3 scripts/optml_exercises.py` after moving declarations.
 
 ## OCO exercises in v1.1.0
 
-Run `bash scripts/check.sh` from v1.1.0 or main to include the
-[exercise proofs](OCOSolutions/README.md). The [Lean audit](../tests/OCOSolutions.lean)
-resolves every reference for all 75 exercises, checks the axiom dependencies
+The [Lean audit](../tests/OCOSolutions.lean) checks every reference for all 75 exercises in v1.1.0
+and all 78 on main, checks the axiom dependencies
 of every public theorem in `OCOSolutions`, and checks required dependencies on
 shared results. On main, the checks also require both proofs of Exercise 6.2
 to use the same averaging step and require the entropy proof to establish its

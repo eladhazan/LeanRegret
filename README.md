@@ -9,13 +9,16 @@ the Lean companions to two textbooks by Elad Hazan. Follow each book in order or
 
 | Read | Proof index | Lean import |
 | --- | --- | --- |
-| [*Introduction to Online Convex Optimization*, Version 3.0 (PDF)](https://www.ehazan.com/oco/OCO-v3.0.pdf) | [Chapters 1–13](docs/LeanOCO/Book.md) | `import LeanOCO` |
-| [OCO exercise solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) | [All 75 exercises](docs/OCOSolutions/README.md) | `import OCOSolutions` |
-| Forthcoming OCO chapter | [14. Regret minimization with an oracle](docs/LeanOCO/OracleRegret.md) | `import LeanOCO.OracleRegret` |
+| [*Introduction to Online Convex Optimization*, Version 3.0 (PDF)](https://www.ehazan.com/oco/OCO-v3.0.pdf) | [Chapters 1–14](docs/LeanOCO/Book.md) | `import LeanOCO` |
+| [OCO exercise solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) | [All 78 exercises](docs/OCOSolutions/README.md) | `import OCOSolutions` |
 | [*Optimization for Machine Learning*, Version 1.0 (PDF)](https://www.ehazan.com/optml/OptML-v1.0.pdf) | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
 | [OptML exercise solutions (PDF)](https://www.ehazan.com/optml/solutions/OptML-Solutions.pdf) | [26 exercises and two in-text proofs](docs/OptMLSolutions/README.md) | `import OptMLSolutions` |
 | Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
 | Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
+
+[OCO Chapter 14](docs/LeanOCO/OracleRegret.md) compares two optimization oracles
+on the same set of experts. It uses the [FTL–BTL lemma](LeanOptimization/Regularization/Leader.lean#L22)
+from Chapter 5 and includes [all three exercises](docs/OCOSolutions/README.md#chapter-14).
 
 For example, [OCO Theorem 3.1](LeanOCO/Chapter03/OGD.lean#L115) gives an
 online gradient descent bound with coefficient $3/2$. That estimate suffices for
@@ -50,12 +53,12 @@ With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
 [[require]]
 name = "LeanRegret"
 git = "https://github.com/eladhazan/LeanRegret.git"
-rev = "v1.1.0"
+rev = "main"
 ```
 
-The v1.1.0 release includes all 75 OCO exercises and the forthcoming OCO chapter.
-For all OptML exercise proofs, use `rev = "main"` and commit the resulting `lake-manifest.json`.
-Use `rev = "v1.0.0"` to reproduce the original two-book release without the later exercises and forthcoming chapter.
+Commit the resulting `lake-manifest.json` to pin the exact source revision.
+The v1.1.0 tag preserves the first 75 OCO exercise proofs and an earlier
+version of Chapter 14. Use `rev = "v1.0.0"` to reproduce the original two-book release.
 
 ## Build and check
 

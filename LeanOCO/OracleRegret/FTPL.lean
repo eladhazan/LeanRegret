@@ -214,4 +214,15 @@ theorem cube_input_work (d T : ℕ) :
         rw [sum_const, card_range, smul_eq_mul]
         nlinarith
 
+/-- At T = 16d², the perturbed oracle attains the accuracy in Theorem 14.1. -/
+theorem oracle_cube_half {d : ℕ} {f : ℕ → EuclideanSpace ℝ (Fin d) → ℝ}
+    {m : ℕ → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)}
+    {g : ℕ → Ω → EuclideanSpace ℝ (Fin d)}
+    (hT : 0 < T) (h : T = 16 * d ^ 2)
+    (hf : ∀ t < T, ∀ x ∈ cube d, f t x ∈ Set.Icc (0 : ℝ) 1)
+    (hm : IsRun (cube d) f (fun _ => 0) m T)
+    (hg : ∀ t < T, MeasurePreserving (g t) μ (stdGaussian _)) :
+    expectedRegret (cube d) f μ (play m (2 * Real.sqrt T) g) T / T ≤ 1 / 2 :=
+  (oracle_cube hT hf hm hg).trans_eq (cube_half_eq hT h)
+
 end LeanOCO.OracleRegret

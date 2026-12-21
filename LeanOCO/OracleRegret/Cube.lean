@@ -6,7 +6,7 @@ public import LeanOCO.Chapter05.GaussianMoment
 # The experts problem on the binary cube
 
 Geometry and constants for Corollary 14.4 of *Introduction to Online Convex
-Optimization*. An expert is a bit string, viewed as a point in Euclidean space.
+Optimization*. Each expert is a vertex of the unit cube in Euclidean space.
 The cost bounds are required only on the vertices.
 -/
 
@@ -108,7 +108,14 @@ theorem cube_diameter (d : ℕ) :
       cases a i <;> cases b i <;> norm_num
     _ = d := by simp
 
-/-- Two different bit strings differ by a unit in at least one coordinate. -/
+/-- Opposite vertices attain the upper bound on the diameter. -/
+theorem cube_diameter_attained (d : ℕ) :
+    ∃ x ∈ cube d, ∃ y ∈ cube d, ‖x - y‖ = Real.sqrt d := by
+  refine ⟨_, ⟨fun _ => true, rfl⟩, _, ⟨fun _ => false, rfl⟩, ?_⟩
+  rw [EuclideanSpace.norm_eq]
+  simp [vertex]
+
+/-- Two distinct vertices differ by a unit in at least one coordinate. -/
 theorem cube_separated {x y : EuclideanSpace ℝ (Fin d)}
     (hx : x ∈ cube d) (hy : y ∈ cube d) (hne : x ≠ y) : 1 ≤ ‖x - y‖ := by
   obtain ⟨a, rfl⟩ := hx
@@ -141,6 +148,16 @@ theorem cube_bound (d T : ℕ) (hT : 0 < T) :
     _ = 2 * Real.sqrt d ^ 2 * Real.sqrt T ^ 2 := by ring
     _ = _ := by rw [Real.sq_sqrt (by positivity), Real.sq_sqrt hpos.le]
 
+/-- At the horizon in Chapter 14, the bound in Corollary 14.4 equals one half. -/
+theorem cube_half_eq {d T : ℕ} (hT : 0 < T) (h : T = 16 * d ^ 2) :
+    2 * (d : ℝ) / Real.sqrt T = 1 / 2 := by
+  rw [div_eq_div_iff (by positivity) (by norm_num : (2 : ℝ) ≠ 0), one_mul]
+  symm
+  rw [Real.sqrt_eq_iff_mul_self_eq (by positivity) (by positivity), h]
+  push_cast
+  ring
+
+/-- The strict bound for one more round. -/
 theorem cube_half (d : ℕ) :
     2 * (d : ℝ) / Real.sqrt ((16 * d ^ 2 + 1 : ℕ) : ℝ) < 1 / 2 := by
   rw [div_lt_div_iff₀ (by positivity) (by norm_num), one_mul, Real.lt_sqrt (by positivity)]

@@ -9,21 +9,28 @@ the combined import `LeanRegret.All`.
 import LeanOCO.OracleRegret
 open LeanOCO.OracleRegret
 
-#check hazan_koren
+#check hazan_koren_le
 #check gaussian_stability
 #check oracle_ftpl
 #check oracle_cube
+#check oracle_cube_half
 ```
 
 | Book item | Declaration | Guarantee |
 | --- | --- | --- |
-| Theorem 14.1 | [Hazan–Koren lower bound](../../LeanOCO/OracleRegret/Probes.lean#L273) | Some fixed instance requires expected time greater than $\sqrt N/40$ for expected average regret below $1/2$. |
+| Theorem 14.1 | [Hazan–Koren lower bound](../../LeanOCO/OracleRegret/Probes.lean#L283) | Some fixed instance requires expected time greater than $\sqrt N/40$ for expected average regret at most $1/2$. |
 | Algorithm 40 | [Play](../../LeanOCO/OracleRegret/FTPL.lean#L42) and [oracle specification](../../LeanOCO/OracleRegret/Comparison.lean#L26) | One approximate minimization of the perturbed past sum per round. |
 | Theorem 14.2 | [Gaussian FTPL](../../LeanOCO/OracleRegret/FTPL.lean#L156) | Expected regret at most $2GD\sqrt{dT}+\sum_t\varepsilon_t$. |
 | Lemma 14.3 | [Stability](../../LeanOCO/OracleRegret/Stability.lean#L113) | The expected cost difference from the exact leader through round $t$ is at most $4G^2W/\sigma+\varepsilon_t$. |
-| Corollary 14.4 | [Binary experts](../../LeanOCO/OracleRegret/FTPL.lean#L175) | An exact oracle gives expected average regret at most $2d/\sqrt T$ on $2^d$ experts. |
+| Corollary 14.4 | [Cube vertices](../../LeanOCO/OracleRegret/FTPL.lean#L175) | An exact oracle gives expected average regret at most $2d/\sqrt T$ on $2^d$ experts. |
 
 ## What the learner can observe
+
+In the introduction, [uniform concentration](../../LeanOCO/Chapter09/MeasureERM.lean#L49)
+and [empirical risk minimization](../../LeanOCO/Chapter09/MeasureERM.lean#L84)
+give the statistical guarantee with failure probability at most $0.01$.
+[Repeating one cost](../../LeanOCO/OracleRegret/Examples.lean#L114)
+bounds the best iterate's suboptimality by the average regret.
 
 The [two-expert example](../../LeanOCO/OracleRegret/Examples.lean#L64)
 gives regret $T/2$ for even $T$. The harder instance has one hidden mark
@@ -41,7 +48,8 @@ when all previous observations agree. Counting the possible locations of
 that mark bounds the chance of an early hit. The theorem allows any seed
 distribution with integrable cost and running time on each instance.
 
-Why does a linear perturbation help? With zero-based indices the
+Each expert corresponds to [one vertex](../../LeanOCO/OracleRegret/Cube.lean#L50)
+of the unit cube. With zero-based indices the
 [bit weights](../../LeanOCO/OracleRegret/Cube.lean#L71) give exactly $i/N$.
 Subtracting this quantity from the first loss [identifies the perfect expert](../../LeanOCO/OracleRegret/Matrix.lean#L234).
 
@@ -70,11 +78,33 @@ $(\sigma + 4G^2T/\sigma)W+\sum_t \varepsilon_t$.
 For fixed costs and fixed oracle maps, the expected bound also holds
 [with one Gaussian draw reused across rounds](../../LeanOCO/OracleRegret/FTPL.lean#L192).
 
+## Comparing the two oracles at the same accuracy
+
+[Opposite vertices](../../LeanOCO/OracleRegret/Cube.lean#L112) are $\sqrt d$ apart.
+[Distinct vertices](../../LeanOCO/OracleRegret/Cube.lean#L119) are at least one
+unit apart, so every cost in $[0,1]$ is [1-Lipschitz](../../LeanOCO/OracleRegret/Cube.lean#L129).
+For $d\ge 1$ and $T=16d^2$, the [upper bound](../../LeanOCO/OracleRegret/Cube.lean#L152)
+equals $1/2$. The [perturbed oracle](../../LeanOCO/OracleRegret/FTPL.lean#L218)
+therefore achieves the same target as in Theorem 14.1. For the original oracle,
+the [regret and time inequality](../../LeanOCO/OracleRegret/Probes.lean#L239)
+still gives the lower bound when the expected average regret equals $1/2$.
+
 The [work estimate](../../LeanOCO/OracleRegret/FTPL.lean#L203) counts Gaussian draws,
 scalings, copies of past column indices, oracle calls and predictions as unit
 operations. The cost of solving a global optimization problem is external.
 
-## Training with a fixed perturbation
+## Exercises
+
+1. [Coordinate examples](../../LeanOCO/OracleRegret/Coordinates.lean#L47) implement
+   a linear perturbation with at most $d$ extra examples in at most one query.
+2. The [first half of the coordinates](../../LeanOCO/OracleRegret/BlockPerturbation.lean#L18)
+   encode the block. The [sharp tolerance](../../LeanOCO/OracleRegret/BlockPerturbation.lean#L67)
+   is $\varepsilon<1/n$.
+3. The [Gaussian width of a finite set](../../LeanOCO/OracleRegret/FiniteWidth.lean#L94)
+   gives a [regret bound](../../LeanOCO/OracleRegret/FiniteWidth.lean#L113) of
+   $4GD\sqrt{T\ln N}$ for $N$ weight vectors.
+
+## Supplementary results on training with a fixed perturbation
 
 Averaging [stochastic gradients](../../LeanOCO/OracleRegret/Training.lean#L30)
 over the training example gives the gradient of the perturbed average.
@@ -87,4 +117,4 @@ exhibits a strict local minimum with global gap $2z$.
 
 Run `bash scripts/check.sh` from the repository root to build, audit and
 replay the proofs. The [chapter audit](../../tests/OracleRegret.lean)
-checks the new namespace separately. The exercises are outside this index.
+checks the chapter and all three exercises together.

@@ -235,14 +235,12 @@ end ProbeRun
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
 
-/-- The fixed-instance conclusion, in terms of the block size. The random seed
-may come from any probability space. We only assume finite expectations of the
-regret and the running time, as required for the real-valued integrals. -/
-theorem probe_lower_bound {n T : ℕ} (hn : 0 < n) (hT : 0 < T) (A : Ω → ProbeRun n T)
+/-- Some fixed instance realizes at least the average charge over all marks. -/
+theorem probe_tradeoff {n T : ℕ} (hn : 0 < n) (hT : 0 < T) (A : Ω → ProbeRun n T)
     (hcost : ∀ h, Integrable (fun ω => (A ω).averageRegret hn h) μ)
-    (htime : ∀ h, Integrable (fun ω => ((A ω).time h : ℝ)) μ)
-    (hreg : ∀ h, (∫ ω, (A ω).averageRegret hn h ∂μ) < 1 / 2) :
-    ∃ h, (n : ℝ) / 20 < ∫ ω, ((A ω).time h : ℝ) ∂μ := by
+    (htime : ∀ h, Integrable (fun ω => ((A ω).time h : ℝ)) μ) :
+    ∃ h, 3 * (n : ℝ) / 4 ≤
+      n * (∫ ω, (A ω).averageRegret hn h ∂μ) + 5 * ∫ ω, ((A ω).time h : ℝ) ∂μ := by
   let score (h : Fin n → Fin n) (ω : Ω) : ℝ :=
     n * (A ω).averageRegret hn h + 5 * ((A ω).time h : ℝ)
   have hi (h) : Integrable (score h) μ :=
@@ -261,8 +259,20 @@ theorem probe_lower_bound {n T : ℕ} (hn : 0 < n) (hT : 0 < T) (A : Ω → Prob
   unfold score
   rw [integral_add ((hcost h).const_mul (n : ℝ)) ((htime h).const_mul 5),
     integral_const_mul, integral_const_mul]
-  have hpos : (0 : ℝ) < n := by exact_mod_cast hn
-  linarith [mul_lt_mul_of_pos_left (hreg h) hpos, hall h]
+  exact hall h
+
+/-- The fixed-instance conclusion, in terms of the block size. The random seed
+may come from any probability space. We only assume finite expectations of the
+regret and the running time, as required for the real-valued integrals. -/
+theorem probe_lower_bound {n T : ℕ} (hn : 0 < n) (hT : 0 < T) (A : Ω → ProbeRun n T)
+    (hcost : ∀ h, Integrable (fun ω => (A ω).averageRegret hn h) μ)
+    (htime : ∀ h, Integrable (fun ω => ((A ω).time h : ℝ)) μ)
+    (hreg : ∀ h, (∫ ω, (A ω).averageRegret hn h ∂μ) < 1 / 2) :
+    ∃ h, (n : ℝ) / 20 < ∫ ω, ((A ω).time h : ℝ) ∂μ := by
+  obtain ⟨h, hh⟩ := probe_tradeoff hn hT A hcost htime
+  refine ⟨h, ?_⟩
+  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
+  linarith only [hh, mul_lt_mul_of_pos_left (hreg h) hn']
 
 /-- Theorem 14.1 (Hazan and Koren). For N experts, paying for writing the
 indices supplied to either oracle and for the predictions, some fixed zero-one
@@ -270,18 +280,26 @@ matrix and oblivious column sequence require expected time greater than √N/40.
 Here n is the integer square root of N. `mark_lt` and `column_lt` ensure that
 the instance fits in the matrix, and `lastMark_zero` supplies a perfect row.
 The time lower bound holds even in the stronger marked-bit model. -/
-theorem hazan_koren {N T : ℕ} (hN : 0 < N) (hT : 0 < T) (A : Ω → ProbeRun N.sqrt T)
+theorem hazan_koren_le {N T : ℕ} (hN : 0 < N) (hT : 0 < T) (A : Ω → ProbeRun N.sqrt T)
     (hcost : ∀ h, Integrable (fun ω => (A ω).averageRegret (Nat.sqrt_pos.mpr hN) h) μ)
     (htime : ∀ h, Integrable (fun ω => ((A ω).time h : ℝ)) μ)
-    (hreg : ∀ h, (∫ ω, (A ω).averageRegret (Nat.sqrt_pos.mpr hN) h ∂μ) < 1 / 2) :
+    (hreg : ∀ h, (∫ ω, (A ω).averageRegret (Nat.sqrt_pos.mpr hN) h ∂μ) ≤ 1 / 2) :
     ∃ h, Real.sqrt N / 40 < ∫ ω, ((A ω).time h : ℝ) ∂μ := by
   have hn := Nat.sqrt_pos.mpr hN
-  obtain ⟨h, hh⟩ := probe_lower_bound hn hT A hcost htime hreg
-  refine ⟨h, lt_trans ?_ hh⟩
+  obtain ⟨h, hh⟩ := probe_tradeoff hn hT A hcost htime
+  refine ⟨h, ?_⟩
   have he : Real.sqrt N < (N.sqrt : ℝ) + 1 := by
     rw [Real.sqrt_lt' (by positivity)]
     exact_mod_cast Nat.lt_succ_sqrt' N
   have hn' : (1 : ℝ) ≤ N.sqrt := by exact_mod_cast hn
-  linarith
+  linarith only [he, hn', hh, mul_le_mul_of_nonneg_left (hreg h) (Nat.cast_nonneg N.sqrt)]
+
+/-- The strict-regret version follows from the same bound at the endpoint. -/
+theorem hazan_koren {N T : ℕ} (hN : 0 < N) (hT : 0 < T) (A : Ω → ProbeRun N.sqrt T)
+    (hcost : ∀ h, Integrable (fun ω => (A ω).averageRegret (Nat.sqrt_pos.mpr hN) h) μ)
+    (htime : ∀ h, Integrable (fun ω => ((A ω).time h : ℝ)) μ)
+    (hreg : ∀ h, (∫ ω, (A ω).averageRegret (Nat.sqrt_pos.mpr hN) h ∂μ) < 1 / 2) :
+    ∃ h, Real.sqrt N / 40 < ∫ ω, ((A ω).time h : ℝ) ∂μ :=
+  hazan_koren_le hN hT A hcost htime (fun h => (hreg h).le)
 
 end LeanOCO.OracleRegret

@@ -6,7 +6,15 @@ import Lean.Util.FoldConsts
 
 open Lean LeanOCO.OracleRegret
 
+#check repeated_cost
+#check probe_tradeoff
+#check hazan_koren_le
 #check hazan_koren
+#check cube_card
+#check cube_eq_indexed
+#check bit_perturbation
+#check first_example_identifies
+#check first_example_total
 #check play
 #check gaussian_comparison
 #check exists_leader_cost
@@ -17,6 +25,9 @@ open Lean LeanOCO.OracleRegret
 #check regret_width
 #check oracle_ftpl
 #check oracle_cube
+#check cube_diameter_attained
+#check cube_half_eq
+#check oracle_cube_half
 #check oracle_ftpl_one_draw
 #check cube_input_work
 #check expertFTL_regret
@@ -24,6 +35,12 @@ open Lean LeanOCO.OracleRegret
 #check training_gradient
 #check training_error
 #check training_budget
+#check augmentedCost_mem
+#check coordinate_query
+#check block_perturbation
+#check block_oracle_iff
+#check finite_width
+#check oracle_finite
 
 run_cmd do
   let env ← getEnv
@@ -37,8 +54,8 @@ run_cmd do
       if info.isTheorem then count := count + 1
   logInfo m!"Audited {count} theorem declarations for oracle regret."
 
-/- Both chapters use the same BTL inequality. Guard the proof of Theorem 14.2
-against accidentally bypassing either that lemma or the stability bound. -/
+/- Check the shared BTL proof, both sides of the comparison at 1/2,
+and the exercise proofs that specialize the chapter's results. -/
 run_cmd do
   let env ← getEnv
   let steps := [
@@ -47,9 +64,17 @@ run_cmd do
     (``expected_btl, ``perturbed_be_the_leader),
     (``regret_width, ``expected_btl),
     (``regret_width, ``gaussian_stability),
-    (``oracle_ftpl, ``regret_width)]
+    (``oracle_ftpl, ``regret_width),
+    (``hazan_koren_le, ``probe_tradeoff),
+    (``oracle_cube, ``oracle_ftpl),
+    (``oracle_cube_half, ``oracle_cube),
+    (``oracle_cube_half, ``cube_half_eq),
+    (``block_perturbation, ``bit_perturbation),
+    (``block_oracle_iff, ``block_gap),
+    (``oracle_finite, ``finite_width),
+    (``oracle_finite, ``regret_width)]
   for (name, dep) in steps do
     let some info := env.find? name | throwError "Missing {name}"
     unless info.getUsedConstantsAsSet.contains dep do
       throwError "{name} no longer uses {dep}"
-  logInfo m!"Checked {steps.length} FTL–BTL and stability proof dependencies."
+  logInfo m!"Checked {steps.length} oracle regret proof dependencies."

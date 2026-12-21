@@ -7,7 +7,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Topology.Order.LocalExtr
 
 /-!
-# Two examples from Regret Minimization with an Oracle
+# Examples for Regret Minimization with an Oracle
 
 The opening example uses the cumulative cost before prediction to determine
 which expert to play. The last example separates local optimality from the
@@ -108,5 +108,17 @@ theorem training_gap {m z : ℝ} (hz : 0 < z) (h : z < 2 * m) :
       add_nonneg (mul_nonneg (by linarith) (by linarith only [hx.1])) hz.le
     unfold trainingObjective
     linarith only [mul_nonneg (sub_nonneg.mpr hx.2) hp]
+
+/-- Repeating a single cost gives an offline guarantee for the best iterate.
+The inequality holds simultaneously for every fixed comparator. -/
+theorem repeated_cost {X : Type*} {T : ℕ} (hT : 0 < T) (f : X → ℝ) (x : ℕ → X) :
+    ∃ i < T, (∀ j < T, f (x i) ≤ f (x j)) ∧
+      ∀ u : X, f (x i) ≤ f u + (∑ t ∈ range T, (f (x t) - f u)) / T := by
+  obtain ⟨i, hi, hm⟩ := (range T).exists_min_image (fun t => f (x t)) (nonempty_range_iff.mpr hT.ne')
+  refine ⟨i, mem_range.mp hi, fun j hj => hm j (mem_range.mpr hj), fun u => ?_⟩
+  have h := sum_le_sum (s := range T) fun j hj => sub_le_sub (hm j hj) (le_refl (f u))
+  rw [sum_const, card_range, nsmul_eq_mul] at h
+  rw [add_comm, ← sub_le_iff_le_add, le_div_iff₀ (by positivity), mul_comm]
+  exact h
 
 end LeanOCO.OracleRegret

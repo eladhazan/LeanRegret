@@ -53,7 +53,14 @@ private theorem drop_bound {K E V : Type*} [Field K]
   have top := Submodule.finrank_mono sub
   have low := Submodule.finrank_mono dead
   change finrank K V ≤ finrank K (U ⊓ A.ker : Submodule K E)
-  omega
+  rw [nullj, add_zero] at rankj
+  rw [rankj] at top
+  suffices finrank K V + finrank K P.ker ≤ finrank K (U ⊓ A.ker : Submodule K E) + finrank K P.ker from Nat.le_of_add_le_add_right this
+  calc
+    _ = finrank K U := rankP
+    _ = finrank K B.ker + finrank K (LinearMap.range B) := by
+      rw [add_comm, rankB]
+    _ ≤ _ := Nat.add_le_add top low
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {k : ℕ}
 

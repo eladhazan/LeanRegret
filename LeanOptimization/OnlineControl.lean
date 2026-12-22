@@ -35,6 +35,8 @@ public import LeanOptimization.OnlineControl.PredictionExercises
 public import LeanOptimization.OnlineControl.Separation
 public import LeanOptimization.OnlineControl.DynamicResponse
 public import LeanOptimization.OnlineControl.MemoryExample
+public import LeanOptimization.OnlineControl.BlockHistory
+public import LeanOptimization.OnlineControl.DiagonalDecay
 
 /-!
 # Introduction to Online Control

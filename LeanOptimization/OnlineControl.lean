@@ -41,6 +41,15 @@ public import LeanOptimization.OnlineControl.PredictionBounds
 public import LeanOptimization.OnlineControl.DeterminantRegret
 public import LeanOptimization.OnlineControl.ShortBounds
 
+public import LeanOptimization.OnlineControl.ContractiveTail
+public import LeanOptimization.OnlineControl.CyclicObserver
+public import LeanOptimization.OnlineControl.ContractiveModel
+public import LeanOptimization.OnlineControl.PredictionTransfer
+public import LeanOptimization.OnlineControl.GridObstruction
+public import LeanOptimization.OnlineControl.CyclicGain
+public import LeanOptimization.OnlineControl.GridRank
+public import LeanOptimization.OnlineControl.GridImages
+
 /-!
 # Introduction to Online Control
 

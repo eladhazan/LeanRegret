@@ -57,7 +57,8 @@ chapter abbreviations retain their original constructors and fields through
 unfolding in downstream proofs, use the chapter's `.eq_1` equation or unfold
 the shared definition too.
 
-The [interface comparison](../scripts/compare_api.py) restores compiler-generated
+For the original toolchain, the [interface comparison](../scripts/compare_api.py)
+restores compiler-generated
 binder scopes for the [moved declarations](../tests/book-binder-scopes.tsv)
 and the generated proof that the real numeral 2 has the required instance in
 three equations. It then checks the original digests, including the types,
@@ -181,23 +182,42 @@ audit allows only `propext`, `Classical.choice` and `Quot.sound` in the checked
 declarations. The v1.0.0 release contains 37 core modules, 167 OCO modules
 including the MAX-CUT import, 36 OptML modules and two entry points.
 
-The regular check compares current types to [the recorded signatures](../tests/baseline.tsv).
-The file contains one SHA-256 digest per original public declaration, computed
-from its ordered universe parameters and the Lean representation of the type.
-Compiler changes may affect the representation. Only the original book sources
-should be used to reconstruct this baseline.
+## Compatibility checks on main
 
-For an independent comparison run `bash scripts/check_books.sh` after
-the build. This fetches the two [pinned revisions](Audit.md) in a temporary
-directory. It compares the historical source inventory, full type expressions
-and definition bodies in separate Lean processes. The checker compares
-all 646 original definitions. Of these, 600 match directly and 46 are
-definitionally equal by Lean's kernel. The comparison inlines the original
-ONS recursion helper and three generated numeral proofs, then retargets the
-kernel projections of the five structures now shared with the core.
-To reuse a fully built
-checkout, pass its LeanOptML directory as the only argument. The original
-LeanOCO dependency must be available under its Lake packages directory.
+The following checks were added after v1.4.0. They cover the two original
+book interfaces. The audits for Control and the exercise collections are
+described above.
+
+**On each change**, the [interface check](../scripts/check_books.py) compares
+the built library against the [published signatures](../tests/baseline.tsv).
+Each digest includes ordered universe parameters and Lean's representation
+of the type. This catches changes between releases under the same pins.
+The [upgrade procedure](../CONTRIBUTING.md#upgrading-lean-or-mathlib)
+isolates compiler-dependent differences in a reviewed file for each new
+Lean and Mathlib pair. The original baselines remain intact.
+
+**Before tagging**, run `bash scripts/check_books.sh` after the regular build.
+The tag workflow runs the same check. It fetches the [pinned sources](Audit.md),
+checks the source inventory, and builds an isolated copy with the candidate
+toolchain and dependencies. The [Lean checker](../scripts/BookDefinitions.lean)
+compares the resulting declarations in two processes using the same compiler.
+The temporary module data file is discarded after the comparison.
+
+- The kernel checks all 2,662 original types, including 1,878 theorem types,
+  for definitional equality. The checker also preserves declaration names,
+  ordered universe parameters, and the names and modes of outer arguments.
+  It ignores changes of generated macro scope. A switch from `(t : ℕ)` to
+  `{t : ℕ}` fails even though Lean regards the types as definitionally equal.
+- All 646 original definition bodies are checked. At v1.4.0, 600 matched
+  directly and 46 matched by reduction. The checker inlines the original ONS
+  recursion helper and three generated numeral proofs. It redirects kernel
+  projections for five structures shared with the core. The fifteen projection
+  theorems that became aliases must point directly to the corresponding fields.
+
+To reuse a built reference, pass its LeanOptML directory as the only argument.
+The original LeanOCO checkout must be under its Lake packages directory.
+Use `bash scripts/check_books.sh --rebuild /path/to/LeanOptML` to recompile
+those sources under the current toolchain without fetching the repositories.
 
 ## Reading the scope of the proofs
 

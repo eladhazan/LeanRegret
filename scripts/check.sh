@@ -19,6 +19,12 @@ done
 python3 scripts/oco_exercises.py --check
 python3 scripts/optml_exercises.py --check
 python3 scripts/check_links.py
+PYTHONPATH=scripts python3 tests/test_baselines.py
+lake env lean -DwarningAsError=true --run scripts/BookDefinitions.lean self-test
 python3 scripts/check_books.py
+# A tag verifies the historical sources under the release compiler.
+if [[ "${GITHUB_REF_TYPE:-}" == tag ]]; then
+  bash scripts/check_books.sh
+fi
 # Replay all eight module families. The OCO root alone omits the MAX-CUT import.
 lake env python3 scripts/replay.py

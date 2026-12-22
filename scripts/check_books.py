@@ -1,18 +1,66 @@
 """Check both book APIs, OCO exercises and tracked PDF targets against local baselines."""
+import argparse
 from collections import Counter
 import csv
+from functools import cache
 import hashlib
+import json
 from pathlib import Path
 import re
 
 from audit_sources import code
 from compare_api import historical_signature, inventory
-from functools import cache
-import argparse
 
 
-def signatures(directory):
-    # Keep the original digest authoritative, even for moved structures.
+# These two pins are the only pair using the original compiler's scope repairs.
+ORIGINAL = ("v4.35.0", "56a005855ea17e0b0958f73ec801ae140b0a1679")
+
+
+def pins(root):
+    lean = (root / "lean-toolchain").read_text().strip().removeprefix("leanprover/lean4:")
+    manifest = json.loads((root / "lake-manifest.json").read_text())
+    mathlib, = (p.get("rev", "") for p in manifest["packages"] if p["name"] == "mathlib")
+    if not re.fullmatch(r"v[0-9][a-zA-Z0-9.+-]*", lean) or not re.fullmatch("[0-9a-f]{40}", mathlib):
+        raise SystemExit("Expected a pinned Lean release and a full Mathlib revision")
+    return lean, mathlib
+
+
+def differences(group, expected, actual):
+    """Only the final digest may vary. Names, exercise IDs and kinds stay fixed."""
+    changed = []
+    for name, entry in sorted(expected.items()):
+        if name not in actual or actual[name][:-1] != entry[:-1]:
+            raise SystemExit(f"Missing or reclassified {group} declaration: {name}")
+        if actual[name][-1] != entry[-1]:
+            changed.append((group, name, entry[-1], actual[name][-1]))
+    return changed
+
+
+def check_changes(pair, changes, propose=False, *, root=Path(".")):
+    # Each toolchain gets an independent delta against the same published records.
+    # Exact comparison rejects stale, duplicated, unrelated or missing rows.
+    if pair == ORIGINAL:
+        if propose:
+            raise SystemExit("The original toolchain uses the published baselines")
+        if changes:
+            raise SystemExit(f"Changed signatures: {[name for _, name, *_ in changes]}")
+        return
+    name = f"lean-{pair[0]}-mathlib-{pair[1]}.tsv"
+    reviewed = root / "tests/baselines" / name
+    content = f"# lean={pair[0]} mathlib={pair[1]}\n" + "".join("\t".join(row) + "\n" for row in changes)
+    if propose:
+        proposal = root / "build" / name
+        proposal.parent.mkdir(exist_ok=True)
+        with proposal.open("x", encoding="utf-8") as out:
+            out.write(content)
+        print(f"Review {proposal} against the kernel comparison before adding {reviewed}.")
+    elif not reviewed.is_file() or reviewed.read_text(encoding="utf-8") != content:
+        raise SystemExit(f"Missing or stale {reviewed}. See the upgrade procedure in CONTRIBUTING.md.")
+    else:
+        print(f"Checked {len(changes)} reviewed digest changes in {reviewed}.")
+
+
+def original_scopes():
     scope_path = Path(__file__).resolve().parents[1] / "tests" / "book-binder-scopes.tsv"
     scopes = {}
     for row in scope_path.read_text(encoding="utf-8").splitlines():
@@ -20,22 +68,28 @@ def signatures(directory):
         if key in scopes or not names:
             raise SystemExit(f"Invalid binder record for {key}")
         scopes[key] = names
+    return scopes
+
+
+def signatures(directory, original):
+    scopes = original_scopes() if original else {}
     result = {}
     for name, signature in inventory(directory, "both").items():
-        signature = historical_signature(name, signature, scopes.get(name))
-        result[name] = hashlib.sha256(signature.encode()).hexdigest()
+        if original:
+            signature = historical_signature(name, signature, scopes.get(name))
+        result[name] = (hashlib.sha256(signature.encode()).hexdigest(),)
     return result
 
 
-def check_api():
-    expected = dict(csv.reader(Path("tests/baseline.tsv").read_text().splitlines(), delimiter="\t"))
+def book_changes(original):
+    with Path("tests/baseline.tsv").open(encoding="utf-8") as stream:
+        expected = {name: (digest,) for name, digest in csv.reader(stream, delimiter="\t")}
     if len(expected) != 2662:
         raise SystemExit("Incomplete original book interface")
-    now = signatures(Path("."))
-    changed = sorted(k for k, v in expected.items() if now.get(k) != v)
-    if changed:
-        raise SystemExit(f"Missing or changed declarations: {changed}")
-    print(f"Checked {len(expected)} public types and universe lists, {len(now)-len(expected)} additions.")
+    now = signatures(Path("."), original)
+    changes = differences("book", expected, now)
+    print(f"Compared {len(expected)} public types and universe lists, {len(now)-len(expected)} additions.")
+    return changes
 
 
 def exercise_signatures(directory):
@@ -48,7 +102,7 @@ def exercise_signatures(directory):
     return result
 
 
-def check_exercises():
+def exercise_changes():
     with Path("tests/exercise-baseline.tsv").open(encoding="utf-8") as stream:
         expected = {name: (ids, kind, digest)
                     for name, ids, kind, digest in csv.reader(stream, delimiter="\t")}
@@ -70,10 +124,9 @@ def check_exercises():
     if (moved, added) != (9, 12):
         raise SystemExit("Incomplete definition migration")
     now = exercise_signatures(Path("."))
-    changed = sorted(k for k, v in expected.items() if now.get(k) != v)
-    if changed:
-        raise SystemExit(f"Missing or changed exercise references, types or definitions: {changed}")
-    print("Checked 248 indexed exercise declarations and 313 original and 12 additional supporting definitions.")
+    changes = differences("exercise", expected, now)
+    print("Compared 248 indexed exercise declarations and 313 original and 12 additional supporting definitions.")
+    return changes
 
 
 @cache
@@ -112,9 +165,12 @@ def check_map(archive=None):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, help="check exact line ranges in a v1.0.0 source tree")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--propose-baseline", action="store_true",
+                        help="write a candidate toolchain delta under build/ for manual review")
+    action.add_argument("--archive", type=Path, help="check exact line ranges in a v1.0.0 source tree")
     args = parser.parse_args()
     check_map(args.archive)
     if args.archive is None:
-        check_api()
-        check_exercises()
+        pair = pins(Path("."))
+        check_changes(pair, book_changes(pair == ORIGINAL) + exercise_changes(), args.propose_baseline)

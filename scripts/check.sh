@@ -11,6 +11,7 @@ elif [[ $# != 1 || "$1" != --cached ]]; then
   echo "Usage: bash scripts/check.sh [--cached]" >&2
   exit 2
 fi
+lake build LeanOptimization.OnlineControl.ContractiveTail LeanOptimization.OnlineControl.CyclicObserver LeanOptimization.OnlineControl.ContractiveModel LeanOptimization.OnlineControl.PredictionTransfer LeanOptimization.OnlineControl.GridObstruction
 lake build
 for test in Audit.lean examples/DependentNoise.lean tests/*.lean; do
   echo "Checking $test"

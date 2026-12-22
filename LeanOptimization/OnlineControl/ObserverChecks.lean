@@ -38,8 +38,8 @@ noncomputable section
 /-- The first two outputs are x and x+y. Their difference recovers y. -/
 theorem observable : Function.Injective (fun v : ℝ × ℝ => (v.1, v.1 + v.2)) := by
   intro v w h
-  have hx : v.1 = w.1 := congrArg Prod.fst h
-  have hs : v.1 + v.2 = w.1 + w.2 := congrArg Prod.snd h
+  change (v.1, v.1 + v.2) = (w.1, w.1 + w.2) at h
+  obtain ⟨hx, hs⟩ := Prod.mk.inj h
   rw [hx] at hs
   exact Prod.ext hx (add_left_cancel hs)
 

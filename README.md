@@ -1,9 +1,9 @@
 # LeanRegret
 
-**Optimization and online learning in Lean 4**
+**Optimization, online learning and control in Lean 4**
 
-LeanRegret brings together a library of regret and convergence bounds and
-Lean companions to textbooks on optimization and online control.
+LeanRegret is a library of machine-checked proofs of regret and convergence bounds.
+It includes formal statements, proofs and exercise solutions for three textbooks.
 
 [Search the proofs](https://www.ehazan.com/LeanRegret/) · [Verify the results](docs/Verification.md) · [Contribute](CONTRIBUTING.md)
 
@@ -15,19 +15,19 @@ Lean companions to textbooks on optimization and online control.
 | [OptML exercise solutions (PDF)](https://www.ehazan.com/optml/solutions/OptML-Solutions.pdf) | [26 exercises and two in-text proofs](docs/OptMLSolutions/README.md) | `import OptMLSolutions` |
 | [*Introduction to Online Control*, Version 1.3 (PDF)](https://www.ehazan.com/control/Online-Control-v1.3.pdf) | [Chapters 1–15 and Appendix A](docs/OnlineControl.md) | `import LeanControl` |
 | [Control exercise solutions (PDF)](https://www.ehazan.com/control/solutions/Control-Solutions.pdf) | [All 67 exercises](docs/ControlSolutions.md) | `import ControlSolutions` |
-| Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
+| Shared mathematics | [Examples from all three books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
 | Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
+
+All three books use the [same proof](LeanOptimization/FirstOrder/Convex.lean#L100)
+of the projected gradient descent bound. [OCO Theorem 3.1](LeanOCO/Chapter03/OGD.lean#L119)
+gives the coefficient $3/2$, which implies the coefficient $3$ in
+[OptML Theorem 4.2](LeanOptML/Chapter04.lean#L69).
+[Control Theorem 6.1](LeanControl/ChapterSix.lean#L27) takes the supremum over
+admissible loss sequences and keeps the coefficient $3/2$.
 
 [OCO Chapter 14](docs/LeanOCO/OracleRegret.md) compares two optimization oracles
 on the same set of experts. It uses the [FTL–BTL lemma](LeanOptimization/Regularization/Leader.lean#L24)
 from Chapter 5 and includes [all four exercises](docs/OCOSolutions/README.md#chapter-14).
-
-For example, [OCO Theorem 3.1](LeanOCO/Chapter03/OGD.lean#L119) gives an
-online gradient descent bound with coefficient $3/2$. That estimate suffices for
-[OptML Theorem 4.2](LeanOptML/Chapter04.lean#L69), which uses $3$.
-The [common proof](LeanOptimization/FirstOrder/Convex.lean#L100) tracks a fixed
-comparator before taking the infimum. Both books retain their original notation
-and theorem names.
 
 The [OCO exercise index](docs/OCOSolutions/README.md) links each solution to
 its exact Lean statements. It includes both proofs of the

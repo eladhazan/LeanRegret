@@ -6,17 +6,19 @@ The [verification notes](Corrections.md) describe the tracked corrections.
 
 ## Shared proofs
 
-The links in each row open the book statements and the reusable inequality they rely on. For example, [OptML 4.2](../../LeanOptML/Chapter04.lean#L69) uses the regret bound from [OCO 3.1](../../LeanOCO/Chapter03/OGD.lean#L119). The [fixed-comparator proof](../../LeanOCO/Chapter03/OGD.lean#L94) applies the shared projected gradient estimate. It gives the coefficient $3/2$, which implies the coefficient $3$ in OptML.
+The result numbers link to the statements in each book. The last column links to the proof they share.
 
-| Method | [OCO](Book.md) | [OptML](../LeanOptML/Book.md) | Reusable proof |
-| --- | --- | --- | --- |
-| Projected gradient descent | [3.1](../../LeanOCO/Chapter03/OGD.lean#L119) | [4.2](../../LeanOptML/Chapter04.lean#L69) | [`IsProjectedRun.convex_regret`](../../LeanOptimization/FirstOrder/Convex.lean#L100) |
-| Strongly convex losses | [3.3](../../LeanOCO/Chapter03/OGD.lean#L129) | [4.4](../../LeanOptML/Chapter04.lean#L85) | [`IsProjectedRun.strong_observed`](../../LeanOptimization/FirstOrder/Strong.lean#L55) |
-| Mirror descent | [5.6](../../LeanOCO/Chapter05/MirrorDescent.lean#L82) | [5.7](../../LeanOptML/Chapter05.lean#L67) | [`MirrorRun.regret_reverse`](../../LeanOptimization/Regularization/Mirror.lean#L118) |
-| Full-matrix AdaGrad | [5.12](../../LeanOCO/Chapter05/Full.lean#L151) | [6.3](../../LeanOptML/Chapter06.lean#L103) | [`IsMetricRun.regret_le_drift`](../../LeanOptimization/Adaptive/Metric.lean#L154) |
-| Frank–Wolfe | [7.1](../../LeanOCO/Chapter07/Offline.lean#L58) | [9.1](../../LeanOptML/Chapter09.lean#L73) | [`rate_on`](../../LeanOptimization/FrankWolfe/ConditionalGradient.lean#L160) |
+For projected gradient descent, [OCO 3.1](../../LeanOCO/Chapter03/OGD.lean#L119) first bounds regret against a [fixed comparator](../../LeanOCO/Chapter03/OGD.lean#L94). The resulting coefficient $3/2$ implies the coefficient $3$ in [OptML 4.2](../../LeanOptML/Chapter04.lean#L69). [Control 6.1](../../LeanControl/ChapterSix.lean#L27) applies the [bound for each loss sequence](../../LeanControl/Learning.lean#L62) and takes the supremum over admissible sequences.
 
-The books also draw on different parts of the library. OCO uses [online Newton with subgradients](../../LeanOptimization/SecondOrder/OnlineNewton.lean#L208) and [online-to-batch concentration](../../LeanOptimization/Reductions/Bounded.lean#L177). OptML uses [projected variance reduction](../../LeanOptimization/VarianceReduction/Projected.lean#L94), [accelerated restarts](../../LeanOptimization/Acceleration/Restart.lean#L124) and [local Newton steps](../../LeanOptimization/SecondOrder/Local.lean#L283).
+| Method | [OCO](Book.md) | [OptML](../LeanOptML/Book.md) | [Control](../OnlineControl.md) | Reusable proof |
+| --- | --- | --- | --- | --- |
+| Projected gradient descent | [3.1](../../LeanOCO/Chapter03/OGD.lean#L119) | [4.2](../../LeanOptML/Chapter04.lean#L69) | [6.1](../../LeanControl/ChapterSix.lean#L27) | [`IsProjectedRun.convex_regret`](../../LeanOptimization/FirstOrder/Convex.lean#L100) |
+| Strongly convex losses | [3.3](../../LeanOCO/Chapter03/OGD.lean#L129) | [4.4](../../LeanOptML/Chapter04.lean#L85) | — | [`IsProjectedRun.strong_observed`](../../LeanOptimization/FirstOrder/Strong.lean#L55) |
+| Mirror descent | [5.6](../../LeanOCO/Chapter05/MirrorDescent.lean#L82) | [5.7](../../LeanOptML/Chapter05.lean#L67) | — | [`MirrorRun.regret_reverse`](../../LeanOptimization/Regularization/Mirror.lean#L118) |
+| Full-matrix AdaGrad | [5.12](../../LeanOCO/Chapter05/Full.lean#L151) | [6.3](../../LeanOptML/Chapter06.lean#L103) | — | [`IsMetricRun.regret_le_drift`](../../LeanOptimization/Adaptive/Metric.lean#L154) |
+| Frank–Wolfe | [7.1](../../LeanOCO/Chapter07/Offline.lean#L58) | [9.1](../../LeanOptML/Chapter09.lean#L73) | — | [`rate_on`](../../LeanOptimization/FrankWolfe/ConditionalGradient.lean#L160) |
+
+The books also draw on different parts of the library. OCO uses [online Newton with subgradients](../../LeanOptimization/SecondOrder/OnlineNewton.lean#L208) and [online-to-batch concentration](../../LeanOptimization/Reductions/Bounded.lean#L177). OptML uses [projected variance reduction](../../LeanOptimization/VarianceReduction/Projected.lean#L94), [accelerated restarts](../../LeanOptimization/Acceleration/Restart.lean#L124) and [local Newton steps](../../LeanOptimization/SecondOrder/Local.lean#L283). Control shows how to [transfer a regret bound between policy classes](../../LeanControl/ChapterSix.lean#L47) when one class approximates the other uniformly over disturbances.
 
 ## Convex optimization and first-order methods · Chapters 2 and 3
 

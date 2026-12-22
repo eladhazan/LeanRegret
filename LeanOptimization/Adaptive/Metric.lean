@@ -1,6 +1,6 @@
 module
 
-public import LeanOptimization.FirstOrder.Models
+public import LeanOptimization.Potential
 
 public import LeanOptimization.FirstVariation
 public import Mathlib.Analysis.InnerProductSpace.Continuous
@@ -122,6 +122,26 @@ noncomputable def drift (S : ℕ → Matrix ι ι ℝ) (x : ℕ → ι → ℝ)
     (u : ι → ℝ) (t : ℕ) : ℝ :=
   energy (S (t+1)) (x t - u) - energy (S t) (x t - u)
 
+/-- Projected regret in changing positive semidefinite metrics. Here κ is
+the curvature allowance evaluated at the comparator displacement. Only
+the updated metric needs a solve. Zero steps and singular metrics are allowed. -/
+theorem IsWeightedProjection.potential {c r κ : ℕ → ℝ}
+    (hK : Convex ℝ K) (hu : u ∈ K)
+    (psd : ∀ t < T, (S (t+1)).PosSemidef)
+    (solve : ∀ t < T, S (t+1) *ᵥ v t = g t)
+    (project : ∀ t < T, IsWeightedProjection K (S (t+1)) (x t - c t • v t) (x (t+1)))
+    (hc : ∀ t < T, 0 ≤ c t)
+    (model : ∀ t < T, r t + κ t ≤ g t ⬝ᵥ (x t - u)) :
+    (∑ t ∈ range T, 2 * c t * r t) + energy (S T) (x T - u) ≤
+      energy (S 0) (x 0 - u) + ∑ t ∈ range T,
+        (c t ^ 2 * (g t ⬝ᵥ v t) + (drift S x u t - 2 * c t * κ t)) := by
+  apply potential_bound (V := fun t => energy (S t) (x t - u))
+  intro t ht
+  have hp := (project t ht).step (psd t ht) hK hu (solve t ht)
+  have h := mul_le_mul_of_nonneg_left (model t ht) (mul_nonneg zero_le_two (hc t ht))
+  unfold drift
+  linarith only [hp, h]
+
 /-- The local energy certificate telescopes independently of the metric's update rule. -/
 theorem IsMetricRun.energy_sum_le (run : IsMetricRun K η T x g S v)
     (he : ∀ t < T, g t ⬝ᵥ v t ≤ 2 * ((S (t+1)).trace - (S t).trace)) :
@@ -137,21 +157,16 @@ theorem IsMetricRun.regret_le_drift (run : IsMetricRun K η T x g S v)
     (hsub : ∀ t < T, f t (x t) + g t ⬝ᵥ (u - x t) ≤ f t u) :
     regret f x T u ≤
       η * (S T).trace + (∑ t ∈ range T, drift S x u t) / (2 * η) := by
-  let V := fun t => energy (S t) (x t - u)
-  have hstep (t : ℕ) (ht : t < T) :
-      2 * η * (f t (x t) - f t u) ≤
-        V t - V (t+1) + (η ^ 2 * (g t ⬝ᵥ v t) + drift S x u t) := by
-    have hp := IsWeightedProjection.step (run.psd (t+1) ht) hK hu
-      (run.solve t ht) (run.project t ht)
-    have h := hsub t ht
-    rw [← neg_sub (x t) u, dotProduct_neg] at h
-    have hle : f t (x t) - f t u ≤ g t ⬝ᵥ (x t - u) := by linarith only [h]
-    unfold V drift
-    linarith only [hp, mul_le_mul_of_nonneg_left hle (show 0 ≤ 2 * η by positivity)]
-  have hs := sum_le_sum (s := range T) fun t ht => hstep t (mem_range.mp ht)
-  rw [← mul_sum, sum_add_distrib, sum_range_sub' V, sum_add_distrib, ← mul_sum] at hs
-  have h0 : V 0 = 0 := by simp [V, run.initial, energy]
-  have ht : 0 ≤ V T := energy_nonneg (run.psd T le_rfl) _
+  have hs := IsWeightedProjection.potential (c := fun _ => η)
+    (r := fun t => f t (x t) - f t u) (κ := fun _ => 0) hK hu
+    (fun t ht => run.psd (t+1) ht) run.solve run.project (fun _ _ => hη.le) (by
+      intro t ht
+      have h := hsub t ht
+      rw [← neg_sub (x t) u, dotProduct_neg] at h
+      linarith only [h])
+  simp only [mul_zero, sub_zero, ← mul_sum, sum_add_distrib] at hs
+  have h0 : energy (S 0) (x 0 - u) = 0 := by simp [run.initial, energy]
+  have ht := energy_nonneg (run.psd T le_rfl) (x T - u)
   have he := mul_le_mul_of_nonneg_left (run.energy_sum_le henergy) (sq_nonneg η)
   apply le_of_mul_le_mul_left _ (show (0 : ℝ) < 2 * η by positivity)
   rw [mul_add, mul_div_cancel₀ _ (by positivity : 2 * η ≠ 0)]

@@ -76,11 +76,10 @@ theorem Run.potential (run : Run K γ T x g A)
     (hl : ∀ t < T, f t (x t) - f t u ≤ g t ⬝ᵥ (x t - u) - γ / 2 * (g t ⬝ᵥ (x t - u))^2) :
     2 * γ * regret f x T u + γ^2 * energy (A T) (x T - u) ≤
       γ^2 * energy (A 0) (x 0 - u) + ∑ t ∈ range T, leverage A g t := by
-  have h := sum_le_sum (s := range T) fun t ht =>
-    run.one_step hK hγ hu (mem_range.mp ht) (hl t (mem_range.mp ht))
-  rw [← mul_sum, sum_add_distrib, sum_range_sub' (fun t => γ^2 * energy (A t) (x t - u))] at h
-  unfold leverage
-  linarith only [h]
+  unfold regret
+  rw [mul_sum]
+  exact potential_bound (V := fun t => γ^2 * energy (A t) (x t - u))
+    (fun t ht => run.one_step hK hγ hu ht (hl t ht))
 
 /-- General-prior regret with a squared-leverage correction. The estimate
 does not require a dimension, gradient or diameter bound. -/

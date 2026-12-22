@@ -119,9 +119,8 @@ theorem leverage_logdet (hμ : 0 < μ) :
 private theorem telescope {V r : ℕ → ℝ} (hn : 0 ≤ V T)
     (hs : ∀ t < T, r t ≤ V t - V (t+1) + C * leverage (precision μ a) a t) :
     (∑ t ∈ range T, r t) ≤ V 0 + C * ∑ t ∈ range T, leverage (precision μ a) a t := by
-  have h := sum_le_sum (s := range T) fun i hi => hs i (mem_range.mp hi)
-  rw [sum_add_distrib, sum_range_sub' V, ← mul_sum] at h
-  linarith only [h, hn]
+  rw [mul_sum]
+  exact (le_add_of_nonneg_right hn).trans (potential_bound hs)
 
 /-- The VAW estimate before controlling the sum of leverage scores.
 The losses here are unscaled squares. -/

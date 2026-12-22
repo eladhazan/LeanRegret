@@ -38,6 +38,12 @@ run_cmd do
     unless reliesOn env name ``IsProjectedRun.weighted do
       throwError "{name} no longer uses the common weighted inequality"
   let shared := [
+    (``IsProjectedRun.weighted, ``potential_bound),
+    (``Adaptive.IsMetricRun.regret_le_drift, ``Adaptive.IsWeightedProjection.potential),
+    (``Adaptive.IsWeightedProjection.potential, ``potential_bound),
+    (``OnlineNewton.Run.potential, ``potential_bound),
+    (``OnlineControl.SquareLoss.vaw_potential, ``potential_bound),
+    (``OnlineControl.SquareLoss.Projected.potential, ``potential_bound),
     (``OnlineControl.projected_control_regret, ``IsProjectedRun.fixed_regret),
     (``UnknownScales.unknown_scales_energy, ``UnknownScales.find_bound),
     (``UnknownScales.unknown_scales_energy, ``UnknownScales.energy_regret),

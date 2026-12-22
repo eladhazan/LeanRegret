@@ -1,6 +1,7 @@
 module
 
 public import LeanOptimization.FirstOrder.Projected
+public import LeanOptimization.Potential
 
 /-!
 # Weighted regret with time-varying curvature
@@ -34,21 +35,12 @@ theorem IsProjectedRun.weighted (run : IsProjectedRun K T η x g)
       p 0 * ‖x 0 - u‖ ^ 2 +
       ∑ t ∈ range T, ((p (t+1) - p t - w t * μ t / 2) * ‖x t - u‖ ^ 2 +
         w t * (η t / 2 * ‖g t‖ ^ 2)) := by
-  let V (t : ℕ) := p t * ‖x t - u‖ ^ 2
-  have hstep (t : ℕ) (ht : t ∈ range T) :
-      w t * r t + (V (t+1) - V t) ≤
-        (p (t+1) - p t - w t * μ t / 2) * ‖x t - u‖ ^ 2 +
-        w t * (η t / 2 * ‖g t‖ ^ 2) := by
-    have h := mem_range.mp ht
-    have a := mul_le_mul_of_nonneg_left (run.step hK hu h) (hp (t+1) h)
-    have b := mul_le_mul_of_nonneg_left (hm t h) (hw t h)
-    rw [← hscale t h] at b ⊢
-    unfold V
-    linarith only [a, b]
-  have hs := sum_le_sum hstep
-  rw [sum_add_distrib, sum_range_sub V] at hs
-  change _ + V T ≤ V 0 + _
-  linarith only [hs]
+  apply potential_bound (V := fun t => p t * ‖x t - u‖ ^ 2)
+  intro t ht
+  have a := mul_le_mul_of_nonneg_left (run.step hK hu ht) (hp (t+1) ht)
+  have b := mul_le_mul_of_nonneg_left (hm t ht) (hw t ht)
+  rw [← hscale t ht] at b ⊢
+  linarith only [a, b]
 
 /-- Cancellation of the drift yields a diameter-free bound. -/
 theorem IsProjectedRun.weighted_cancel (run : IsProjectedRun K T η x g)

@@ -7,10 +7,8 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # Warm starts in Exercises 8.1 and 8.2
 
-The state, residual and regret arguments below adapt LeanRegret's
-LeanControl/Unknown.lean (Copyright 2026 Elad Hazan, Apache-2.0).
-The initial condition is now a common bounded state. The gain acts on
-one extra input, giving a uniform radius that includes the initial state.
+Apply the finite-horizon estimates from LeanControl.Unknown to a common
+bounded state. Uniform gain also gives a decay estimate across epochs.
 -/
 
 @[expose] public section
@@ -26,18 +24,11 @@ variable {E F P : Type*} [NormedAddCommGroup E] [NormedAddCommGroup F]
   {x y w X : ℕ → E} {u : ℕ → F}
   {W : P →ₗ[ℝ] ℕ → ℕ → E →L[ℝ] F} {m g : ℕ → P} {q : P} {K : Set P}
 
-
 /-- An initial state can be injected as the first input to a zero-state system. -/
 theorem prepend (gain : ∀ n, HasGain (fun _ => A.toLinearMap.toAddMonoidHom) n γ)
     (hR : 0 ≤ R) (init : ‖x 0‖ ≤ R) (n : ℕ)
     (bound : ∀ j < n, ‖x (j+1) - A (x j)‖ ≤ R) : ‖x n‖ ≤ γ * R := by
-  let y : ℕ → E := fun i => Nat.casesOn i 0 x
-  change ‖y (n+1)‖ ≤ _
-  apply gain (n+1) (n+1) le_rfl R hR y rfl
-  intro j hj
-  cases j with
-  | zero => change ‖x 0 - A 0‖ ≤ R; simpa using init
-  | succ j => exact bound j (Nat.lt_of_succ_lt_succ hj)
+  exact gain_with_initial_state (gain (n+1)) hR init n (Nat.lt_succ_self n) bound
 
 /-- Time-independent gain implies a summable geometric envelope. -/
 theorem decay (gain : ∀ n, HasGain (fun _ => A.toLinearMap.toAddMonoidHom) n γ)
@@ -47,20 +38,6 @@ theorem decay (gain : ∀ n, HasGain (fun _ => A.toLinearMap.toAddMonoidHom) n �
   simpa using prepend gain zero_le_one init t h
 
 variable {J : ℝ}
-
-private theorem state_control
-    (gain : ∀ n, HasGain (fun _ => A.toLinearMap.toAddMonoidHom) n γ)
-    (init : ‖x 0‖ ≤ J) (actual : ∀ t < T, x (t+1) = A (x t) + B (u t) + w t)
-    (noise : ∀ t < T, ‖w t‖ ≤ 1)
-    (hM : 0 ≤ M) (radius : γ * max J (‖B‖ * (M*2) + 1) + M*2 ≤ R)
-    (t : ℕ) (ht : t < T) (action : ∀ i ≤ t, ‖u i‖ ≤ M*2) : ‖x t‖ + ‖u t‖ ≤ R := by
-  refine (add_le_add ?_ (action t le_rfl)).trans radius
-  apply prepend gain (le_max_of_le_right (by positivity)) (init.trans (le_max_left _ _)) t
-  intro i hi
-  have ht' := hi.trans ht
-  change ‖x (i+1) - A (x i)‖ ≤ _
-  rw [actual i ht', add_assoc, add_sub_cancel_left]
-  exact le_max_of_le_right ((norm_add_le _ _).trans (add_le_add (B.le_opNorm_of_le (action i hi.le)) (noise i ht')))
 
 /-- The feedback loop cannot amplify modeling errors past twice the
 original disturbance bound under this explicit small-error condition. -/
@@ -74,27 +51,11 @@ theorem warm_residual (hA : ‖Â - A‖ ≤ ε) (hB : ‖B' - B‖ ≤ ε)
     (act : ∀ t < T, u t = dac (W (m t)) (residual Â B' x u) t)
     (t : ℕ) (ht : t < T) :
     ‖x t‖ + ‖u t‖ ≤ R ∧ ‖residual Â B' x u t‖ ≤ 2 := by
-  induction t using Nat.strong_induction_on with
-  | h t ih =>
-    have b := state_control gain init actual noise hM radius t ht (by
-      intro i hi
-      have lt := lt_of_le_of_lt hi ht
-      rw [act i lt]
-      exact feature_bound (budget i lt)
-        (fun j hj => (ih j (lt_of_lt_of_le hj hi) (hj.trans lt)).2))
-    refine ⟨b, ?_⟩
-    have a := (residual_error hA hB hε (actual t ht) b).trans small
-    exact (norm_le_norm_sub_add _ (w t)).trans ((add_le_add a (noise t ht)).trans (by norm_num))
+  exact residual_bound_of_initial_bound hA hB hε hM (gain T) init actual noise radius small
+    budget act t ht
 
-private theorem fitted_point (z X : ℕ → E) (t : ℕ) (p : P) (s : E) :
-    (fitted Â B' W z X).point t p s = (X t + s, dac (W p) z t) := by
-  rw [fitted, gpc_point, LinearMap.zero_apply, zero_add]
-  rfl
-
-/-- Lemma 8.5, with the controller, trajectory bounds and constants made
-explicit. M bounds the mass of admissible policies. Z controls its growth
-in parameter space. R is a state-plus-action bound and D a starting
-parameter distance. The learner uses no true disturbances. -/
+/-- Both trajectories start at the inherited state of the current epoch.
+Apply the finite-horizon bound for that epoch. -/
 theorem warm_regret {c : ℕ → E × F → ℝ}
     (hA : ‖Â - A‖ ≤ ε) (hB : ‖B' - B‖ ≤ ε)
     (hε : 0 ≤ ε) (hM : 0 ≤ M) (hZ : 0 ≤ Z) (hg : 0 ≤ γ)
@@ -114,68 +75,8 @@ theorem warm_regret {c : ℕ → E × F → ℝ}
     (∑ t ∈ range T, (c t (x t,u t) - c t (y t,dac (W q) w t))) ≤
       D * (G + L * 1 * (2 * γ) ^ 2 * (‖B'‖ * (2 * Z))) * Real.sqrt T +
       T * (L * (2 * γ * (2 + ‖B'‖ * M) + M) * (ε * R)) := by
-  let z := residual Â B' x u
-  let H := fitted Â B' W z X
-  have bound := warm_residual hA hB hε hM gain init actual noise radius small
-    (fun t ht => budget (m t) (run.run.mem t ht.le) t ht) act
-  have fgain : HasGain (fun _ => Â.toLinearMap.toAddMonoidHom) T (2 * γ) :=
-    estimated_gain (gain T) hε (fun _ _ s => (Â - A).le_of_opNorm_le hA s) stable
-  have cert : H.Bounds T (2 * γ) (‖B'‖ * (2 * Z)) 1 (2 * Z) := by
-    apply gpc_bounds (by positivity) (norm_nonneg _) le_rfl (by positivity)
-    · simpa only [LinearMap.comp_zero, add_zero] using fgain
-    · exact fun _ _ a => B'.le_opNorm a
-    · intro _ _ a
-      simp
-    · intro t ht p
-      refine (feature_bound (growth p t ht) (z := z) (fun i hi =>
-        (bound i (hi.trans ht)).2)).trans ?_
-      exact le_of_eq (by ring)
-  have reg := run.regret cert scale hq start
-  have path (t : ℕ) (ht : t ≤ T) : X t + H.path m t = x t := by
-    induction t with
-    | zero =>
-      change X 0 + 0 = _
-      rw [base₀, add_zero]
-    | succ t ih =>
-      have lt : t < T := ht
-      rw [base t lt, Model.path_succ]
-      change Â (X t) + z t + ((Â (H.path m t) + B' (0 : F)) + B' (dac (W (m t)) z t)) = _
-      have eq : u t = dac (W (m t)) z t := act t lt
-      rw [map_zero, add_zero, ← eq]
-      calc
-        _ = Â (X t + H.path m t) + B' (u t) + z t := by rw [map_add]; abel
-        _ = _ := by rw [ih lt.le]; exact (residual_exact x u t).symm
-  let y' := fun t => X t + H.fixed q t
-  have est (t : ℕ) (ht : t < T) :
-      y' (t+1) = Â (y' t) + B' (dac (W q) z t) + z t := by
-    unfold y'
-    rw [base t ht, Model.fixed_succ]
-    change Â (X t) + z t + ((Â (H.fixed q t) + B' (0 : F)) + B' (dac (W q) z t)) = _
-    rw [map_add, map_zero]
-    abel
-  have hR : 0 ≤ R := le_trans (by positivity) radius
-  refine transfer_regret (c := fun t a b => c t (a,b)) hA hB hε hR hM run.cost_nn
-    (gain T) stable ?_ (budget q hq) ?_ actual comp est (fun t ht => (bound t ht).1) ?_ ?_
-  · intro t ht s s' v v'
-    refine (le_abs_self _).trans ((run.lip t ht (s',v') (s,v)).trans ?_)
-    apply mul_le_mul_of_nonneg_left _ run.cost_nn
-    rw [Prod.norm_def]
-    exact max_le (le_add_of_nonneg_right (norm_nonneg _)) (le_add_of_nonneg_left (norm_nonneg _))
-  · change X 0 + 0 = _
-    rw [base₀, comp₀, add_zero]
-  · intro t ht
-    refine state_control gain (comp₀.symm ▸ init : ‖y 0‖ ≤ J) comp noise hM radius t ht ?_
-    intro i hi
-    exact feature_bound (budget q hq i (lt_of_le_of_lt hi ht))
-      (fun j hj => (noise j (hj.trans (lt_of_le_of_lt hi ht))).trans (by norm_num))
-  · refine le_trans (le_of_eq ?_) reg
-    apply sum_congr rfl
-    intro t ht
-    have lt := mem_range.mp ht
-    change c t (x t,u t) - c t (y' t,dac (W q) z t) =
-      c t (H.point t (m t) (H.path m t)) - c t (H.point t q (H.fixed q t))
-    have hp (p : P) (s : E) : H.point t p s = (X t + s,dac (W p) z t) := fitted_point z X t p s
-    rw [hp, hp, path t lt.le, show u t = dac (W (m t)) z t from act t lt]
+  exact fitted_regret_of_initial_bound hA hB hε hM hZ hg (gain T) init actual noise radius small
+    stable budget growth act base₀ base run scale hq start comp₀ comp
 
 theorem geometric {q : ℝ} (hq : 0 ≤ q) (lt : q < 1) (n : ℕ) :
     (∑ i ∈ range n, q^i) ≤ 1/(1-q) := by

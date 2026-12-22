@@ -355,13 +355,13 @@ The formal results cover the block experiment, bounded-start residuals and fitte
 
 [Written solution](https://www.ehazan.com/control/solutions/Control-Solutions.pdf#page=17)
 
-- [`Identification.identify_azuma`](../LeanControl/ChapterEight.lean#L136)
-- [`WarmStart.warm_residual`](../ControlSolutions/WarmStart.lean#L67)
-- [`WarmStart.warm_regret`](../ControlSolutions/WarmStart.lean#L98)
-- [`WarmStart.reset`](../ControlSolutions/WarmStart.lean#L220)
-- [`WarmStart.block_count`](../ControlSolutions/WarmStart.lean#L258)
-- [`WarmStart.epoch`](../ControlSolutions/WarmStart.lean#L273)
-- [`WarmStart.simultaneous`](../ControlSolutions/WarmStart.lean#L294)
+- [`Identification.identify_azuma`](../LeanControl/ChapterEight.lean#L147)
+- [`WarmStart.warm_residual`](../ControlSolutions/WarmStart.lean#L44)
+- [`WarmStart.warm_regret`](../ControlSolutions/WarmStart.lean#L59)
+- [`WarmStart.reset`](../ControlSolutions/WarmStart.lean#L121)
+- [`WarmStart.block_count`](../ControlSolutions/WarmStart.lean#L159)
+- [`WarmStart.epoch`](../ControlSolutions/WarmStart.lean#L174)
+- [`WarmStart.simultaneous`](../ControlSolutions/WarmStart.lean#L195)
 - [`Identification.identify_book`](../LeanControl/IdentificationBounds.lean#L29)
 
 <a name="ex-8.2"></a>
@@ -372,9 +372,9 @@ For a fresh sign experiment with a bounded inherited state, Lean bounds the mome
 
 [Written solution](https://www.ehazan.com/control/solutions/Control-Solutions.pdf#page=18)
 
-- [`WarmProbe.observed_bias`](../ControlSolutions/WarmProbe.lean#L113)
-- [`WarmProbe.warm_azuma`](../ControlSolutions/WarmProbe.lean#L153)
-- [`WarmStart.epoch`](../ControlSolutions/WarmStart.lean#L273)
+- [`WarmProbe.observed_bias`](../ControlSolutions/WarmProbe.lean#L99)
+- [`WarmProbe.warm_azuma`](../ControlSolutions/WarmProbe.lean#L139)
+- [`WarmStart.epoch`](../ControlSolutions/WarmStart.lean#L174)
 - [`Epochs.allocation`](../ControlSolutions/Epochs.lean#L16)
 - [`Epochs.geometric`](../ControlSolutions/Epochs.lean#L42)
 - [`Epochs.prefix_bound`](../ControlSolutions/Epochs.lean#L69)

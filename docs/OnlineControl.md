@@ -27,8 +27,8 @@ Import `LeanControl` and open `LeanOptimization.OnlineControl`. Lean numbers rou
 | 7.2 | GPC regret against the best fixed policy on its own trajectory | [`GPC.Plant.Run.regret`](../LeanControl/ChapterSeven.lean#L343), [`ShortBounds.gpc_bound`](../LeanControl/ShortBounds.lean#L41) |
 | 7.3 | Convexity of the loss under a fixed policy | [`GPC.Plant.Conditions.convex_loss`](../LeanControl/ChapterSeven.lean#L255) |
 | 7.4 | Lipschitz continuity and the error from changing policies | [`GPC.Plant.Run.memory_gap`](../LeanControl/ChapterSeven.lean#L304), [`ShortBounds.gpc_bound`](../LeanControl/ShortBounds.lean#L41) |
-| 8.1 | Both operator norm errors for the block probe experiment | [`Identification.identify_book`](../LeanControl/IdentificationBounds.lean#L29), [`Identification.identify_azuma`](../LeanControl/ChapterEight.lean#L136), [`ShortBounds.lag_log`](../LeanControl/ShortBounds.lean#L97) |
-| 8.2 | Simultaneous moment estimates including lag zero | [`Identification.moments_azuma`](../LeanControl/ChapterEight.lean#L91) |
+| 8.1 | Both operator norm errors for the block probe experiment | [`Identification.identify_book`](../LeanControl/IdentificationBounds.lean#L29), [`Identification.identify_azuma`](../LeanControl/ChapterEight.lean#L147), [`ShortBounds.lag_log`](../LeanControl/ShortBounds.lean#L97) |
+| 8.2 | Simultaneous moment estimates including lag zero | [`Identification.moments_azuma`](../LeanControl/ChapterEight.lean#L101) |
 | 8.3 | Matrix Azuma on a general filtered probability space | [`MatrixAzuma.matrix_azuma_martingale`](../LeanOptimization/Matrix/MartingaleAzuma.lean#L183) |
 | 8.4 | Operator norm perturbation for every least-squares minimizer | [`Identification.least_squares_perturbation`](../LeanControl/LeastSquaresPerturbation.lean#L102) |
 | 8.5 | Regret on the true plant with a fitted model and observed residuals | [`Identification.fitted_policy_book`](../LeanControl/IdentificationBounds.lean#L83), [`Identification.fitted_policy_regret`](../LeanControl/FittedDAC.lean#L200) |

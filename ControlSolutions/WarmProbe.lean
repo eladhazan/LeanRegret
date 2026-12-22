@@ -21,26 +21,17 @@ noncomputable section
 variable {X U : Type*} [Fintype X] [Fintype U] [DecidableEq X] [DecidableEq U]
   {k n : ℕ} {γ κ Δ ε : ℝ}
 
-omit [DecidableEq X] in
-private theorem op_le {C : Matrix X U ℝ} {r : ℝ} (hr : 0 ≤ r)
-    (h : OperatorBound C r) : ‖C‖ ≤ r := by
-  rw [Matrix.l2_opNorm_def]
-  exact ContinuousLinearMap.opNorm_le_bound _ hr fun v => h v.ofLp
-
-private theorem tolerance (X U : Type*) [Fintype X] [Fintype U]
+private theorem doubled_tolerance (X U : Type*) [Fintype X] [Fintype U]
     (hn : 0 < n) (hγ : 1 ≤ γ) (hκ : 1 ≤ κ) (he : 0 < ε)
     (hp : 0 < logSize X U k Δ)
     (budget : 9216 * (Fintype.card U : ℝ)^2 * γ^4 * k * κ / ε^2 *
       logSize X U k Δ ≤ n) :
     √(k:ℝ) * (2 * momentRadius X U n k γ Δ) ≤ ε * (1 / √κ) / (4 * γ) := by
-  have hkp : 0 < κ := by linarith
-  have hgp : 0 < γ := by linarith
-  apply le_of_sq_le_sq _ (by positivity)
-  unfold momentRadius
-  rw [mul_pow, Real.sq_sqrt (by positivity), mul_pow (2:ℝ), mul_pow (_ * γ), Real.sq_sqrt (by positivity),
-    div_pow, mul_pow ε, div_pow, Real.sq_sqrt hkp.le]
-  field_simp at budget ⊢
-  linarith only [budget]
+  -- Halving the target accuracy multiplies the sample budget by four.
+  have half := momentRadius_tolerance X U hn hγ hκ (half_pos he) hp (by
+    convert budget using 1
+    ring)
+  convert mul_le_mul_of_nonneg_left half (show (0 : ℝ) ≤ 2 by norm_num) using 1 <;> ring
 
 /-- Reserve half the error budget for a warm start. The moment perturbations
 may depend on the fresh signs. -/
@@ -66,13 +57,8 @@ theorem perturbed_azuma [Nonempty U] (A : Matrix X X ℝ) (B : Matrix X U ℝ) (
   have hp := (logSize_bound X U hk hd hd').1
   have hs : 1 / √κ ≤ 1 := div_le_self zero_le_one (one_le_sqrt.mpr hκ)
   have cond := excited_of_gram hkp rank gram
-  have tol := tolerance X U hn hγ hκ he hp budget
-  have op : ‖A‖ ≤ γ := by
-    apply op_le hg.le
-    intro v
-    apply le_of_sq_le_sq _ (by positivity)
-    rw [mul_pow, EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq]
-    exact bounded_of_gain gain v
+  have tol := doubled_tolerance X U hn hγ hκ he hp budget
+  have op := norm_le_of_gain (A := A) hg.le gain
   refine le_trans ?_ (moments_azuma A B w hn hk hg hd hd' (gain _) hb hw)
   apply div_le_div_of_nonneg_right _ (by positivity)
   apply Nat.cast_le.mpr
@@ -98,7 +84,7 @@ omit [DecidableEq X] in
 private theorem outer_bound {s T : ℕ} (ω : Cube T U) (hs : s < T) (z : EuclideanSpace ℝ X) :
     ‖(Matrix.of fun x u => z x * probe ω s u : Matrix X U ℝ)‖ ≤
       √(Fintype.card U) * ‖z‖ := by
-  apply op_le (by positivity)
+  apply OperatorBound.norm_le (by positivity)
   apply operator_of_frobenius
   apply le_of_sq_le_sq _ (by positivity)
   rw [Concentration.norm_sq, mul_pow, Real.sq_sqrt (by positivity), EuclideanSpace.real_norm_sq_eq]

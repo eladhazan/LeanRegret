@@ -1,11 +1,20 @@
 import ControlSolutions
 import Lean.Util.CollectAxioms
+import Lean.Util.FoldConsts
 
 /-! Resolve the names in the public exercise index and check their transitive axioms.
 Also audit public supporting theorems that have no separate link in the guide. -/
-open Lean in
+open Lean LeanOptimization.OnlineControl ControlSolutions in
 run_cmd do
   let env ← getEnv
+  -- Both specializations must still invoke the common finite-horizon estimates.
+  for (name, dep) in [
+      (``WarmStart.prepend, ``Identification.gain_with_initial_state),
+      (``WarmStart.warm_residual, ``Identification.residual_bound_of_initial_bound),
+      (``WarmStart.warm_regret, ``Identification.fitted_regret_of_initial_bound),
+      (``WarmProbe.perturbed_azuma, ``Identification.norm_le_of_gain)] do
+    let some decl := env.find? name | throwError "Missing theorem {name}"
+    unless decl.getUsedConstantsAsSet.contains dep do throwError "{name} no longer uses {dep}"
   let docs ← IO.FS.readFile "docs/ControlSolutions.md"
   let allowed := [``propext, ``Classical.choice, ``Quot.sound]
   let mut seen : NameSet := {}

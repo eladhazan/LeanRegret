@@ -24,10 +24,20 @@ variable {X U : Type*} [Fintype X] [Fintype U] [DecidableEq X] [DecidableEq U]
   {k n : ℕ} {γ κ Δ ε : ℝ}
 
 omit [DecidableEq X] in
-private theorem op_le {C : Matrix X U ℝ} {r : ℝ} (hr : 0 ≤ r)
+/-- A bound on every matrix-vector product bounds the Euclidean operator norm. -/
+theorem OperatorBound.norm_le {C : Matrix X U ℝ} {r : ℝ} (hr : 0 ≤ r)
     (h : OperatorBound C r) : ‖C‖ ≤ r := by
   rw [Matrix.l2_opNorm_def]
   exact ContinuousLinearMap.opNorm_le_bound _ hr fun v => h v.ofLp
+
+/-- A uniform gain bound controls the Euclidean operator norm of the transition matrix. -/
+theorem norm_le_of_gain {A : Matrix X X ℝ} (hγ : 0 ≤ γ)
+    (gain : ∀ T, HasGain (fun _ => A.toEuclideanLin.toAddMonoidHom) T γ) : ‖A‖ ≤ γ := by
+  apply OperatorBound.norm_le hγ
+  intro v
+  apply le_of_sq_le_sq _ (by positivity)
+  rw [mul_pow, EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq]
+  exact bounded_of_gain gain v
 
 private theorem one_lag [Nonempty U] (A : Matrix X X ℝ) (B : Matrix X U ℝ)
     (w : ℕ → X → ℝ) (j : Fin (k+1))
@@ -52,7 +62,7 @@ private theorem one_lag [Nonempty U] (A : Matrix X X ℝ) (B : Matrix X U ℝ)
       rw [← Finset.smul_sum, block_center A B w j t ht a, smul_zero])
     (fun t ht ω _ => by
       rw [step]
-      exact op_le (by positivity : 0 ≤ 4 * (Fintype.card U : ℝ) * γ)
+      exact OperatorBound.norm_le (by positivity : 0 ≤ 4 * (Fintype.card U : ℝ) * γ)
         (operator_of_frobenius (block_bound A B w j hγ.le gain hb hw t ht ω)))
     hn (by positivity) he
   refine le_trans ?_ prob
@@ -116,7 +126,8 @@ theorem moments_azuma [Nonempty U] (A : Matrix X X ℝ) (B : Matrix X U ℝ)
   apply le_of_eq
   field_simp
 
-private theorem tolerance (X U : Type*) [Fintype X] [Fintype U]
+/-- The Chapter 8 sample budget makes the moment error small enough for reconstruction. -/
+theorem momentRadius_tolerance (X U : Type*) [Fintype X] [Fintype U]
     (hn : 0 < n) (hγ : 1 ≤ γ) (hκ : 1 ≤ κ) (he : 0 < ε)
     (hp : 0 < logSize X U k Δ)
     (budget : 2304 * (Fintype.card U : ℝ)^2 * γ^4 * k * κ / ε^2 *
@@ -154,13 +165,8 @@ theorem identify_azuma [Nonempty U] (A : Matrix X X ℝ) (B : Matrix X U ℝ) (w
   have hp := (logSize_bound X U hk hd hd').1
   have hs : 1 / √κ ≤ 1 := div_le_self zero_le_one (one_le_sqrt.mpr hκ)
   have cond := excited_of_gram hkp rank gram
-  have tol := tolerance X U hn hγ hκ he hp budget
-  have op : ‖A‖ ≤ γ := by
-    apply op_le hg.le
-    intro v
-    apply le_of_sq_le_sq _ (by positivity)
-    rw [mul_pow, EuclideanSpace.real_norm_sq_eq, EuclideanSpace.real_norm_sq_eq]
-    exact bounded_of_gain gain v
+  have tol := momentRadius_tolerance X U hn hγ hκ he hp budget
+  have op := norm_le_of_gain (A := A) hg.le gain
   refine le_trans ?_ (moments_azuma A B w hn hk hg hd hd' (gain _) hb hw)
   apply div_le_div_of_nonneg_right _ (by positivity)
   apply Nat.cast_le.mpr

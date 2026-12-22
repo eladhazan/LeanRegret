@@ -51,6 +51,9 @@ public import LeanControl.CyclicGain
 public import LeanControl.GridRank
 public import LeanControl.GridImages
 
+public import LeanControl.IdentificationBounds
+public import LeanControl.ObserverGain
+
 /-!
 # Introduction to Online Control
 

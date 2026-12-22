@@ -5,7 +5,10 @@ import hashlib
 from pathlib import Path
 import re
 
+from audit_sources import code
 from compare_api import inventory
+from functools import cache
+import argparse
 
 
 def signatures(directory):
@@ -49,27 +52,45 @@ def check_exercises():
     print("Checked 248 indexed exercise declarations and 313 supporting definitions.")
 
 
-def check_map():
-    # The mapping records source positions for the original editions. Fail if
-    # an edit shifts any target, including moving a declaration to another file.
+@cache
+def source(path):
+    return code(path.read_text(encoding="utf-8")).splitlines()
+
+
+def check_map(archive=None):
+    """Track each published declaration independently of edits above it.
+
+    Only compare physical lines in a checkout of the edition they belong to.
+    The historical TSV is immutable. Current links are tested by check_links.py.
+    """
     counts = {"OCO": 0, "OptML": 0}
     with Path("docs/proof-links/proofs.tsv").open(encoding="utf-8") as stream:
         for row in csv.DictReader(stream, delimiter="\t"):
             counts[row["book"]] += 1
             path, anchor = row["target"].split("#L")
-            start, *end = map(int, anchor.split("-L"))
-            lines = Path(path).read_text(encoding="utf-8").splitlines()
-            if not (1 <= start <= (end[0] if end else start) <= len(lines)):
-                raise SystemExit(f"Out of range: {row['target']}")
-            decl = r"\b" + re.escape(row["kind"]) + r"\s+" + re.escape(row["declaration"])
-            if not re.search(decl + r"(?=\s|$|[:({\[])", lines[start-1]):
-                raise SystemExit(f"Moved declaration: {row['target']} {row['declaration']}")
+            lines = source((archive or Path(".")) / path)
+            kind = re.escape(row["kind"])
+            name = re.escape(row["declaration"])
+            decl = re.compile(
+                r"^\s*(?:@\[.*?\]\s*)*(?:(?:private|public|protected|noncomputable) +)*"
+                + kind + r"\s+" + name + r"(?=\s|$|[:({\[])")
+            matches = [i for i, line in enumerate(lines, 1) if decl.match(line)]
+            if len(matches) != 1:
+                raise SystemExit(f"Expected one {row['declaration']} in {path}, found {matches}")
+            if archive:
+                start, *end = map(int, anchor.split("-L"))
+                if start != matches[0] or not start <= (end or [start])[0] <= len(lines):
+                    raise SystemExit(f"Incorrect historical anchor: {row['target']}")
     if counts != {"OCO": 197, "OptML": 68}:
         raise SystemExit(f"Missing PDF targets: {counts}")
-    print(f"Checked local PDF destinations: {counts}")
+    print(f"Checked {'historical anchors' if archive else 'published declarations'}: {counts}")
 
 
 if __name__ == "__main__":
-    check_map()
-    check_api()
-    check_exercises()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--archive", type=Path, help="check exact line ranges in a v1.0.0 source tree")
+    args = parser.parse_args()
+    check_map(args.archive)
+    if args.archive is None:
+        check_api()
+        check_exercises()

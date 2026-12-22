@@ -26,7 +26,10 @@ the [calculus variant](../../LeanOCO/Chapter07/Offline.lean#L76) with global hyp
 At v1.0.0 the six OCO ranges selected identical lines of code after moving.
 The live target for Proposition 5.16 now spans three shorter proofs in
 [FullOpt.lean](../../LeanOCO/Chapter05/FullOpt.lean#L73). The original URLs are unchanged.
-The check requires a unique declaration of the same kind and name within the same source path.
+The regular check requires a unique declaration of the same kind and name within the same source path.
+Line ranges in this table refer to the archived edition. To check the original positions, run
+`python3 scripts/check_books.py --archive /path/to/v1.0.0-checkout` from the current repository.
+The current indexes keep their own line-accurate link checks.
 It does not check the interpretation of a theorem in the surrounding prose or the availability of future URLs.
 
 To reproduce the historical TSV against v1.0.0, use the pre-migration PDFs and install PyMuPDF. Put Git checkouts containing the two baseline revisions in a common directory.

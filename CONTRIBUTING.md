@@ -28,8 +28,11 @@ Keep [the original book signatures](tests/baseline.tsv) and
 published sources. If a check fails, preserve the released statement and its
 underlying definitions. Give a new result a separate name. For the exercise
 index, run `python3 scripts/oco_exercises.py` after moving a declaration.
-For a book proof, update the index and the [PDF map](docs/proof-links/README.md)
-together.
+When moving a proof, update every current index link. The [historical PDF map](docs/proof-links/README.md)
+stays fixed. Check published declaration names on every build and their original
+line numbers only against v1.0.0. For an intentional definition migration,
+supply a Lean proof of the original equation or logical equivalence and review
+the changed definitions without rewriting the published baselines.
 
 In your pull request, list the changed theorems, identify any extra hypotheses
 and describe the checks you ran. Credit the sources and state any assumptions

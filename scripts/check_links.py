@@ -48,7 +48,7 @@ def check(source, url, label, verify_name):
     if verify_name or (label.startswith("`") and label.endswith("`")):
         name = label.strip("`").replace(r"\_", "_")
         actual = decl.group(1)
-        if actual != name and not name.endswith("." + actual):
+        if actual != name and not name.endswith("." + actual) and not actual.endswith("." + name):
             return f"expected {name}, found {actual}"
 
 
@@ -79,10 +79,28 @@ def main():
                         failures.append(f"{where}: {error} in {url}")
         if len(rows) != expected:
             failures.append(f"{book}: expected {expected} index entries, found {len(rows)}")
+    # The Control indexes span chapters and the appendix in two files.
+    # The remaining pages also have hand-maintained links to Lean code.
+    control = 0
+    for source in (ROOT / "docs/OnlineControl.md", ROOT / "docs/OnlineControlFoundations.md",
+                   ROOT / "README.md", ROOT / "docs/Verification.md", ROOT / "docs/proof-links/README.md"):
+        for n, line in enumerate(lines(source), 1):
+            for label, url in LINK.findall(line):
+                if ".lean#L" not in url or url.startswith(("https://", "http://")):
+                    continue
+                is_control = source.name.startswith("OnlineControl")
+                links += 1
+                anchors += 1
+                control += is_control
+                error = check(source, url, label, is_control)
+                if error:
+                    failures.append(f"{source.relative_to(ROOT)}:{n}: {error} in {url}")
+    if control != 217:
+        failures.append(f"Expected 217 Control references, found {control}")
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1
-    print(f"Checked {sum(INDEX_ROWS.values())} book and exercise entries and {links} local links "
+    print(f"Checked {sum(INDEX_ROWS.values())} OCO/OptML entries, {control} Control references and {links} local links "
           f"including {anchors} Lean declaration anchors.")
     return 0
 

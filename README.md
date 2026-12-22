@@ -54,10 +54,13 @@ With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
 [[require]]
 name = "LeanRegret"
 git = "https://github.com/eladhazan/LeanRegret.git"
-rev = "main"
+rev = "v1.2.0"
 ```
 
-Commit the resulting `lake-manifest.json` to pin the exact source revision.
+This release includes all 79 OCO exercises, the OptML solutions and
+the Online Control companion through Chapter 15 and Appendix A.
+For ongoing work use `rev = "main"` and commit the resulting
+`lake-manifest.json` to pin the exact source revision.
 The v1.1.0 tag preserves the first 75 OCO exercise proofs and an earlier
 version of Chapter 14. Use `rev = "v1.0.0"` to reproduce the original two-book release.
 
@@ -70,7 +73,7 @@ From the checkout root run
 bash scripts/check.sh
 ```
 
-The default target compiles both books, both exercise collections and the shared library. The script also
+The default target compiles all three books, both exercise collections and the shared library. The script also
 checks the declaration types against the original editions, audits axioms,
 tests the proof links and replays the compiled proofs with Lean's kernel.
 See the [verification guide](docs/Verification.md) for the scope of these checks.

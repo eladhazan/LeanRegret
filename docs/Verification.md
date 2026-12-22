@@ -1,5 +1,14 @@
 # Verification of the unified checkout
 
+## v1.2.0
+
+This release adds [Online Control](OnlineControl.md), including the
+contractive model in Chapter 13. It includes all fourteen OCO chapters,
+the eleven OptML chapters and both exercise collections.
+Run `bash scripts/check.sh` at the release tag to build and audit them.
+
+## Earlier releases
+
 LeanRegret v1.0.0 covers *Introduction to Online Convex Optimization*
 version 3.0, Chapters 1–13, and *Optimization for Machine Learning* version
 1.0, Chapters 1–11. It retains the existing Lean namespaces. The new Lake
@@ -72,6 +81,16 @@ The [MAX-CUT reduction](../LeanOCO/Chapter14/MaxCut.lean) retains its historical
 path because OptML Chapter 1 uses it. The combined audit includes this module.
 
 ## Running the checks
+
+For v1.2.0, use Lean 4.35.0 and the committed Lake manifest.
+
+```sh
+git clone --branch v1.2.0 https://github.com/eladhazan/LeanRegret.git
+cd LeanRegret
+bash scripts/check.sh
+```
+
+### Historical verification
 
 The [v1.0.0 release check](https://github.com/eladhazan/LeanRegret/actions/runs/50482862795)
 used [Lean 4.35.0](https://github.com/eladhazan/LeanRegret/blob/e6463ff5932a7c42832d342bf65a8833d6583802/lean-toolchain)

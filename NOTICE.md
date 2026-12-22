@@ -16,8 +16,8 @@ Copyright 2026 Elad Hazan
 
 Elad Hazan licenses all of his Lean source code in this repository under the
 [Apache License, Version 2.0](LICENSE) (SPDX identifier `Apache-2.0`).
-This includes the shared library, both textbook formalizations (`LeanOCO`
-and `LeanOptML`), the `OCOSolutions` and `OptMLSolutions` proofs, examples, tests and audit code. The grant also covers his
+This includes the shared library, the three textbook formalizations (`LeanOCO`,
+`LeanOptML` and [Online Control](docs/OnlineControl.md)), the `OCOSolutions` and `OptMLSolutions` proofs, examples, tests and audit code. The grant also covers his
 Lean code in [v1.0.0](https://github.com/eladhazan/LeanRegret/tree/e6463ff5932a7c42832d342bf65a8833d6583802),
 the revision linked from the books.
 

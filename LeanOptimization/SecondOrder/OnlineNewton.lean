@@ -89,7 +89,7 @@ theorem Run.regret_exp (r : Run K γ T x g A) (hK : Convex ℝ K)
     (hu : u ∈ K) (hf : ∀ t < T, ExpConcaveOn K α (f t))
     (hs : ∀ t < T, ∀ z ∈ K, f t (x t) + g t ⬝ᵥ (z - x t) ≤ f t z)
     (hb : ∀ t < T, g t ⬝ᵥ (x t - u) ≤ B) :
-    2 * γ * (∑ t ∈ range T, (f t (x t) - f t u)) + γ^2 * energy (A T) (x T - u) +
+    2 * γ * regret f x T u + γ^2 * energy (A T) (x T - u) +
       (∑ t ∈ range T, leverage A g t ^ 2) / 2 ≤
       γ^2 * energy (A 0) (x 0 - u) + (Real.log (A T).det - Real.log (A 0).det) := by
   refine r.regret_logdet hK hγ hu ?_
@@ -115,7 +115,7 @@ theorem IsONSRun.regret_harmonic
     (hg : ∀ t < T, g t ⬝ᵥ g t ≤ G^2)
     (hf : ∀ t < T, ExpConcaveOn K α (f t))
     (hs : ∀ t < T, ∀ z ∈ K, f t (x t) + g t ⬝ᵥ (z - x t) ≤ f t z) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       (1 / α + G * D) / 2 * (1 + (Fintype.card ι : ℝ) *
         Real.log (1 + (∑ t ∈ range T, g t ⬝ᵥ g t) /
           ((Fintype.card ι : ℝ) * (1 / (curvature α (G*D)^2 * D^2))))) := by
@@ -156,7 +156,7 @@ include run hK ha hG hD hd hg hf hsub
 
 /-- Lemma 4.6, with the smaller factor 1/(2γ) retained. -/
 theorem IsONSRun.regret_le_leverage_of_subgradient (hu : u ∈ K) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       1 / (2 * onsGamma α G D) *
         (1 + ∑ t ∈ range T, g t ⬝ᵥ ((A (t+1))⁻¹ *ᵥ g t)) := by
   have hp := onsGamma_pos ha hG hD
@@ -180,7 +180,7 @@ variable [Nonempty ι]
 
 /-- A version using the sum of the realized squared gradient norms. -/
 theorem IsONSRun.regret_le_data_of_subgradient (hu : u ∈ K) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       1 / (2 * onsGamma α G D) * (1 + (Fintype.card ι : ℝ) *
         Real.log (1 + (∑ t ∈ range T, g t ⬝ᵥ g t) /
           ((Fintype.card ι : ℝ) * onsEpsilon α G D))) := by
@@ -191,7 +191,7 @@ theorem IsONSRun.regret_le_data_of_subgradient (hu : u ∈ K) :
 
 /-- Theorem 4.5 against every feasible comparator. -/
 theorem IsONSRun.regret_le_of_subgradient (hT : 4 ≤ T) (hu : u ∈ K) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       2 * (1 / α + G * D) * (Fintype.card ι : ℝ) * Real.log T := by
   have hp := onsGamma_pos ha hG hD
   have hn : 1 ≤ (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos (α := ι)
@@ -220,7 +220,7 @@ include run hK ha hG hD hd hg hf hgrad
 
 /-- Directional derivative version of `IsONSRun.regret_le_leverage_of_subgradient`. -/
 theorem IsONSRun.regret_le_leverage (hu : u ∈ K) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       1 / (2 * onsGamma α G D) *
         (1 + ∑ t ∈ range T, g t ⬝ᵥ ((A (t+1))⁻¹ *ᵥ g t)) :=
   run.regret_le_leverage_of_subgradient hK ha hG hD hd hg hf
@@ -230,7 +230,7 @@ variable [Nonempty ι]
 
 /-- Directional derivative version of `IsONSRun.regret_le_data_of_subgradient`. -/
 theorem IsONSRun.regret_le_data (hu : u ∈ K) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       1 / (2 * onsGamma α G D) * (1 + (Fintype.card ι : ℝ) *
         Real.log (1 + (∑ t ∈ range T, g t ⬝ᵥ g t) /
           ((Fintype.card ι : ℝ) * onsEpsilon α G D))) :=
@@ -239,7 +239,7 @@ theorem IsONSRun.regret_le_data (hu : u ∈ K) :
 
 /-- Directional derivative version of `IsONSRun.regret_le_of_subgradient`. -/
 theorem IsONSRun.regret_le (hT : 4 ≤ T) (hu : u ∈ K) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       2 * (1 / α + G * D) * (Fintype.card ι : ℝ) * Real.log T :=
   run.regret_le_of_subgradient hK ha hG hD hd hg hf
     (fun t ht z hz => (hf t ht).support_of_deriv (run.mem t ht.le) hz ha (hgrad t ht z hz)) hT hu

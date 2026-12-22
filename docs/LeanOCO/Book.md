@@ -44,19 +44,19 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
 | Theorem 2.1 | [`IsProjection.pythagorean`](../../LeanOCO/Chapter02/Projection.lean#L44) | Projection inequality |
-| Theorem 2.2 | [`first_order_optimality`](../../LeanOCO/Chapter02/Projection.lean#L105) | First-order necessary condition |
+| Theorem 2.2 | [`first_order_optimality`](../../LeanOCO/Chapter02/Projection.lean#L85) | First-order necessary condition |
 | Theorem 2.3 | [`polyak_rate`](../../LeanOCO/Chapter02/PolyakRates.lean#L226) | Best iterate under Polyak steps |
 | Lemma 2.4 | [`LowerModel.distance_le`](../../LeanOCO/Chapter02/Polyak.lean#L37) | Distance, gradient and gap comparisons with curvature |
 | Lemma 2.5 | [`LowerModel.polyak_progress`](../../LeanOCO/Chapter02/Polyak.lean#L157) | Polyak progress and [convergence rates](../../LeanOCO/Chapter02/PolyakRates.lean#L33) for the average, best and last iterates |
-| Theorem 2.6 | [`IsGDRun.exponential`](../../LeanOCO/Chapter02/Descent.lean#L119) | Projected descent with both curvature bounds |
-| Lemma 2.7 | [`ridgeGD_contraction_rate`](../../LeanOCO/Chapter02/Descent.lean#L311) | Regularized gradient descent for T ≥ 2. A [telescoping proof](../../LeanOCO/Chapter02/Descent.lean#L259) covers the step in arXiv v3 |
+| Theorem 2.6 | [`IsGDRun.exponential`](../../LeanOCO/Chapter02/Descent.lean#L120) | Projected descent with both curvature bounds |
+| Lemma 2.7 | [`ridgeGD_contraction_rate`](../../LeanOCO/Chapter02/Descent.lean#L312) | Regularized gradient descent for T ≥ 2. A [telescoping proof](../../LeanOCO/Chapter02/Descent.lean#L260) covers the step in arXiv v3 |
 | Lemma 2.8 | [`ballSmooth_models`](../../LeanOCO/Chapter02/Reduction.lean#L135) | Uniform ball smoothing and its first-order models |
 | Lemma 2.9 | [`smoothGD_rate`](../../LeanOCO/Chapter02/Reduction.lean#L182) | Ball smoothing with the reciprocal smoothness step for T ≥ 2 |
-| Theorem 2.10 | [`weightedGD_spec`](../../LeanOCO/Chapter02/Averaging.lean#L100) | Weighted average for strongly convex losses |
+| Theorem 2.10 | [`weightedGD_spec`](../../LeanOCO/Chapter02/Averaging.lean#L103) | Weighted average for strongly convex losses |
 | Algorithm 2 | [`gradientDescent_bound`](../../LeanOCO/Chapter02/Gradient.lean#L46) | Unconstrained descent, arbitrary nonnegative schedule |
 | Algorithm 3 | [`polyak`](../../LeanOCO/Chapter02/Polyak.lean#L100) | Polyak steps |
-| Algorithm 4 | [`basicGD`](../../LeanOCO/Chapter02/Descent.lean#L33) | Projected gradient descent |
-| Algorithm 5 | [`ridgeGD`](../../LeanOCO/Chapter02/Descent.lean#L141) | Reduction for smooth objectives |
+| Algorithm 4 | [`basicGD`](../../LeanOCO/Chapter02/Descent.lean#L34) | Projected gradient descent |
+| Algorithm 5 | [`ridgeGD`](../../LeanOCO/Chapter02/Descent.lean#L142) | Reduction for smooth objectives |
 | Algorithm 6 | [`smoothGD`](../../LeanOCO/Chapter02/Reduction.lean#L145) | Reduction for nonsmooth objectives using the smoothness of the averaged loss |
 | Algorithm 7 | [`train_bound`](../../LeanOCO/Chapter02/SVM.lean#L121) | Support vector machine, full subgradient |
 
@@ -66,12 +66,12 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
-| Theorem 3.1 | [`IsOGDRun.regret_le_best`](../../LeanOCO/Chapter03/OGD.lean#L115) | Projected online gradient descent |
+| Theorem 3.1 | [`IsOGDRun.regret_le_best`](../../LeanOCO/Chapter03/OGD.lean#L119) | Projected online gradient descent |
 | Theorem 3.2 | [`measure_regret_lower_bound`](../../LeanOCO/Chapter03/MeasureLowerBound.lean#L61) | Randomized lower bound with any independent random seed and integrable regret |
-| Theorem 3.3 | [`IsOGDRun.regret_le_log_best`](../../LeanOCO/Chapter03/OGD.lean#L125) | Strong convexity and logarithmic regret |
+| Theorem 3.3 | [`IsOGDRun.regret_le_log_best`](../../LeanOCO/Chapter03/OGD.lean#L129) | Strong convexity and logarithmic regret |
 | Theorem 3.4 | [`sgd_measure_bound_best`](../../LeanOCO/Chapter03/MeasureSGD.lean#L46) | Stochastic gradient descent on a general probability space, with unbiased estimates and a second-moment bound |
-| Algorithm 8 | [`ogd`](../../LeanOCO/Chapter03/OGD.lean#L24) | Online gradient descent |
-| Algorithm 9 | [`sgd`](../../LeanOCO/Chapter03/SGD.lean#L31) | Stochastic gradient descent |
+| Algorithm 8 | [`ogd`](../../LeanOCO/Chapter03/OGD.lean#L26) | Online gradient descent |
+| Algorithm 9 | [`sgd`](../../LeanOCO/Chapter03/SGD.lean#L35) | Stochastic gradient descent |
 | Algorithm 10 | [`expected_bound`](../../LeanOCO/Chapter03/SVM.lean#L151) | Support vector machine with fresh uniform indices and inverse-time steps |
 
 ## Chapter 4
@@ -84,11 +84,11 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 | Lemma 4.2 | [`expConcave_iff_hessian`](../../LeanOCO/Chapter04/ExpConcave.lean#L120) | Directional Hessian characterization |
 | Lemma 4.3 | [`expConcave_lower_of_subgradient`](../../LeanOCO/Chapter04/ExpConcave.lean#L63) | Quadratic lower bound for a chosen subgradient, including at the boundary |
 | Theorem 4.4 | [`ewoo_regret_best`](../../LeanOCO/Chapter04/EWOO.lean#L130) | Exponentially weighted online optimization on a convex body of positive volume for T > 1 |
-| Theorem 4.5 | [`IsONSRun.regret_le_best_of_subgradient`](../../LeanOCO/Chapter04/NewtonBound.lean#L90) | Online Newton step with bounded subgradients for T ≥ 4 |
-| Lemma 4.6 | [`IsONSRun.regret_le_leverage_of_subgradient`](../../LeanOCO/Chapter04/NewtonBound.lean#L67) | Online Newton step via leverage scores for every horizon |
+| Theorem 4.5 | [`IsONSRun.regret_le_best_of_subgradient`](../../LeanOCO/Chapter04/NewtonBound.lean#L91) | Online Newton step with bounded subgradients for T ≥ 4 |
+| Lemma 4.6 | [`IsONSRun.regret_le_leverage_of_subgradient`](../../LeanOCO/Chapter04/NewtonBound.lean#L68) | Online Newton step via leverage scores for every horizon |
 | Lemma 4.7 | [`trace_sub_le_logdet`](../../LeanOCO/Chapter04/LogDet.lean#L38) | Matrix log-determinant inequality |
 | Algorithm 11 | [`ewoo`](../../LeanOCO/Chapter04/EWOO.lean#L80) | Exponentially weighted online optimization |
-| Algorithm 12 | [`ons`](../../LeanOCO/Chapter04/Newton.lean#L27) | Online Newton step |
+| Algorithm 12 | [`ons`](../../LeanOCO/Chapter04/Newton.lean#L29) | Online Newton step |
 
 ## Chapter 5
 
@@ -106,20 +106,20 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 | Theorem 5.8 | [`Oracle.mean_regret_sharp`](../../LeanOCO/Chapter05/FPLSharp.lean#L186) | Follow the perturbed leader for convex losses with a tuned step size |
 | Corollary 5.9 | [`Oracle.sampled_regret_sharp`](../../LeanOCO/Chapter05/FPLSharp.lean#L174) | Sampled linear leader in expectation |
 | Theorem 5.10 | [`algorithm18`](../../LeanOCO/Chapter05/ExpertFPL.lean#L578) | Expert advice with exponential perturbations |
-| Lemma 5.11 | [`full_trace_eq_sqrt_min`](../../LeanOCO/Chapter05/FullOpt.lean#L111) | Trace and optimal metric, including the range condition |
-| Theorem 5.12 | [`IsFullRun.regret_le_tuned`](../../LeanOCO/Chapter05/Full.lean#L150) | AdaGrad with the step size used in the proof. The notes cover both variants |
-| Lemma 5.13 | [`IsFullRun.regret_le_drift`](../../LeanOCO/Chapter05/Full.lean#L132) | Time-varying potential and metric drift |
+| Lemma 5.11 | [`full_trace_eq_sqrt_min`](../../LeanOCO/Chapter05/FullOpt.lean#L110) | Trace and optimal metric, including the range condition |
+| Theorem 5.12 | [`IsFullRun.regret_le_tuned`](../../LeanOCO/Chapter05/Full.lean#L151) | AdaGrad with the step size used in the proof. The notes cover both variants |
+| Lemma 5.13 | [`IsFullRun.regret_le_drift`](../../LeanOCO/Chapter05/Full.lean#L133) | Time-varying potential and metric drift |
 | Lemma 5.14 | [`full_solve_trace`](../../LeanOCO/Chapter05/FullOpt.lean#L52) | Terminal energy, allowing singular matrices |
 | Lemma 5.15 | [`full_drift_sum`](../../LeanOCO/Chapter05/FullDrift.lean#L53) | Sum of metric changes |
 | Proposition 5.16 | [`full_opt_penalized`](../../LeanOCO/Chapter05/FullOpt.lean#L73) | Positive semidefinite metric optimization |
-| Corollary 5.17 | [`full_cost_minimum`](../../LeanOCO/Chapter05/FullOpt.lean#L105) | Optimal fixed comparator cost |
+| Corollary 5.17 | [`full_cost_minimum`](../../LeanOCO/Chapter05/FullOpt.lean#L104) | Optimal fixed comparator cost |
 | Algorithm 13 | [`IsRFTLRun`](../../LeanOCO/Chapter05/RFTL.lean#L28) | Regularized follow the leader |
 | Algorithm 14 | [`IsAgileOMDRun`](../../LeanOCO/Chapter05/MirrorDescent.lean#L26) | Online mirror descent, lazy variant in Lemma 5.5 |
 | Algorithm 15 | [`egPlay`](../../LeanOCO/Chapter05/Exponentiated.lean#L36) | Exponentiated gradient |
 | Algorithm 16 | [`mean`](../../LeanOCO/Chapter05/FPL.lean#L138) | Mean perturbed leader for convex costs |
 | Algorithm 17 | [`play`](../../LeanOCO/Chapter05/FPL.lean#L134) | Sampled perturbed leader for linear costs |
 | Algorithm 18 | [`play`](../../LeanOCO/Chapter05/ExpertFPL.lean#L460) | Perturbed leader for expert advice |
-| Algorithm 19 | [`fullAdaGrad`](../../LeanOCO/Chapter05/Full.lean#L85) | AdaGrad, with the diagonal variant in Diagonal.lean |
+| Algorithm 19 | [`fullAdaGrad`](../../LeanOCO/Chapter05/Full.lean#L86) | AdaGrad, with the diagonal variant in Diagonal.lean |
 
 ## Chapter 6
 
@@ -135,7 +135,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 | Example 6.6 | [`random_sign_estimate_tendsto`](../../LeanOCO/Chapter06/SphereScalar.lean#L22) | Random sign in one dimension |
 | Lemma 6.7 | [`sphere_gradient`](../../LeanOCO/Chapter06/Sphere.lean#L145) | Gradient identity for continuous losses in positive finite dimension |
 | Corollary 6.8 | [`gradient`](../../LeanOCO/Chapter06/Ellipsoid.lean#L41) | Corrected. Inverse transpose for general invertible maps |
-| Theorem 6.9 | [`regret_tuned`](../../LeanOCO/Chapter06/FKMBound.lean#L149) | Corrected coefficient for FKM |
+| Theorem 6.9 | [`regret_tuned`](../../LeanOCO/Chapter06/FKMBound.lean#L150) | Corrected coefficient for FKM |
 | Definition 6.10 | [`IsBarrier`](../../LeanOCO/Chapter06/Barrier.lean#L31) | Barrier hypotheses and full rank on bounded domains |
 | Lemma 6.11 | [`gauge_bound`](../../LeanOCO/Chapter06/BarrierRadial.lean#L120) | Barrier geometry and Dikin feasibility |
 | Lemma 6.12 | [`constrained_distance`](../../LeanOCO/Chapter06/Barrier.lean#L201) | Local distance between constrained minimizers under a linear perturbation |
@@ -235,7 +235,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 | Lemma 12.4 | [`extension_error_book`](../../LeanOCO/Chapter12/Extension.lean#L264), [`projection_le_extension`](../../LeanOCO/Chapter12/Extension.lean#L117) | Approximation on the decision set and comparison after projection |
 | Theorem 12.5 | [`boost_book`](../../LeanOCO/Chapter12/Boost.lean#L141), [`boost_book_mean`](../../LeanOCO/Chapter12/Product.lean#L133) | Online boosting with leading coefficient 6√d, including the expected bound for independent copies |
 | Remark 3 after Theorem 12.5 | [`ball_unbiased`](../../LeanOCO/Chapter12/BallOracle.lean#L90), [`sampled_boost`](../../LeanOCO/Chapter12/Sampled.lean#L34) | One subgradient query per copy and round, with the same expected regret |
-| Lemma 12.6 | [`smooth_regret`](../../LeanOCO/Chapter12/Regret.lean#L97), [`smooth_regret_mean`](../../LeanOCO/Chapter12/Product.lean#L98) | Regret on smooth proxy losses and its expectation |
+| Lemma 12.6 | [`smooth_regret`](../../LeanOCO/Chapter12/Regret.lean#L99), [`smooth_regret_mean`](../../LeanOCO/Chapter12/Product.lean#L98) | Regret on smooth proxy losses and its expectation |
 | Algorithm 37 | [`boost`](../../LeanOCO/Chapter12/Boost.lean#L60) | Cascade of weak learners followed by projection |
 
 ## Chapter 13

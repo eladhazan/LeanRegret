@@ -17,7 +17,6 @@ Hazan, *Optimization for Machine Learning*, Chapter 9, and
 
 @[expose] public section
 
-set_option autoImplicit false
 
 namespace LeanOptimization.MatrixTheory
 open Matrix Finset

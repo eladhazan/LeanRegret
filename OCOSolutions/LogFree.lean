@@ -13,7 +13,6 @@ contracted. This permits the same comparator u at every step of the
 telescoping argument. Integrals below are iterated over fresh directions.
 -/
 
-set_option autoImplicit false
 namespace OCOSolutions.Geometry
 
 open MeasureTheory Metric

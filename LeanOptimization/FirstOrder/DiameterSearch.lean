@@ -12,7 +12,6 @@ Hazan, *Optimization for Machine Learning*, Exercise 4.2.
 There are two coordinate probes per dimension in a pass. Neither the test
 nor the doubling schedule uses any information about the diameter. -/
 
-set_option autoImplicit false
 noncomputable section
 namespace LeanOptimization.UnknownScales
 
@@ -34,7 +33,7 @@ private theorem probe_bound (hc : Convex ℝ K) (hb : Bornology.IsBounded K)
     inner ℝ v (u - a) ≤ (‖v‖ + Metric.diam K) * ‖P (a + v) - a‖ := by
   set z := P (a + v)
   have hz : IsProjection K (a + v) z := hp _
-  have hz' := (norm_eq_iInf_iff_real_inner_le_zero hc hz.mem).mp hz.nearest u hu
+  have hz' := hz.inner_le_zero hc hu
   rw [show a + v - z = v - (z - a) by abel, inner_sub_left] at hz'
   have hd : ‖u - z‖ ≤ Metric.diam K := by
     rw [← dist_eq_norm]

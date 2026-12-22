@@ -40,13 +40,13 @@ variable {η a b S z R : ℝ} {T : ℕ}
 private theorem first (hη : 0 < η) : Path η 1 1 1 (-1) := by
   let x : ℕ → Unit → ℝ := fun _ _ => 1
   let g : ℕ → Unit → ℝ := fun _ _ => -1
-  have he : diagScale g 1 () = 1 := by norm_num [diagScale, g]
-  refine ⟨x, g, ⟨fun _ _ => by simp [domain, x], ?_⟩, rfl,
+  have he : diagScale g 1 () = 1 := by norm_num [diagScale.eq_1, g]
+  refine ⟨x, g, IsDiagRun.mk (fun _ _ => by simp [domain, x]) ?_, rfl,
     fun t ht => by rw [show t = 0 by omega, he]; norm_num, rfl, he, by simp [x, g]⟩
   intro t ht u hu
   have hu1 : u () ≤ 1 := hu.2
   rw [show t = 0 by omega]
-  simp only [diagDistSq, Fintype.sum_unique, diagStep, zero_add, he, x, g, one_mul, div_one]
+  simp only [diagDistSq.eq_1, Fintype.sum_unique, diagStep.eq_1, zero_add, he, x, g, one_mul, div_one]
   rw [← neg_sq (1 - (1 - η * -1)), ← neg_sq (u () - (1 - η * -1))]
   exact pow_le_pow_left₀ (by linarith) (by linarith) _
 
@@ -62,14 +62,14 @@ private theorem extend (p : Path η T z S R) (v : ℝ) {z' S' : ℝ}
   have hG (t : ℕ) (ht : t < T) : G t = g t := ite_eq_left ht
   have hS0 (t : ℕ) (ht : t ≤ T) : diagScale G t = diagScale g t := by
     funext i
-    unfold diagScale
+    rw [diagScale.eq_1, diagScale.eq_1]
     congr 1
     exact sum_congr rfl fun s hs => by rw [hG s (lt_of_lt_of_le (mem_range.mp hs) ht)]
   have hs : diagScale G (T+1) () = S' := by
     apply (sq_eq_sq₀ (diagScale_nonneg _ _ _) hS.le).mp
     rw [diagScale_succ_sq, hS0 _ le_rfl, hscale, hsq]
     simp [G]
-  refine ⟨X, G, ⟨?_, ?_⟩, by rw [hX 0 (Nat.zero_le T), hx], ?_, by simp [X], hs, ?_⟩
+  refine ⟨X, G, IsDiagRun.mk ?_ ?_, by rw [hX 0 (Nat.zero_le T), hx], ?_, by simp [X], hs, ?_⟩
   · intro t ht
     rcases Nat.eq_or_lt_of_le ht with rfl | ht'
     · simpa [X, domain] using hb
@@ -78,13 +78,13 @@ private theorem extend (p : Path η T z S R) (v : ℝ) {z' S' : ℝ}
   · intro t ht u hu
     rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ ht) with rfl | ht'
     · have he : X (t+1) () = diagStep η G t (X t) () := by
-        rw [diagStep, hs, hX _ le_rfl, hend]
+        rw [diagStep.eq_1, hs, hX _ le_rfl, hend]
         simpa [X, G] using hz
-      simpa [diagDistSq, he] using
+      simpa [diagDistSq.eq_1, he] using
         mul_nonneg (diagScale_nonneg G (t+1) ()) (sq_nonneg (u () - diagStep η G t (X t) ()))
     · have hstep : diagStep η G t (x t) = diagStep η g t (x t) := by
         funext i
-        rw [diagStep, diagStep, hS0 _ ht', hG _ ht']
+        rw [diagStep.eq_1, diagStep.eq_1, hS0 _ ht', hG _ ht']
       rw [hS0 _ ht', hX _ ht', hX _ ht'.le, hstep]
       exact run.project _ ht' u hu
   · intro t ht
@@ -295,7 +295,7 @@ theorem diag_constant_sharp {η c : ℝ} (hη : 0 < η) (hc : c < η + 1 / (2 * 
   obtain ⟨x, g, run, hx, hp, _, hs, hr⟩ := p'
   refine ⟨_, x, g, run, hx, hp, ?_⟩
   refine lt_of_le_of_lt (mul_le_mul_of_nonneg_right (le_max_left c 0) (Real.sqrt_nonneg _)) ?_
-  rw [sqrt_diagFixedMinimum, diagTrace, Fintype.sum_unique, hs, hr]
+  rw [sqrt_diagFixedMinimum, diagTrace.eq_1, Fintype.sum_unique, hs, hr]
   exact hg
 
 /-- At the learning rate in the printed statement of Theorem 5.12

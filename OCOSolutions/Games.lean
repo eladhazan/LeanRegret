@@ -23,7 +23,6 @@ alternative proofs via Sion and Helly. We also use the same constant-rate
 regret lemma for the residual game and for centered hinge loss.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OCOSolutions.Games
 
@@ -1098,7 +1097,7 @@ theorem general_hinge_pac {Ω : Type*} [m : MeasurableSpace Ω]
   intro ω hω
   change L u + ε < L (batch (hingePlay B v proj) (s ω)) at hω
   have heq : sgdAverage T (x ω) = batch (hingePlay B v proj) (s ω) := by
-    simp only [sgdAverage,← Fin.sum_univ_eq_sum_range,smul_sum,batch,hingePlay,x]
+    simp only [sgdAverage, LeanOptimization.uniformAverage, ← Fin.sum_univ_eq_sum_range,smul_sum,batch,hingePlay,x]
   change normalized B L u + ε/(2*B) < normalized B L (sgdAverage T (x ω))
   rw [heq,normalized,normalized,← add_div]
   exact div_lt_div_of_pos_right (by linarith only [hω]) (by positivity)

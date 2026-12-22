@@ -34,7 +34,7 @@ noncomputable def includePoint (t : ℕ) (w x : E) : E :=
 theorem includePoint_sum (t : ℕ) (x : ℕ → E) :
     includePoint t (sgdAverage t x) (x t) = sgdAverage (t+1) x := by
   by_cases ht : t = 0
-  · simp [ht, includePoint, sgdAverage]
+  · simp [ht, includePoint, sgdAverage, LeanOptimization.uniformAverage]
   rw [includePoint, sgdAverage, sgdAverage, sum_range_succ, Nat.cast_succ, smul_add, smul_smul]
   rw [show (t : ℝ) / (t+1) * (t : ℝ)⁻¹ = ((t : ℝ) + 1)⁻¹ by field_simp, one_div]
 

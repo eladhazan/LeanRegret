@@ -33,7 +33,7 @@ $$
 
 For a minimizer $u$ this implies the printed exponential estimate, including $\alpha=\beta$. The chosen chord fraction stays in $[0,1]$ for all $0<\alpha\le\beta$.
 
-Algorithm 5 adds a quadratic regularizer. The contraction proof, [`ridgeGD_contraction_rate`](../../LeanOCO/Chapter02/Descent.lean#L311), uses $\rho=2\beta\log(T)/T$ and step $1/(\beta+\rho)$ for $T\ge2$. The geometric bound holds against any feasible comparator, so we can compare directly to a minimizer $u$ of $f$. If $\lVert x_1-u\rVert\le D$, this gives
+Algorithm 5 adds a quadratic regularizer. The contraction proof, [`ridgeGD_contraction_rate`](../../LeanOCO/Chapter02/Descent.lean#L312), uses $\rho=2\beta\log(T)/T$ and step $1/(\beta+\rho)$ for $T\ge2$. The geometric bound holds against any feasible comparator, so we can compare directly to a minimizer $u$ of $f$. If $\lVert x_1-u\rVert\le D$, this gives
 
 $$
 f(x_{T+1})-f(u)\le \frac{f(x_1)-f(u)}{T}+\frac{\beta D^2\log T}{T}.

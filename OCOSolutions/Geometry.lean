@@ -19,7 +19,6 @@ The sphere formula, projection and Blackwell reductions are imported
 theorems. Histories in the sign game have newest sign first.
 -/
 
-set_option autoImplicit false
 
 namespace OCOSolutions.Geometry
 
@@ -513,6 +512,7 @@ private theorem charged_gap (two : Bool) (hc : Convex ℝ K) (hb : closedBall (0
   have hs := ballSmooth_strongOn μ hd hl (shrink_convex hc δ) hsc
     (fun _ ha _ hz => query_mem hc hb hd hd' ha hz)
   have hg := lowerModel_of_strong hs (ballSmooth_smooth μ hd hl).2.2 x hx _ (shrink_mem hu δ)
+  unfold LeanOptimization.SupportsAt at hg
   rw [inner_sub_right, norm_sub_rev] at hg
   have hq : F (played two δ x v) - F x ≤ (if two then 0 else (G : ℝ)*δ) := by
     cases two with
@@ -916,6 +916,7 @@ private theorem bounded_comparison (hc : Convex ℝ K) (hb : closedBall (0 : E) 
   have hmodel (v : E) (hv : v ∈ shrink K δ) :
       B x + H / 2 * ‖x-v‖^2 ≤ B v + inner ℝ g x - inner ℝ g v := by
     have h := lowerModel_of_strong hs (ballSmooth_smooth μ hd hl).2.2 x hx1 v hv
+    unfold LeanOptimization.SupportsAt at h
     rw [inner_sub_right, norm_sub_rev] at h
     unfold g B
     linarith

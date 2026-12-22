@@ -11,7 +11,6 @@ The strong-convexity specialization of LeanRegret’s two-radius inequality
 is used in both the fixed and varying radius proofs.
 -/
 
-set_option autoImplicit false
 namespace OCOSolutions.Geometry
 open MeasureTheory Metric
 open LeanOCO.Chapter06 LeanOCO.Chapter06.FKM

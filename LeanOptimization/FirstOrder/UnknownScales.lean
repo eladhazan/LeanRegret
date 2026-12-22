@@ -19,7 +19,6 @@ for *every* comparator, unless a restart increases the phase radius. The two
 estimates are combined in `energy_regret`.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace LeanOptimization.UnknownScales
 
@@ -28,16 +27,13 @@ open Finset
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 variable {K : Set E} {P : E → E} {a : E} {D U : ℝ}
 
-/-- An exact projection, in the form returned by the Hilbert projection theorem. -/
-structure IsProjection (K : Set E) (y x : E) : Prop where
-  mem : x ∈ K
-  nearest : ‖y - x‖ = ⨅ z : K, ‖y - (z : E)‖
+/-- Historical name for the shared projection certificate. -/
+abbrev IsProjection (K : Set E) (y x : E) : Prop :=
+  LeanOptimization.IsProjection K y x
 
-/-- A complete convex feasible set admits the required projection oracle. -/
 theorem exists_oracle (hne : K.Nonempty) (hc : IsComplete K) (hK : Convex ℝ K) :
-    ∃ P : E → E, ∀ y, IsProjection K y (P y) := by
-  choose P hmem hmin using fun y : E => exists_norm_eq_iInf_of_complete_convex hne hc hK y
-  exact ⟨P, fun y => ⟨hmem y, hmin y⟩⟩
+    ∃ P : E → E, ∀ y, IsProjection K y (P y) :=
+  Classical.axiomOfChoice (exists_projection hne hc hK)
 
 /-- The phase starts at `a` with radius `B`. The state stores the decision `x`,
 the sum `S` of squared gradient norms and the sum `h` of the gradients.
@@ -71,7 +67,7 @@ def play (P : E → E) (a : E) (U : ℝ) (g : ℕ → E) : ℕ → State E
 
 /-- A projected step toward a nearby comparator. -/
 private theorem near_step {x w g z : E} {B S R : ℝ}
-    (hK : Convex ℝ K) (hx : x ∈ K) (hz : z ∈ K) (hb : 0 ≤ B) (hs : 0 ≤ S)
+    (hK : Convex ℝ K) (hz : z ∈ K) (hb : 0 ≤ B) (hs : 0 ≤ S)
     (hp : 0 < Real.sqrt (S + ‖g‖ ^ 2))
     (hw : IsProjection K (x - (B / Real.sqrt (S + ‖g‖ ^ 2)) • g) w)
     (hd : ‖x - z‖ ≤ 2 * B)
@@ -88,18 +84,7 @@ private theorem near_step {x w g z : E} {B S R : ℝ}
   have hcost : ‖g‖ ^ 2 ≤ 2 * (Q - Real.sqrt S) * Q := by
     have he : Q ^ 2 = S + ‖g‖ ^ 2 := Real.sq_sqrt (by positivity)
     linarith only [he, Real.sq_sqrt hs, sq_nonneg (Q - Real.sqrt S)]
-  -- The proposed update is a single round of the common projected run.
-  have run : IsProjectedRun K 1 (fun _ => B / Q)
-      (fun i => if i = 0 then x else w) (fun _ => g) := by
-    constructor
-    · intro i _
-      split <;> first | exact hx | exact hw.mem
-    · intro i hi u hu
-      obtain rfl : i = 0 := by omega
-      change ‖x - (B / Q) • g - w‖ ≤ ‖x - (B / Q) • g - u‖
-      rw [hw.nearest]
-      exact ciInf_le ⟨0, Set.forall_mem_range.2 fun _ => norm_nonneg _⟩ (⟨u, hu⟩ : K)
-  have hd2 := run.step hK hz (t := 0) (by decide)
+  have hd2 := hw.step hK hz
   change 2 * (B / Q) * inner ℝ g (x - z) ≤
     ‖x - z‖ ^ 2 - ‖w - z‖ ^ 2 + (B / Q) ^ 2 * ‖g‖ ^ 2 at hd2
   field_simp at hd2
@@ -120,7 +105,7 @@ theorem projected_comparator {y u h : E} {q : ℝ}
     (hd : ∀ x ∈ K, ∀ z ∈ K, ‖x - z‖ ≤ U)
     (hy : IsProjection K (a - (U / q) • h) y) :
     inner ℝ h (y - u) ≤ ‖y - a‖ * q := by
-  have p := (norm_eq_iInf_iff_real_inner_le_zero hK hy.mem).mp hy.nearest u hu
+  have p := hy.inner_le_zero hK hu
   rw [sub_right_comm, inner_sub_left, real_inner_smul_left, ← neg_sub y u,
     inner_neg_right, inner_neg_right] at p
   have hl := (real_inner_le_norm (a - y) (y - u)).trans
@@ -217,7 +202,7 @@ private theorem accumulate {s : State E} {V : ℝ} {R : E → ℝ} {g y w : E}
     have hdist : ‖s.x - z‖ ≤ 2 * s.B := by
       rw [two_mul]
       exact (dist_add a).trans (add_le_add hs.radius hd)
-    have hh := near_step hK hs.feasible hz hb hs.energy hq hw hdist (hs.near z hz hd)
+    have hh := near_step hK hz hb hs.energy hq hw hdist (hs.near z hz hd)
     rw [inner_sub_right] at hh
     rw [inner_add_left]
     linarith only [hh]

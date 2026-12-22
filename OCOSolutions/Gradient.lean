@@ -14,7 +14,6 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 The trajectories, indexing, finite conditional expectations, and matrix
 updates are the ones in LeanRegret. Indices start at zero throughout.
 -/
-set_option autoImplicit false
 noncomputable section
 namespace OCOSolutions.Gradient
 

@@ -130,7 +130,7 @@ $$
 ## Exercises
 
 1. The [nuclear norm bound](../../LeanOCO/Chapter07/Nuclear.lean#L26) uses Mathlib's singular values. Their support has cardinality equal to the rank, so bounding each term by one gives the claim.
-2. The [general trace identities](../../LeanOptimization/Matrix/NuclearTrace.lean#L64) hold for every real rectangular matrix. Given a rectangular singular value decomposition with orthonormal columns and nonnegative singular values, the [trace identities](../../LeanOCO/Chapter07/Nuclear.lean#L58) follow by taking the positive square roots of both Gram matrices. The existence of an SVD is an input to this argument.
+2. The [general trace identities](../../LeanOptimization/Matrix/NuclearTrace.lean#L63) hold for every real rectangular matrix. Given a rectangular singular value decomposition with orthonormal columns and nonnegative singular values, the [trace identities](../../LeanOCO/Chapter07/Nuclear.lean#L58) follow by taking the positive square roots of both Gram matrices. The existence of an SVD is an input to this argument.
 3. For [part (a)](../../LeanOCO/Chapter07/TraceSpectrum.lean#L71) the trace is at most one. For [part (b)](../../LeanOCO/Chapter07/Exercises.lean#L16) take a top unit eigenvector of the symmetric part. If the largest eigenvalue is negative, return zero.
 4. The [power schedule inequality](../../LeanOCO/Chapter07/Exercises.lean#L57) holds for any real $t\ge 1$ and $0\le c\le 1$. The key estimate is $(t+1)^c\le t^c+1$.
 

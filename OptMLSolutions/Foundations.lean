@@ -16,7 +16,6 @@ function on its coordinate set, with squared Euclidean distance evaluated
 by summing squares.
 -/
 
-set_option autoImplicit false
 
 namespace OptMLSolutions.Foundations
 open Finset LeanOCO.Chapter02
@@ -81,9 +80,11 @@ theorem hessian_conditioning [CompleteSpace E] (hK : Convex ℝ K) (hf : Differe
       LinearIsometryEquiv.apply_symm_apply]
   refine ⟨a, b, ha, hab, rfl, ?_, ?_⟩
   · intro u hu v hv
+    unfold LeanOptimization.SupportsAt
     rw [hid]
     exact (hessian_models hK hf hd hb hu hv).1
   · intro u hu v hv
+    unfold LeanOptimization.SmoothAt
     rw [hid]
     exact (hessian_models hK hf hd hb hu hv).2
 
@@ -97,12 +98,14 @@ alias add_strong := OCOSolutions.Foundations.add_strong
 theorem add_lower {p q : E → E} (hf : LowerModelOn K f p a)
     (hg : LowerModelOn K g q b) : LowerModelOn K (f+g) (p+q) (a+b) := by
   intro u hu v hv
+  unfold LeanOptimization.SupportsAt
   simp only [Pi.add_apply, inner_add_left]
   linarith only [hf u hu v hv, hg u hu v hv]
 
 theorem add_upper {p q : E → E} (hf : UpperModelOn K f p a)
     (hg : UpperModelOn K g q b) : UpperModelOn K (f+g) (p+q) (a+b) := by
   intro u hu v hv
+  unfold LeanOptimization.SmoothAt
   simp only [Pi.add_apply, inner_add_left]
   linarith only [hf u hu v hv, hg u hu v hv]
 

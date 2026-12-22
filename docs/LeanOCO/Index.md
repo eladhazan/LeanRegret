@@ -6,17 +6,17 @@ The [verification notes](Corrections.md) describe the tracked corrections.
 
 ## Shared proofs
 
-The links in each row open the book statements and the reusable inequality they rely on. For example, [OptML 4.2](../../LeanOptML/Chapter04.lean#L69) uses the regret bound from [OCO 3.1](../../LeanOCO/Chapter03/OGD.lean#L115). The [fixed-comparator proof](../../LeanOCO/Chapter03/OGD.lean#L90) applies the shared projected gradient estimate. It gives the coefficient $3/2$, which implies the coefficient $3$ in OptML.
+The links in each row open the book statements and the reusable inequality they rely on. For example, [OptML 4.2](../../LeanOptML/Chapter04.lean#L69) uses the regret bound from [OCO 3.1](../../LeanOCO/Chapter03/OGD.lean#L119). The [fixed-comparator proof](../../LeanOCO/Chapter03/OGD.lean#L94) applies the shared projected gradient estimate. It gives the coefficient $3/2$, which implies the coefficient $3$ in OptML.
 
 | Method | [OCO](Book.md) | [OptML](../LeanOptML/Book.md) | Reusable proof |
 | --- | --- | --- | --- |
-| Projected gradient descent | [3.1](../../LeanOCO/Chapter03/OGD.lean#L115) | [4.2](../../LeanOptML/Chapter04.lean#L69) | [`IsProjectedRun.convex_regret`](../../LeanOptimization/FirstOrder/Convex.lean#L83) |
-| Strongly convex losses | [3.3](../../LeanOCO/Chapter03/OGD.lean#L125) | [4.4](../../LeanOptML/Chapter04.lean#L85) | [`IsProjectedRun.strong_observed`](../../LeanOptimization/FirstOrder/Strong.lean#L55) |
-| Mirror descent | [5.6](../../LeanOCO/Chapter05/MirrorDescent.lean#L82) | [5.7](../../LeanOptML/Chapter05.lean#L67) | [`MirrorRun.regret_reverse`](../../LeanOptimization/Regularization/Mirror.lean#L116) |
-| Full-matrix AdaGrad | [5.12](../../LeanOCO/Chapter05/Full.lean#L150) | [6.3](../../LeanOptML/Chapter06.lean#L103) | [`IsMetricRun.regret_le_drift`](../../LeanOptimization/Adaptive/Metric.lean#L138) |
-| Frank–Wolfe | [7.1](../../LeanOCO/Chapter07/Offline.lean#L58) | [9.1](../../LeanOptML/Chapter09.lean#L69) | [`rate_on`](../../LeanOptimization/FrankWolfe/ConditionalGradient.lean#L163) |
+| Projected gradient descent | [3.1](../../LeanOCO/Chapter03/OGD.lean#L119) | [4.2](../../LeanOptML/Chapter04.lean#L69) | [`IsProjectedRun.convex_regret`](../../LeanOptimization/FirstOrder/Convex.lean#L100) |
+| Strongly convex losses | [3.3](../../LeanOCO/Chapter03/OGD.lean#L129) | [4.4](../../LeanOptML/Chapter04.lean#L85) | [`IsProjectedRun.strong_observed`](../../LeanOptimization/FirstOrder/Strong.lean#L55) |
+| Mirror descent | [5.6](../../LeanOCO/Chapter05/MirrorDescent.lean#L82) | [5.7](../../LeanOptML/Chapter05.lean#L67) | [`MirrorRun.regret_reverse`](../../LeanOptimization/Regularization/Mirror.lean#L118) |
+| Full-matrix AdaGrad | [5.12](../../LeanOCO/Chapter05/Full.lean#L151) | [6.3](../../LeanOptML/Chapter06.lean#L103) | [`IsMetricRun.regret_le_drift`](../../LeanOptimization/Adaptive/Metric.lean#L134) |
+| Frank–Wolfe | [7.1](../../LeanOCO/Chapter07/Offline.lean#L58) | [9.1](../../LeanOptML/Chapter09.lean#L73) | [`rate_on`](../../LeanOptimization/FrankWolfe/ConditionalGradient.lean#L160) |
 
-The books also draw on different parts of the library. OCO uses [online Newton with subgradients](../../LeanOptimization/SecondOrder/OnlineNewton.lean#L208) and [online-to-batch concentration](../../LeanOptimization/Reductions/Bounded.lean#L172). OptML uses [projected variance reduction](../../LeanOptimization/VarianceReduction/Projected.lean#L104), [accelerated restarts](../../LeanOptimization/Acceleration/Restart.lean#L124) and [local Newton steps](../../LeanOptimization/SecondOrder/Local.lean#L283).
+The books also draw on different parts of the library. OCO uses [online Newton with subgradients](../../LeanOptimization/SecondOrder/OnlineNewton.lean#L208) and [online-to-batch concentration](../../LeanOptimization/Reductions/Bounded.lean#L177). OptML uses [projected variance reduction](../../LeanOptimization/VarianceReduction/Projected.lean#L94), [accelerated restarts](../../LeanOptimization/Acceleration/Restart.lean#L124) and [local Newton steps](../../LeanOptimization/SecondOrder/Local.lean#L283).
 
 ## Convex optimization and first-order methods · Chapters 2 and 3
 

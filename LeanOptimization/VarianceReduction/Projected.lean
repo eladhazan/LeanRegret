@@ -80,17 +80,7 @@ theorem epoch_budget (ha : 0 < α) (hal : α ≤ L) (D : ℝ) (hT : 0 < T) :
   have hl := ha.trans_le hal
   have hj : 0 ≤ Real.log T :=
     Real.log_nonneg (by exact_mod_cast (show 1 ≤ T from hT))
-  have hs : (∑ t ∈ range T, strongRate α t * (L * D)^2 / 2) ≤
-      (L * D)^2 / (2 * α) * (1 + Real.log T) := by
-    refine le_trans ?_ (mul_le_mul_of_nonneg_left (harmonic_le_one_add_log T)
-      (show 0 ≤ (L * D)^2 / (2 * α) by positivity))
-    simp only [harmonic, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast, mul_sum]
-    simp only [Nat.cast_succ]
-    apply le_of_eq
-    apply sum_congr rfl
-    intro t _
-    unfold strongRate
-    field_simp
+  have hs := strong_budget ha (L * D) T
   have hu : α * D^2 / 2 + L / 2 * D^2 ≤ (L * D)^2 / α := by
     rw [le_div_iff₀ ha]
     linarith only [mul_le_mul_of_nonneg_right hal (show 0 ≤ α * D^2 by positivity),

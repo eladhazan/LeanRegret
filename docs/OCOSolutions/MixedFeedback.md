@@ -17,9 +17,9 @@ For $a=\varepsilon x_t(i)$ and $b=(1-a)/2$, the observation in the alternative m
 
 ## What the theorem guarantees
 
-Both proofs use the same [final step](../../OCOSolutions/Triangle.lean#L342) to convert the bound on expected arm weight into a fixed sequence.
+Both proofs use the same [final step](../../OCOSolutions/Triangle.lean#L296) to convert the bound on expected arm weight into a fixed sequence.
 
-Set $\varepsilon=\frac13\min(1,\sqrt{d/T})$. The loss sequence is chosen before the learner's seed is known. The same arm minimizes every loss and every coordinate lies in $[0,1]$. Both [entropy_lower_bound](../../OCOSolutions/EntropyCoin.lean#L256) and [mixed_feedback_lower_bound](../../OCOSolutions/Triangle.lean#L296) give one fixed sequence with expected regret strictly greater than
+Set $\varepsilon=\frac13\min(1,\sqrt{d/T})$. The loss sequence is chosen before the learner's seed is known. The same arm minimizes every loss and every coordinate lies in $[0,1]$. Both [entropy_lower_bound](../../OCOSolutions/EntropyCoin.lean#L255) and [mixed_feedback_lower_bound](../../OCOSolutions/Triangle.lean#L250) give one fixed sequence with expected regret strictly greater than
 
 $$
 \frac{1}{48}\min\{T,\sqrt{dT}\}.

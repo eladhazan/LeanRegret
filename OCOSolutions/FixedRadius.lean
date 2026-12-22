@@ -13,7 +13,6 @@ query and every comparator stay in the set, so this leaves the entire
 adaptive recursion unchanged.
 -/
 
-set_option autoImplicit false
 
 namespace OCOSolutions.Geometry
 

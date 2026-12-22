@@ -103,14 +103,14 @@ The dimension is one, $D=2$ and $G=1/16384$. The estimate has magnitude at most 
 
 Write $B(x,r)$ for the average on the ball and $S(x,r)$ for the average on
 its boundary. For continuous losses and $r>0$, the
-[radius derivative](../../LeanOCO/Chapter06/Radius.lean#L46) complements the
+[radius derivative](../../LeanOCO/Chapter06/Radius.lean#L45) complements the
 [gradient in the center](../../LeanOCO/Chapter06/Sphere.lean#L145).
 
 $$
 \partial_r B(x,r)=\frac{n}{r}\big(S(x,r)-B(x,r)\big).
 $$
 
-The [two-radius comparison](../../LeanOCO/Chapter06/Radius.lean#L344)
+The [two-radius comparison](../../LeanOCO/Chapter06/Radius.lean#L343)
 bounds the loss on a sampling sphere using a comparator at a larger radius.
 For convex losses bounded by one in absolute value on a convex set containing
 the unit ball, it needs no Lipschitz bound. Strong convexity gives an

@@ -48,10 +48,10 @@ $$
 
 [Determinant.lean](../../LeanOCO/Chapter04/Determinant.lean) uses the rank-one determinant identity for consecutive matrices to telescope the leverage costs. Comparing the final matrix with a scalar matrix of equal trace then gives a result in terms of the actual gradients.
 
-**Theorem 4.5.** Let $n\ge1$ be the dimension, $\gamma=\tfrac12\min\{1/(GD),\alpha\}$ and $\varepsilon=1/(\gamma^2D^2)$ with positive $G,D,\alpha$. Assume $\lVert g_t\rVert\le G$ and diameter at most $D$. The [subgradient proof](../../LeanOCO/Chapter04/NewtonBound.lean#L76) gives, for every horizon,
+**Theorem 4.5.** Let $n\ge1$ be the dimension, $\gamma=\tfrac12\min\{1/(GD),\alpha\}$ and $\varepsilon=1/(\gamma^2D^2)$ with positive $G,D,\alpha$. Assume $\lVert g_t\rVert\le G$ and diameter at most $D$. The [subgradient proof](../../LeanOCO/Chapter04/NewtonBound.lean#L77) gives, for every horizon,
 
 $$
 R_T(u)\le\frac{1}{2\gamma}\left(1+n\log\left(1+\frac{\sum_t\lVert g_t\rVert^2}{n\varepsilon}\right)\right).
 $$
 
-For $T\ge4$ this gives [Theorem 4.5](../../LeanOCO/Chapter04/NewtonBound.lean#L90) with the book’s bound $2(1/\alpha+GD)n\log T$. The formalization covers both each fixed comparator and the infimum over the domain.
+For $T\ge4$ this gives [Theorem 4.5](../../LeanOCO/Chapter04/NewtonBound.lean#L91) with the book’s bound $2(1/\alpha+GD)n\log T$. The formalization covers both each fixed comparator and the infimum over the domain.

@@ -15,7 +15,6 @@ Hazan, *Optimization for Machine Learning*, Propositions 6.1 and 6.2.
 
 @[expose] public section
 
-set_option autoImplicit false
 
 namespace LeanOptimization.Adaptive.PSD
 open Matrix

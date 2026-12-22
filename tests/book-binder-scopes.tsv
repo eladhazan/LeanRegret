@@ -1,0 +1,51 @@
+LeanOCO.Chapter02.IsProjection	LeanOCO.Chapter02.Projection 2720312623 13
+LeanOCO.Chapter02.IsProjection.casesOn	LeanOCO.Chapter02.Projection 2720312623 13
+LeanOCO.Chapter02.IsProjection.mem	LeanOCO.Chapter02.Projection 2720312623 13
+LeanOCO.Chapter02.IsProjection.minimizes	LeanOCO.Chapter02.Projection 2720312623 13
+LeanOCO.Chapter02.IsProjection.mk	LeanOCO.Chapter02.Projection 2720312623 13
+LeanOCO.Chapter02.IsProjection.rec	LeanOCO.Chapter02.Projection 2720312623 13
+LeanOCO.Chapter02.IsProjection.recOn	LeanOCO.Chapter02.Projection 2720312623 13
+LeanOCO.Chapter03.sgdAverage.eq_1	LeanOCO.Chapter03.SGD 2860711515 3	LeanOCO.Chapter03.SGD 2860711515 6
+LeanOCO.Chapter04.IsONSRun	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.IsONSRun.casesOn	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.IsONSRun.initial	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.IsONSRun.mk	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.IsONSRun.project	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.IsONSRun.rec	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.IsONSRun.recOn	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.IsONSRun.start	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.IsONSRun.update	LeanOCO.Chapter04.Newton 3427360162 84	LeanOCO.Chapter04.Newton 3427360162 87
+LeanOCO.Chapter04.ons.eq_1	LeanOCO.Chapter04.Newton 2142383075 3	LeanOCO.Chapter04.Newton 2142383075 6
+LeanOCO.Chapter04.ons.eq_2	LeanOCO.Chapter04.Newton 2142383075 3	LeanOCO.Chapter04.Newton 2142383075 6
+LeanOCO.Chapter04.ons.eq_def	LeanOCO.Chapter04.Newton 2142383075 3	LeanOCO.Chapter04.Newton 2142383075 6	LeanOCO.Chapter04.Newton 2142383075 155	LeanOCO.Chapter04.Newton 2142383075) "_hygCtx") 155) "LeanOCO") "Chapter04") "Newton") 2142383075 167
+LeanOCO.Chapter04.ons.match_1	LeanOCO.Chapter04.Newton 2142383075) "_hygCtx") 155) "LeanOCO") "Chapter04") "Newton") 2142383075 167	LeanOCO.Chapter04.Newton 2142383075) "_hygCtx") 155) "LeanOCO") "Chapter04") "Newton") 2142383075 167
+LeanOCO.Chapter05.IsDiagRun	LeanOCO.Chapter05.Diagonal 1537061925 7
+LeanOCO.Chapter05.IsDiagRun.casesOn	LeanOCO.Chapter05.Diagonal 1537061925 7
+LeanOCO.Chapter05.IsDiagRun.mem	LeanOCO.Chapter05.Diagonal 1537061925 7
+LeanOCO.Chapter05.IsDiagRun.mk	LeanOCO.Chapter05.Diagonal 1537061925 7
+LeanOCO.Chapter05.IsDiagRun.project	LeanOCO.Chapter05.Diagonal 1537061925 7
+LeanOCO.Chapter05.IsDiagRun.rec	LeanOCO.Chapter05.Diagonal 1537061925 7
+LeanOCO.Chapter05.IsDiagRun.recOn	LeanOCO.Chapter05.Diagonal 1537061925 7
+LeanOCO.Chapter05.IsFullRun	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.casesOn	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.mk	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.project	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.psd	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.rec	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.recOn	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.solve	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.square	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.IsFullRun.start	LeanOCO.Chapter05.Full 760245487 10
+LeanOCO.Chapter05.diagDistSq.eq_1	LeanOCO.Chapter05.Diagonal 3502038458 3
+LeanOCO.Chapter05.diagDualCost.eq_1	LeanOCO.Chapter05.DiagonalOpt 1607534862 3
+LeanOCO.Chapter05.diagFixedCost.eq_1	LeanOCO.Chapter05.DiagonalOpt 1224419477 3
+LeanOCO.Chapter05.diagFixedMinimum.eq_1	LeanOCO.Chapter05.DiagonalOpt 1247854770 3
+LeanOCO.Chapter05.diagTrace.eq_1	LeanOCO.Chapter05.Diagonal 3918544322 3
+LeanOCO.IsWeightedProjection	LeanOCO.Chapter04.WeightedProjection 3591157423 46
+LeanOCO.IsWeightedProjection.casesOn	LeanOCO.Chapter04.WeightedProjection 3591157423 46
+LeanOCO.IsWeightedProjection.mem	LeanOCO.Chapter04.WeightedProjection 3591157423 46
+LeanOCO.IsWeightedProjection.minimizes	LeanOCO.Chapter04.WeightedProjection 3591157423 46
+LeanOCO.IsWeightedProjection.mk	LeanOCO.Chapter04.WeightedProjection 3591157423 46
+LeanOCO.IsWeightedProjection.rec	LeanOCO.Chapter04.WeightedProjection 3591157423 46
+LeanOCO.IsWeightedProjection.recOn	LeanOCO.Chapter04.WeightedProjection 3591157423 46
+LeanOCO.energy.eq_1	LeanOCO.Chapter04.WeightedProjection 873542143 3

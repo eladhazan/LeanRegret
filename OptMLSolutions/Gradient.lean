@@ -8,7 +8,6 @@ public import LeanOptimization.FirstOrder.Stochastic
 /-! # Strong convexity and lower bounds
 The OCO proofs supply the uniform-average bounds and the sign game.
 The first round is indexed by zero. Expert losses below take values in {0,1}. -/
-set_option autoImplicit false
 noncomputable section
 namespace OptMLSolutions.Gradient
 

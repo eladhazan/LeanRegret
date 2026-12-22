@@ -1,5 +1,7 @@
 module
 
+meta import LeanOCO.BookAliases
+
 public import LeanOptimization.SecondOrder.Local
 public import LeanOptimization.SecondOrder.Preconditioned
 public import LeanOptML.NewtonLocal
@@ -27,7 +29,10 @@ open Real LeanOptimization
 open scoped Classical
 
 /-- Damping uses the available pairing of the gradient and direction. -/
-noncomputable def damping (q : ℝ) : ℝ := min (1/8) (1/(64 * √q))
+noncomputable def damping (q : ℝ) : ℝ :=
+  LeanOptimization.Newton.conservative q
+
+run_cmd LeanOCO.bookAliases `LeanOptimization.Newton.conservative `LeanOptML.Chapter10.damping [`_proof_1, `_proof_2, `eq_1]
 
 /-- The trial step is short enough to invoke the local Taylor estimate. -/
 theorem short_step {q r : ℝ} (hq : 0 < q) (hr : r^2 ≤ 2*q) :
@@ -43,7 +48,7 @@ theorem damped_decrease {q h h' : ℝ} (hq : 0 < q) (hd : 1/8 ≤ √q)
     rw [div_le_iff₀ (by positivity)]
     linarith only [hd]
   have he : damping q * q = √q / 64 := by
-    rw [damping, min_eq_right hu, div_mul_eq_mul_div, div_eq_div_iff (by positivity)
+    rw [damping.eq_1, min_eq_right hu, div_mul_eq_mul_div, div_eq_div_iff (by positivity)
       (by norm_num)]
     linarith only [Real.sq_sqrt hq.le]
   linarith only [ht, he, hd]
@@ -94,7 +99,7 @@ noncomputable def robustNewton (g : E → E) (v : ℕ → E → E) (x₀ : E) : 
 /-- Both the inverse-Hessian sandwich and the relative direction error
 criterion give these two bounds. -/
 def GoodDirection (g : E → E) (H : E → E → ℝ) (l : E → ℝ) (x w : E) : Prop :=
-  g x ≠ 0 → l x ^ 2 / 2 ≤ inner ℝ (g x) w ∧ H x w ^ 2 ≤ 2 * inner ℝ (g x) w
+  LeanOptimization.Newton.GoodDirection g H l x w
 
 /-- The sampled direction criterion. Here R is a square root of the
 Hessian at x and p is the exact Newton direction at that point. -/

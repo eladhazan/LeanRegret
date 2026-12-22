@@ -3,6 +3,7 @@ module
 public import LeanOptimization.VarianceReduction.Estimator
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Expect
 
 /-!
 # Uniform sampling with a history-dependent anchor
@@ -21,38 +22,39 @@ open Finset VarianceReduction
 
 variable {Ω ι A : Type*} [Fintype Ω] [Nonempty Ω] [Fintype ι] [Nonempty ι] {T : ℕ}
 
-/-- Uniform expectation on a finite sample space. -/
-noncomputable def avg (F : Ω → ℝ) : ℝ :=
-  (∑ w, F w) / (Fintype.card Ω : ℝ)
+/-- Uniform expectation, with the original function-style interface. -/
+noncomputable abbrev avg (F : Ω → ℝ) : ℝ := univ.expect F
 
+omit [Nonempty Ω] in
+theorem avg_eq (F : Ω → ℝ) : avg F = (∑ w, F w) / Fintype.card Ω :=
+  Fintype.expect_eq_sum_div_card F
+
+omit [Nonempty Ω] in
 theorem avg_mono {F G : Ω → ℝ} (h : ∀ w, F w ≤ G w) : avg F ≤ avg G :=
-  div_le_div_of_nonneg_right (sum_le_sum fun w _ => h w) (by positivity)
+  expect_le_expect fun w _ => h w
 
-@[simp] theorem avg_const (b : ℝ) : avg (fun _ : Ω => b) = b := by
-  have hn : 0 < (Fintype.card Ω : ℝ) := by exact_mod_cast Fintype.card_pos
-  simp only [avg, sum_const, card_univ, nsmul_eq_mul]
-  field_simp
+@[simp] theorem avg_const (b : ℝ) : avg (fun _ : Ω => b) = b :=
+  Fintype.expect_const b
 
 omit [Nonempty Ω] in
 theorem avg_sub (F G : Ω → ℝ) :
-    avg (fun w => F w - G w) = avg F - avg G := by
-  rw [avg, sum_sub_distrib, sub_div, avg, avg]
+    avg (fun w => F w - G w) = avg F - avg G :=
+  expect_sub_distrib univ F G
 
 omit [Nonempty Ω] in
 theorem avg_add (F G : Ω → ℝ) :
-    avg (fun w => F w + G w) = avg F + avg G := by
-  rw [avg, sum_add_distrib, add_div, avg, avg]
+    avg (fun w => F w + G w) = avg F + avg G :=
+  expect_add_distrib univ F G
 
 omit [Nonempty Ω] in
 theorem avg_mul (a : ℝ) (F : Ω → ℝ) :
-    avg (fun w => a * F w) = a * avg F := by
-  rw [avg, ← mul_sum, mul_div_assoc, avg]
+    avg (fun w => a * F w) = a * avg F :=
+  (mul_expect univ F a).symm
 
 omit [Nonempty Ω] in
 theorem avg_sum (F : ℕ → Ω → ℝ) (T : ℕ) :
-    avg (fun w => ∑ t ∈ range T, F t w) = ∑ t ∈ range T, avg (F t) := by
-  simp only [avg, ← sum_div]
-  rw [sum_comm]
+    avg (fun w => ∑ t ∈ range T, F t w) = ∑ t ∈ range T, avg (F t) :=
+  expect_sum_comm univ (range T) (fun w t => F t w)
 
 /-- The state at round t can read only letters strictly before t. -/
 def Predictable (X : (Fin T → ι) → ℕ → A) : Prop :=
@@ -78,7 +80,7 @@ theorem resample (j : Fin T) (F : (Fin T → ι) → ℝ) :
   have he := e.sum_comp (fun p => F p.1)
   rw [Fintype.sum_prod_type, Fintype.sum_prod_type] at he
   change (∑ w, ∑ i, F (Function.update w j i)) = ∑ w, ∑ _i : ι, F w at he
-  simp only [avg, ← sum_div, he, sum_const, card_univ, nsmul_eq_mul, ← mul_sum]
+  simp only [avg_eq, ← sum_div, he, sum_const, card_univ, nsmul_eq_mul, ← mul_sum]
   have hn : 0 < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
   rw [mul_div_cancel_left₀ _ hn.ne']
 
@@ -95,7 +97,7 @@ theorem residual_eq (hg : IsMean Set.univ g grad) (a b : E) :
     residual g grad a b = avg (fun i => ‖grad b - estimate g grad a b i‖ ^ 2) := by
   have hn : 0 < (Fintype.card ι : ℝ) := by exact_mod_cast Fintype.card_pos
   have he := hg.variance_identity (Set.mem_univ a) (Set.mem_univ b)
-  simp only [residual, avg, ← he, add_div, mul_div_cancel_left₀ _ hn.ne', add_sub_cancel_right]
+  simp only [residual, avg_eq, ← he, add_div, mul_div_cancel_left₀ _ hn.ne', add_sub_cancel_right]
   exact congrArg (fun r : ℝ => r / (Fintype.card ι : ℝ))
     (sum_congr rfl fun i _ => by rw [norm_sub_rev])
 
@@ -119,7 +121,7 @@ theorem moments (hg : IsMean Set.univ g grad) (hx : Predictable x)
     have eq (w : Fin T → ι) :
         avg (fun i => inner ℝ (grad (x w t) - estimate g grad (c w t) (x w t) i)
           (z w t - u)) = 0 := by
-      rw [avg, ← sum_inner, sum_sub_distrib, hg.estimate_sum (Set.mem_univ _) (Set.mem_univ _),
+      rw [avg_eq, ← sum_inner, sum_sub_distrib, hg.estimate_sum (Set.mem_univ _) (Set.mem_univ _),
         sum_const, card_univ, sub_self, inner_zero_left, zero_div]
     simp only [eq, avg_const]
   · rw [resample j]

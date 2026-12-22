@@ -1,5 +1,7 @@
 module
 
+meta import LeanOCO.BookAliases
+
 public import LeanOCO.Chapter05.Diagonal
 public import LeanOptimization.Adaptive.Benchmark
 
@@ -26,24 +28,26 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Every active coordinate has positive weight. -/
 def DiagCovers (a h : ι → ℝ) : Prop :=
-  (∀ i, 0 ≤ h i) ∧ (∀ i, 0 < a i → 0 < h i)
+  LeanOptimization.Adaptive.DiagCovers a h
 
 /-- The trace of the square root of the diagonal part. -/
-noncomputable def diagOptTrace (a : ι → ℝ) : ℝ := ∑ i, Real.sqrt (a i)
+noncomputable def diagOptTrace (a : ι → ℝ) : ℝ :=
+  LeanOptimization.Adaptive.diagOptTrace a
 
 /-- The pairing with the diagonal pseudoinverse. On the admissible set
 the only zero denominators occur at zero numerators. -/
-noncomputable def diagDualCost (a h : ι → ℝ) : ℝ := ∑ i, a i / h i
+noncomputable def diagDualCost (a h : ι → ℝ) : ℝ :=
+  LeanOptimization.Adaptive.diagDualCost a h
 
 /-- The diagonal optimizer with trace budget one. All weights vanish
 if no coordinate is active. -/
 noncomputable def diagOptWeights (a : ι → ℝ) : ι → ℝ :=
-  fun i => Real.sqrt (a i) / diagOptTrace a
+  LeanOptimization.Adaptive.diagOptWeights a
 
 variable {a h : ι → ℝ}
 
 theorem diagOptTrace_nonneg (a : ι → ℝ) : 0 ≤ diagOptTrace a :=
-  sum_nonneg fun _ _ => Real.sqrt_nonneg _
+  LeanOptimization.Adaptive.diagOptTrace_nonneg a
 
 theorem diagOptWeights_feasible (a : ι → ℝ) :
     DiagCovers a (diagOptWeights a) ∧ ∑ i, diagOptWeights a i ≤ 1 :=
@@ -52,7 +56,8 @@ theorem diagOptWeights_feasible (a : ι → ℝ) :
 /-- Completing a square with a common scalar k gives both minimizations. -/
 theorem diagOpt_lower (ha : ∀ i, 0 ≤ a i) (hh : DiagCovers a h) (k : ℝ) :
     2 * k * diagOptTrace a ≤ diagDualCost a h + k ^ 2 * ∑ i, h i := by
-  unfold diagOptTrace diagDualCost
+  unfold diagOptTrace diagDualCost LeanOptimization.Adaptive.diagOptTrace
+    LeanOptimization.Adaptive.diagDualCost
   rw [mul_sum, mul_sum, ← sum_add_distrib]
   apply sum_le_sum
   intro i _
@@ -65,11 +70,6 @@ theorem diagOpt_lower (ha : ∀ i, 0 ≤ a i) (hh : DiagCovers a h) (k : ℝ) :
   have hs := sq_nonneg (Real.sqrt (a i) - k * h i)
   rw [sub_sq, Real.sq_sqrt hi.le] at hs
   linarith only [hs]
-
-private theorem div_sqrt_eq_sqrt {z : ℝ} (hz : 0 ≤ z) : z / Real.sqrt z = Real.sqrt z := by
-  rcases hz.eq_or_lt with rfl | hz
-  · simp
-  rw [div_eq_iff (Real.sqrt_pos.mpr hz).ne', ← pow_two, Real.sq_sqrt hz.le]
 
 theorem diagOptWeights_cost (ha : ∀ i, 0 ≤ a i) :
     diagDualCost a (diagOptWeights a) = diagOptTrace a ^ 2 :=
@@ -92,7 +92,7 @@ theorem diagOpt_penalized (ha : ∀ i, 0 ≤ a i) :
     DiagCovers a r ∧ diagDualCost a r = diagOptTrace a ∧
       IsMinOn (fun h => diagDualCost a h + ∑ i, h i) {h | DiagCovers a h} r := by
   have he : diagDualCost a (fun i => Real.sqrt (a i)) = diagOptTrace a :=
-    sum_congr rfl fun i _ => div_sqrt_eq_sqrt (ha i)
+    sum_congr rfl fun i _ => LeanOptimization.Adaptive.div_sqrt_eq_sqrt (ha i)
   dsimp only
   refine ⟨⟨fun _ => Real.sqrt_nonneg _, fun _ hi => Real.sqrt_pos.mpr hi⟩, he, ?_⟩
   intro h hh
@@ -103,27 +103,30 @@ theorem diagOpt_penalized (ha : ∀ i, 0 ≤ a i) :
 
 /-- Diagonal of the cumulative gradient Gram matrix. -/
 noncomputable def diagCumulative (g : ℕ → ι → ℝ) (T : ℕ) (i : ι) : ℝ :=
-  ∑ t ∈ range T, g t i ^ 2
+  LeanOptimization.Adaptive.diagCumulative g T i
 
 /-- Sum of squared dual costs computed with one fixed metric. -/
 noncomputable def diagFixedCost (g : ℕ → ι → ℝ) (T : ℕ) (h : ι → ℝ) : ℝ :=
-  ∑ t ∈ range T, ∑ i, g t i ^ 2 / h i
+  LeanOptimization.Adaptive.diagFixedCost g T h
 
 /-- Metrics with trace at most one. This permits inactive
 coordinates to have zero weight. -/
 def diagComparators (g : ℕ → ι → ℝ) (T : ℕ) : Set (ι → ℝ) :=
-  {h | DiagCovers (diagCumulative g T) h ∧ ∑ i, h i ≤ 1}
+  LeanOptimization.Adaptive.diagComparators g T
 
 /-- The minimum over the fixed diagonal competitors in Lemma 5.11. -/
 noncomputable def diagFixedMinimum (g : ℕ → ι → ℝ) (T : ℕ) : ℝ :=
-  sInf (diagFixedCost g T '' diagComparators g T)
+  LeanOptimization.Adaptive.diagFixedMinimum g T
+
+run_cmd
+  bookAliases `LeanOptimization.Adaptive `LeanOCO.Chapter05
+    [`diagDualCost.eq_1, `diagCumulative.eq_1, `diagFixedCost.eq_1, `diagFixedMinimum.eq_1]
 
 variable (g : ℕ → ι → ℝ) (T : ℕ)
 
 omit [Fintype ι] in
-theorem diagCumulative_nonneg (i : ι) : 0 ≤ diagCumulative g T i := by
-  rw [diagCumulative]
-  exact sum_nonneg fun _ _ => sq_nonneg _
+theorem diagCumulative_nonneg (i : ι) : 0 ≤ diagCumulative g T i :=
+  LeanOptimization.Adaptive.diagCumulative_nonneg g T i
 
 omit [Fintype ι] in
 /-- The diagonal range condition can be checked on individual gradients. -/
@@ -139,6 +142,7 @@ theorem diagCovers_iff :
     refine ⟨hn, fun i hi => ?_⟩
     by_contra hneg
     have hz : diagCumulative g T i = 0 := by
+      rw [diagCumulative.eq_1]
       apply sum_eq_zero
       intro t ht
       have hzero : g t i = 0 := by
@@ -218,16 +222,16 @@ theorem diagFixedCost_least :
 
 /-- Corollary 5.17, including the case of zero total energy. -/
 theorem sqrt_diagFixedMinimum :
-    Real.sqrt (diagFixedMinimum g T) = diagTrace g T := by
-  rw [diagFixedMinimum, (diagFixedCost_least g T).csInf_eq]
-  exact Real.sqrt_sq (diagOptTrace_nonneg (diagCumulative g T))
+    Real.sqrt (diagFixedMinimum g T) = diagTrace g T :=
+  LeanOptimization.Adaptive.sqrt_diagFixedMinimum g T
 
 /-- If the pseudoinverse is used without the range condition, the zero
 matrix has trace zero and minimizes the criterion for every gradient stream. -/
 theorem unrestricted_diagFixedCost_least :
     IsLeast (diagFixedCost g T '' {h | (∀ i, 0 ≤ h i) ∧ ∑ i, h i ≤ 1}) 0 := by
-  refine ⟨⟨0, by simp, by simp [diagFixedCost]⟩, ?_⟩
+  refine ⟨⟨0, by simp, by simp [diagFixedCost, LeanOptimization.Adaptive.diagFixedCost]⟩, ?_⟩
   rintro _ ⟨h, hh, rfl⟩
+  rw [diagFixedCost.eq_1]
   exact sum_nonneg fun _ _ => sum_nonneg fun i _ => div_nonneg (sq_nonneg _) (hh.1 i)
 
 /-- The penalty suffers the same issue. On a single coordinate with
@@ -236,7 +240,7 @@ theorem unrestricted_diagPenalty_counterexample :
     let a : Unit → ℝ := fun _ => 1
     let r := fun i => Real.sqrt (a i)
     diagDualCost a 0 + (∑ _i : Unit, (0 : ℝ)) < diagDualCost a r + ∑ i, r i := by
-  norm_num [diagDualCost]
+  norm_num [diagDualCost, LeanOptimization.Adaptive.diagDualCost]
 
 /-- One step of the explicit square-root update on [0,1] with unit
 gradient and step size one. The learner pays one against a comparator
@@ -260,7 +264,8 @@ theorem unrestricted_diagRegret_counterexample :
   · intro t ht z _
     have ht0 : t = 0 := by omega
     subst t
-    norm_num [diagDistSq, diagStep, diagScale]
+    norm_num [diagDistSq, diagStep, diagScale, LeanOptimization.Adaptive.diagDistSq,
+      LeanOptimization.Adaptive.diagStep, LeanOptimization.Adaptive.diagScale]
     positivity
   · intro a ha b hb i
     rw [abs_le]

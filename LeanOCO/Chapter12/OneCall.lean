@@ -134,7 +134,7 @@ theorem exists_support {F : E → ℝ} (hf : ConvexOn ℝ Set.univ F)
   apply le_of_tendsto_of_tendsto' hlim hlim'
   intro n
   have hm := (moreau_models (ht (φ n)) hf hl).1 x (Set.mem_univ _) y (Set.mem_univ _)
-  simp only [zero_div, zero_mul, add_zero] at hm
+  simp only [LeanOptimization.supportsAt_zero] at hm
   change F x + inner ℝ (proxGrad F (τ (φ n)) x) (y - x) ≤ F y + τ (φ n) * ((G : ℝ)^2 / 2)
   linarith only [hm, (moreau_error (ht (φ n)) hl x).2, (moreau_error (ht (φ n)) hl y).1]
 

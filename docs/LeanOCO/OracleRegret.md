@@ -67,7 +67,7 @@ Convexity is unnecessary. The [two-vertex example](../../LeanOCO/OracleRegret/Ex
 shows that adding a linear term can reverse a strict preference shared by
 every mixture of the original columns.
 
-The proof uses the [FTL–BTL lemma from Chapter 5](../../LeanOptimization/Regularization/Leader.lean#L22)
+The proof uses the [FTL–BTL lemma from Chapter 5](../../LeanOptimization/Regularization/Leader.lean#L24)
 with initial cost $-\langle z,u\rangle$. For each [fixed perturbation](../../LeanOCO/OracleRegret/FTPL.lean#L53),
 compare the predictions with exact leaders that have seen the current cost.
 Breaking ties by the smallest current cost makes the

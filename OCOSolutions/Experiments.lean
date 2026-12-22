@@ -13,7 +13,6 @@ public import Mathlib.Tactic.Ring
 These statements concern real arithmetic, finite sums and an exact integer
 count. Empirical results are reproduced independently by the notebook.
 -/
-set_option autoImplicit false
 namespace OCOSolutions.Experiments
 open Finset
 noncomputable section

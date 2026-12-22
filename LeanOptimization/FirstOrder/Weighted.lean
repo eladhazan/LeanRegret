@@ -70,9 +70,8 @@ theorem IsProjectedRun.weighted_cancel (run : IsProjectedRun K T η x g)
 /-- Pass from a quadratic support inequality to the comparator form. -/
 theorem gap_of_support {f : E → ℝ} {a v : E} {α : ℝ}
     (h : f a + inner ℝ v (u - a) + α / 2 * ‖u - a‖ ^ 2 ≤ f u) :
-    f a - f u + α / 2 * ‖a - u‖ ^ 2 ≤ inner ℝ v (a - u) := by
-  rw [norm_sub_rev u, ← neg_sub a u, inner_neg_right] at h
-  linarith only [h]
+    f a - f u + α / 2 * ‖a - u‖ ^ 2 ≤ inner ℝ v (a - u) :=
+  SupportsAt.gap h
 
 omit [NormedAddCommGroup E] [InnerProductSpace ℝ E] in
 /-- Taking the best fixed comparator needs no minimizer. -/

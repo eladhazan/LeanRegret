@@ -10,7 +10,6 @@ public import OCOSolutions.Regularization
 
 The exercise names below point to the corresponding proofs in LeanRegret.
 Chapter 6 includes singular matrices via the range condition. -/
-set_option autoImplicit false
 
 namespace OptMLSolutions.Regularization
 

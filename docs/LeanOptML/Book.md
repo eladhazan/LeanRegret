@@ -45,13 +45,13 @@ The numbering follows [Version 1.0 of the lecture notes](https://www.ehazan.com/
 | 8.1 | [acceleration](../../LeanOptML/Chapter08.lean#L117) | LeanOptML |
 | 8.2 | [distance\_step](../../LeanOptML/Chapter08.lean#L56) | LeanOptML |
 | 8.3 | [coupled\_step](../../LeanOptML/Chapter08.lean#L75) | LeanOptML |
-| 9.1 | [conditionalGradient\_rate\_on](../../LeanOptML/Chapter09.lean#L69) | LeanOptML |
+| 9.1 | [conditionalGradient\_rate\_on](../../LeanOptML/Chapter09.lean#L73) | LeanOptML |
 | 10.1 | [IsSelfConcordant](../../LeanOptML/NewtonLocal.lean#L28) | LeanOptML |
 | 10.2 | [dikin](../../LeanOptML/NewtonLocal.lean#L34) | LeanOptML |
 | 10.3 | [hessian\_comparison\_of\_diagonal](../../LeanOptML/Polarization.lean#L171) | LeanOptML |
 | 10.4 | [local\_distance](../../LeanOptML/NewtonLocal.lean#L157) | LeanOptML |
-| 10.5 | [robustNewton\_bound](../../LeanOptML/Chapter10.lean#L159) | LeanOptML |
-| 10.6 | [damped\_decrease](../../LeanOptML/Chapter10.lean#L39) | LeanOptML |
+| 10.5 | [robustNewton\_bound](../../LeanOptML/Chapter10.lean#L164) | LeanOptML |
+| 10.6 | [damped\_decrease](../../LeanOptML/Chapter10.lean#L44) | LeanOptML |
 | 10.7 | [preconditioned\_hessian\_rate](../../LeanOptML/Preconditioner.lean#L56) | LeanOptML |
 | 10.8 | [scaled\_inverse\_series](../../LeanOptML/Inverse.lean#L359) | LeanOptML |
 | 10.9 | [singleEstimator](../../LeanOptML/Inverse.lean#L47) | LeanOptML |
@@ -65,18 +65,18 @@ The numbering follows [Version 1.0 of the lecture notes](https://www.ehazan.com/
 | Algorithm 1 | [polyak](../../LeanOCO/Chapter02/Polyak.lean#L100) | LeanOCO |
 | Algorithm 2 | [gd\_stationarity](../../LeanOptML/Chapter03.lean#L45) | LeanOptML |
 | Algorithm 3 | [sgd\_stationarity](../../LeanOptML/Chapter03.lean#L119) | LeanOptML |
-| Algorithm 4 | [ogd](../../LeanOCO/Chapter03/OGD.lean#L24) | LeanOCO |
-| Algorithm 5 | [sgd](../../LeanOCO/Chapter03/SGD.lean#L31) | LeanOCO |
+| Algorithm 4 | [ogd](../../LeanOCO/Chapter03/OGD.lean#L26) | LeanOCO |
+| Algorithm 5 | [sgd](../../LeanOCO/Chapter03/SGD.lean#L35) | LeanOCO |
 | Algorithm 6 | [hedge](../../LeanOCO/Chapter01/Experts.lean#L119) | LeanOCO |
 | Algorithm 7 | [IsRFTLRun](../../LeanOCO/Chapter05/RFTL.lean#L28) | LeanOCO |
 | Algorithm 8 | [IsAgileOMDRun](../../LeanOCO/Chapter05/MirrorDescent.lean#L26) | LeanOCO |
-| Algorithm 9 | [fullAdaGrad](../../LeanOCO/Chapter05/Full.lean#L85) | LeanOCO |
-| Algorithm 10 | [diagAdaGrad](../../LeanOCO/Chapter05/Diagonal.lean#L136) | LeanOCO |
+| Algorithm 9 | [fullAdaGrad](../../LeanOCO/Chapter05/Full.lean#L86) | LeanOCO |
+| Algorithm 10 | [diagAdaGrad](../../LeanOCO/Chapter05/Diagonal.lean#L130) | LeanOCO |
 | Algorithm 11 | [epochGD](../../LeanOptML/Chapter07.lean#L123) | LeanOptML |
 | Algorithm 12 | [phase](../../LeanOptML/Chapter08.lean#L41) | LeanOptML |
-| Algorithm 13 | [conditionalGradient](../../LeanOptML/Chapter09.lean#L47) | LeanOptML |
-| Algorithm 14 | [robustNewton](../../LeanOptML/Chapter10.lean#L88) | LeanOptML |
-| Algorithm 15 | [preconditioned](../../LeanOptML/Chapter10.lean#L180) | LeanOptML |
+| Algorithm 13 | [conditionalGradient](../../LeanOptML/Chapter09.lean#L51) | LeanOptML |
+| Algorithm 14 | [robustNewton](../../LeanOptML/Chapter10.lean#L93) | LeanOptML |
+| Algorithm 15 | [preconditioned](../../LeanOptML/Chapter10.lean#L185) | LeanOptML |
 
 ## Reading the statements
 
@@ -86,10 +86,10 @@ The numbering follows [Version 1.0 of the lecture notes](https://www.ehazan.com/
 - **Chapter 4.** For Lemma 4.1 an independent uniform index averages the risks of the predictions, including repeated predictions. The fresh-example identity uses product integration. Theorem 4.3 uses the one-dimensional instance of the random-sign lower bound, which suffices for the worst-case claim.
 - **Chapter 5.** The prediction and expert guarantees are reused directly. Algorithm 8 has an [agile version](../../LeanOCO/Chapter05/MirrorDescent.lean#L26) and a [lazy version](../../LeanOCO/Chapter05/Bregman.lean#L92). The latter is equivalent to linearized RFTL. Theorem 5.7 takes the local dual pairing and the lower bound on the reverse divergence as hypotheses. It requires a gradient of the regularizer at the plays and allows a boundary comparator.
 - **Chapter 6.** The matrix lemmas use positive semidefinite roots. A linear solve expresses the range condition for a singular matrix. The [cost identity](../../LeanOptML/Chapter06.lean#L39) shows why the choice of solution does not matter. The two benchmark minima concern the gradients observed by the run. The bounds with positive diameter apply to nontrivial domains. Regret on a singleton is zero.
-- **Chapter 7.** An [epoch](../../LeanOptML/Epoch.lean#L61) projects onto the intersection of the constraint set and the current ball. The full gradient is the empirical mean. [The deterministic estimate](../../LeanOptML/Epoch.lean#L173) allows a boundary optimum. The [concentration proof](../../LeanOptML/Azuma.lean#L77) counts uniform sample sequences. A [union bound](../../LeanOptML/Azuma.lean#L168) allows each new center to depend on earlier samples. [The length estimate](../../LeanOptML/Length.lean#L55) shows that $C=2048$ suffices. The epoch count condition is $H/2^N\le\epsilon$. The arithmetic cost in the text assumes the stated gradient and projection costs.
+- **Chapter 7.** An [epoch](../../LeanOptML/Epoch.lean#L61) projects onto the intersection of the constraint set and the current ball. The full gradient is the empirical mean. [The deterministic estimate](../../LeanOptML/Epoch.lean#L173) allows a boundary optimum. The [concentration proof](../../LeanOptML/Azuma.lean#L72) counts uniform sample sequences. A [union bound](../../LeanOptML/Azuma.lean#L163) allows each new center to depend on earlier samples. [The length estimate](../../LeanOptML/Length.lean#L55) shows that $C=2048$ suffices. The epoch count condition is $H/2^N\le\epsilon$. The arithmetic cost in the text assumes the stated gradient and projection costs.
 - **Chapter 8.** Each phase starts the gradient sequence at the preceding average and resets the other sequence to the original point. The [phase bound](../../LeanOptML/Chapter08.lean#L87) and the [restart induction](../../LeanOptML/Chapter08.lean#L102) give the final rate at the end of each phase.
-- **Chapter 9.** The rate applies after the first update with the two model inequalities on the constraint set. The [clipped recurrence](../../LeanOptML/Chapter09.lean#L36) works for every $H\ge 1$. For $H=1$ the [steps agree](../../LeanOptML/Chapter09.lean#L52) with LeanOCO’s. The [matrix completion example](../../LeanOptML/Chapter09.lean#L107) uses the determinant condition for a two-by-two matrix.
-- **Chapter 10.** [Least squares](../../LeanOptML/LeastSquares.lean#L54) allows singular normal equations. The self-concordance analysis uses positive definite local norms on a convex domain with feasible open unit Dikin ellipsoids. It derives the mixed third derivative bound by polarization. In the [Newton model](../../LeanOptML/NewtonLocal.lean#L40) derivatives are specified along chords. A [spectral sandwich](../../LeanOptML/Chapter10.lean#L120) or [a relative direction error bound](../../LeanOptML/Chapter10.lean#L101) suffices. The two alternatives in the [iteration count](../../LeanOptML/Chapter10.lean#L64) can occur in any order. The gap is at most one before the first contracting step. Counting it gives $T\ge 1024M+64\ln(1/\epsilon)$ for $0<\epsilon<1$ and initial gap at most $M$.
+- **Chapter 9.** The rate applies after the first update with the two model inequalities on the constraint set. The [clipped recurrence](../../LeanOptML/Chapter09.lean#L40) works for every $H\ge 1$. For $H=1$ the [steps agree](../../LeanOptML/Chapter09.lean#L56) with LeanOCO’s. The [matrix completion example](../../LeanOptML/Chapter09.lean#L111) uses the determinant condition for a two-by-two matrix.
+- **Chapter 10.** [Least squares](../../LeanOptML/LeastSquares.lean#L54) allows singular normal equations. The self-concordance analysis uses positive definite local norms on a convex domain with feasible open unit Dikin ellipsoids. It derives the mixed third derivative bound by polarization. In the [Newton model](../../LeanOptML/NewtonLocal.lean#L40) derivatives are specified along chords. A [spectral sandwich](../../LeanOptML/Chapter10.lean#L125) or [a relative direction error bound](../../LeanOptML/Chapter10.lean#L106) suffices. The two alternatives in the [iteration count](../../LeanOptML/Chapter10.lean#L69) can occur in any order. The gap is at most one before the first contracting step. Counting it gives $T\ge 1024M+64\ln(1/\epsilon)$ for $0<\epsilon<1$ and initial gap at most $M$.
 - **Section 10.4.** The [first estimator](../../LeanOptML/Inverse.lean#L164) sums conditional means over a random depth. Its [absolute integrability](../../LeanOptML/Inverse.lean#L284) follows from the contraction of the sampled products. For the second estimator we prove the [truncated mean](../../LeanOptML/Inverse.lean#L120), [local bias](../../LeanOptML/Inverse.lean#L318), [batch variance](../../LeanOptML/Batch.lean#L59) and [accuracy of a sampled direction](../../LeanOptML/Sampled.lean#L53). The [whole-run bound](../../LeanOptML/Sampled.lean#L94) uses independent uniform draws from a finite population of component Hessians at each point. It allows failure on the exceptional sample tables. The direction is applied to the scaled gradient without forming the matrix.
 - **Chapter 11.** Cube points are sets of negative coordinates. The [dictionary count](../../LeanOptML/Dictionary.lean#L24), [restricted search](../../LeanOptML/Dictionary.lean#L92) and [existence of the three minimizers](../../LeanOptML/LassoExistence.lean#L95) accompany the algorithm. Remark 11.3 links to parity as a counterexample to low-degree approximation. Remark 11.5 links to convexity of the penalized objective.
 - **Proposition 11.4.** The [random restricted-isometry estimate](../../LeanOptML/Recovery.lean#L26) for bounded orthonormal systems is an external input from [Rauhut’s survey](https://www.mathc.rwth-aachen.de/~rauhut/files/LinzRauhut.pdf#page=27). We prove the [deterministic reduction](../../LeanOptML/RIP.lean#L168) to noisy basis pursuit, including the increase in sparsity and the noise factor. A [separate bound for Boolean samples](../../LeanOptML/Sensing.lean#L109) proves stability without that input, using a sample count quadratic in sparsity.

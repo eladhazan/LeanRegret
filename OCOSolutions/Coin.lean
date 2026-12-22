@@ -15,7 +15,6 @@ arbitrary test functions. In particular discontinuous decisions are allowed.
 -/
 
 noncomputable section
-set_option autoImplicit false
 namespace OCOSolutions.Coin
 
 open MeasureTheory Set

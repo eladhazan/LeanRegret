@@ -101,9 +101,9 @@ For fixed contexts and losses, [`sampled_boost`](../../LeanOCO/Chapter12/Sampled
 
 ## Moreau smoothing
 
-For Exercise 3, [`moreau_smooth`](../../LeanOCO/Chapter12/Moreau.lean#L226), [`moreau_lipschitz`](../../LeanOCO/Chapter12/Moreau.lean#L255) and [`moreau_error`](../../LeanOCO/Chapter12/Moreau.lean#L126) prove that the Moreau envelope of a convex $G$-Lipschitz loss has a $1/\tau$-Lipschitz gradient, is $G$-Lipschitz, and satisfies $0\le f-M_\tau f\le \tau G^2/2$. Convexity matters here. For example, $f(x)=-|x|$ gives $M_\tau f(x)=-|x|-\tau/2$, which is not differentiable at zero.
+For Exercise 3, [`moreau_smooth`](../../LeanOCO/Chapter12/Moreau.lean#L228), [`moreau_lipschitz`](../../LeanOCO/Chapter12/Moreau.lean#L257) and [`moreau_error`](../../LeanOCO/Chapter12/Moreau.lean#L126) prove that the Moreau envelope of a convex $G$-Lipschitz loss has a $1/\tau$-Lipschitz gradient, is $G$-Lipschitz, and satisfies $0\le f-M_\tau f\le \tau G^2/2$. Convexity matters here. For example, $f(x)=-|x|$ gives $M_\tau f(x)=-|x|-\tau/2$, which is not differentiable at zero.
 
-For Exercise 4, [`moreau_boost`](../../LeanOCO/Chapter12/Moreau.lean#L276) only requires convexity and the Lipschitz property on compact $K$. It first extends $f$ by $q(x)=\min_{u\in K}(f(u)+G\lVert x-u\rVert)$. Projection gives $f(\Pi_K x)\le q(x)$, and $q=f$ on $K$. Taking $F=M_\tau q$ and $\tau=2D/(G\gamma\sqrt N)$ gives
+For Exercise 4, [`moreau_boost`](../../LeanOCO/Chapter12/Moreau.lean#L278) only requires convexity and the Lipschitz property on compact $K$. It first extends $f$ by $q(x)=\min_{u\in K}(f(u)+G\lVert x-u\rVert)$. Projection gives $f(\Pi_K x)\le q(x)$, and $q=f$ on $K$. Taking $F=M_\tau q$ and $\tau=2D/(G\gamma\sqrt N)$ gives
 
 $$
 \sum_{t=1}^T\big(f_t(x_t)-f_t(h(a_t))\big)

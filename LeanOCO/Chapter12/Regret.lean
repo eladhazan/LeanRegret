@@ -34,6 +34,8 @@ theorem round_bound (hm : Models F g L β T) (hb : 0 ≤ β) {t : ℕ} (ht : t <
         β / 2 * (D / γ) ^ 2 * η ^ 2 := by
   have h := hm.upper t ht x (Set.mem_univ _) (x + η • (w - x)) (Set.mem_univ _)
   have hl := hm.lower t ht x (Set.mem_univ _) u (Set.mem_univ _)
+  unfold LeanOptimization.SupportsAt at hl
+  unfold LeanOptimization.SmoothAt at h
   rw [add_sub_cancel_left, real_inner_smul_right, norm_smul, Real.norm_of_nonneg hη] at h
   simp only [inner_sub_right] at hl h ⊢
   linarith only [h, mul_le_mul_of_nonneg_left hl hη,

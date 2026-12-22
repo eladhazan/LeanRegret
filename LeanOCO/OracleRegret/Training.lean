@@ -55,7 +55,7 @@ theorem training_error (hm : 0 < m) (f : ℕ → E → ℝ) (σ δ : ℝ) (g x u
 /-- A tolerance of 1/√(t+1) on the perturbed sum adds at most 2√T to regret. -/
 theorem training_budget (T : ℕ) :
     (∑ t ∈ range T, 1 / Real.sqrt ((t : ℝ) + 1)) ≤ 2 * Real.sqrt T := by
-  simpa [Chapter03.ogdRate] using
+  simpa [Chapter03.ogdRate, LeanOptimization.convexRate] using
     Chapter03.sum_steps_le (D := 1) (G := 1) (by norm_num) (by norm_num) T
 
 end LeanOCO.OracleRegret

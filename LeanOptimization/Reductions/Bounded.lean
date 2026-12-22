@@ -121,6 +121,16 @@ theorem BoundedNoise.weighted_mgf (h : BoundedNoise P F T d) (w : ℕ → ℝ) :
     congr 1
     ring
 
+/-- The same bound with the variance proxy summed directly in the
+nonnegative reals, for use with the MGF algebra. -/
+theorem BoundedNoise.weighted_mgf_nnnorm (h : BoundedNoise P F T d) (w : ℕ → ℝ) :
+    HasSubgaussianMGF (fun ω => ∑ t ∈ range T, w t * d t ω)
+      (∑ t ∈ range T, ‖w t‖₊^2) P := by
+  rw [show (∑ t ∈ range T, ‖w t‖₊^2) = ⟨∑ t ∈ range T, (w t)^2, by positivity⟩ by
+    ext
+    simp; rfl]
+  exact h.weighted_mgf w
+
 omit [IsProbabilityMeasure P] in
 /-- Unit-bounded martingale increments are an instance of the noise model. -/
 theorem BoundedNoise.of_martingale {X : ℕ → Ω → ℝ} (h : Martingale X F P)
@@ -140,15 +150,10 @@ theorem BoundedNoise.of_martingale {X : ℕ → Ω → ℝ} (h : Martingale X F 
 theorem martingale_mgf {X : ℕ → Ω → ℝ} (h : Martingale X F P)
     (hd : ∀ t < T, ∀ᵐ ω ∂P, |X (t+1) ω - X t ω| ≤ 1) :
     HasSubgaussianMGF (fun ω => X T ω - X 0 ω) T P := by
-  have hp := (BoundedNoise.of_martingale h hd).weighted_mgf (fun _ => 1)
+  have hp := (BoundedNoise.of_martingale h hd).weighted_mgf_nnnorm (fun _ => 1)
   have hs (ω : Ω) : ∑ t ∈ range T, (X (t+1) ω - X t ω) = X T ω - X 0 ω :=
     sum_range_sub (fun t => X t ω) _
-  have ht : (⟨∑ _t ∈ range T, (1 : ℝ)^2, by positivity⟩ : NNReal) = T := by
-    ext
-    simp
-  erw [ht] at hp
-  simp only [one_mul, hs] at hp
-  exact hp
+  simpa only [one_mul, hs, nnnorm_one, one_pow, sum_const, card_range, nsmul_eq_mul, mul_one] using hp
 
 /-- The paired noise processes can be dependent. The MGF triangle bound
 controls their difference at once, avoiding a union bound. -/
@@ -156,14 +161,14 @@ theorem BoundedNoise.two_gap_tail (h : BoundedNoise P F T d) (he : BoundedNoise 
     (w : ℕ → ℝ) {a : ℝ} (ha : 0 ≤ a) :
     P.real {ω | a < ∑ t ∈ range T, w t * (d t ω - e t ω)} ≤
       exp (-a^2 / (8 * ∑ t ∈ range T, (w t)^2)) := by
-  have hp := ((h.weighted_mgf w).add (he.weighted_mgf w).neg).measure_ge_le ha
-  erw [← two_mul, mul_pow, NNReal.sq_sqrt] at hp
+  have hp := ((h.weighted_mgf_nnnorm w).add (he.weighted_mgf_nnnorm w).neg).measure_ge_le ha
+  rw [← two_mul, mul_pow, NNReal.sq_sqrt] at hp
   refine (measureReal_mono ?_).trans (hp.trans_eq ?_)
   · intro ω hω
     simpa only [Set.mem_ofPred, Pi.neg_apply, ← sub_eq_add_neg, mul_sub, sum_sub_distrib]
       using (le_of_lt (show a < ∑ t ∈ range T, w t * (d t ω - e t ω) from hω))
-  · erw [NNReal.coe_mul, NNReal.coe_pow, NNReal.coe_ofNat]
-    change exp (-a^2 / (2 * (2^2 * ∑ t ∈ range T, (w t)^2))) = _
+  · simp only [NNReal.coe_mul, NNReal.coe_pow, NNReal.coe_ofNat, NNReal.coe_sum,
+      coe_nnnorm, Real.norm_eq_abs, sq_abs]
     ring_nf
 
 /-- Weighted online-to-batch with failure probability at most `δ`. The

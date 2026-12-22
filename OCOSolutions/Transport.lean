@@ -17,7 +17,6 @@ linear part of the derivative integrates to zero, leaving a second-order
 error in the square of the mean.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OCOSolutions.Transport
 

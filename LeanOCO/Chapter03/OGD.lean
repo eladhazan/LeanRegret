@@ -1,5 +1,7 @@
 module
 
+meta import LeanOCO.BookAliases
+
 public import LeanOCO.Chapter02.Projection
 public import LeanOptimization.FirstOrder.Convex
 public import LeanOptimization.FirstOrder.Strong
@@ -62,13 +64,13 @@ theorem IsOGDRun.mem (run : IsOGDRun K T η x g) : ∀ t ≤ T, x t ∈ K
 /-- The book's projection certificates give a shared projected trajectory. -/
 theorem IsOGDRun.projected (run : IsOGDRun K T η x g) :
     LeanOptimization.IsProjectedRun K T η x g :=
-  ⟨run.mem, fun t ht => (run.step t ht).minimizes⟩
+  LeanOptimization.isProjectedRun_iff.mpr ⟨run.start, run.step⟩
 
 /-- The trajectory specifications agree for every schedule, including at horizon zero. -/
 theorem isOGDRun_iff_isProjectedRun :
     IsOGDRun K T η x g ↔ LeanOptimization.IsProjectedRun K T η x g :=
   ⟨IsOGDRun.projected, fun h =>
-    ⟨h.mem 0 (Nat.zero_le _), fun t ht => ⟨h.mem (t + 1) ht, h.nearest t ht⟩⟩⟩
+    ⟨h.mem 0 (Nat.zero_le _), h.project⟩⟩
 
 /-- Equations (3.3) and (3.5) with `w = 1 / η t`. -/
 theorem IsOGDRun.two_inner_le (run : IsOGDRun K T η x g) (hK : Convex ℝ K)
@@ -84,7 +86,9 @@ theorem IsOGDRun.two_inner_le (run : IsOGDRun K T η x g) (hK : Convex ℝ K)
 
 /-- Theorem 3.1 uses no advance knowledge of the horizon. -/
 noncomputable def ogdRate (D G : ℝ) (t : ℕ) : ℝ :=
-  D / (G * Real.sqrt ((t : ℝ) + 1))
+  LeanOptimization.convexRate D G t
+
+run_cmd LeanOCO.bookAliases `LeanOptimization.convexRate `LeanOCO.Chapter03.ogdRate [`eq_1]
 
 /-- Theorem 3.1 against an arbitrary fixed comparator. -/
 theorem IsOGDRun.regret_le (run : IsOGDRun K T (ogdRate D G) x g)
@@ -98,7 +102,7 @@ theorem IsOGDRun.regret_le (run : IsOGDRun K T (ogdRate D G) x g)
 
 /-- For strongly convex losses the growing inverse step matches the curvature. -/
 noncomputable def ogdStrongRate (α : ℝ) (t : ℕ) : ℝ :=
-  1 / (α * ((t : ℝ) + 1))
+  LeanOptimization.strongRate α t
 
 /-- Theorem 3.3 against any comparator. The strong subgradient inequality
 is exactly the curvature assumption used in (3.4). No diameter is needed. -/

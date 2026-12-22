@@ -97,8 +97,7 @@ theorem full_opt_attained (hs : S.PosSemidef)
 /-- Feasible cumulative dual costs for a fixed positive semidefinite
 metric with trace at most one. -/
 def fullDualCosts (g : ℕ → ι → ℝ) (T : ℕ) : Set ℝ :=
-  {z | ∃ H : Matrix ι ι ℝ, H.PosSemidef ∧ H.trace ≤ 1 ∧
-    ∃ v : ℕ → ι → ℝ, (∀ t < T, H *ᵥ v t = g t) ∧ (∑ t ∈ range T, g t ⬝ᵥ v t) = z}
+  LeanOptimization.Adaptive.fullDualCosts g T
 
 /-- Lemma 5.11 and Corollary 5.17, full-matrix case. The minimum
 is attained even if S has a null space. -/

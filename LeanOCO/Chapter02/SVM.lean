@@ -95,9 +95,9 @@ theorem iterates_bound (hc : 0 ≤ c) (t : ℕ) : ‖iterates z c t‖ ≤ radiu
     positivity
   | succ t ih =>
     let η := averagingRate 1 t
-    have hη : 0 ≤ η := by unfold η averagingRate; positivity
+    have hη : 0 ≤ η := by unfold η averagingRate LeanOptimization.linearRate; positivity
     have hle : η ≤ 1 := by
-      unfold η averagingRate
+      unfold η averagingRate LeanOptimization.linearRate
       rw [div_le_iff₀ (by positivity)]
       simp
     let x := iterates z c t

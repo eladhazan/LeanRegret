@@ -271,7 +271,7 @@ theorem IsFullRun.energy_le (run : IsFullRun K η T x g S v) (t : ℕ) (ht : t <
 theorem IsFullRun.regret_le (run : IsFullRun K η T x g S v) (hK : Convex ℝ K)
     (hη : 0 < η) (hd : ∀ a ∈ K, ∀ b ∈ K, (a - b) ⬝ᵥ (a - b) ≤ D ^ 2)
     (hu : u ∈ K) (hsub : ∀ t < T, f t (x t) + g t ⬝ᵥ (u - x t) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       (η + D ^ 2 / (2 * η)) * (S T).trace := by
   apply run.toMetricRun.regret_le run.energy_le _ hK hη hu hsub
   intro t ht
@@ -282,7 +282,7 @@ theorem IsFullRun.regret_le_tuned (run : IsFullRun K (D / Real.sqrt 2) T x g S v
     (hK : Convex ℝ K) (hD : 0 < D)
     (hd : ∀ a ∈ K, ∀ b ∈ K, (a - b) ⬝ᵥ (a - b) ≤ D ^ 2) (hu : u ∈ K)
     (hsub : ∀ t < T, f t (x t) + g t ⬝ᵥ (u - x t) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤ Real.sqrt 2 * D * (S T).trace := by
+    regret f x T u ≤ Real.sqrt 2 * D * (S T).trace := by
   refine (run.regret_le hK (by positivity) hd hu hsub).trans_eq ?_
   rw [tuned_coefficient hD]
 
@@ -290,7 +290,7 @@ theorem IsFullRun.regret_le_diameter (run : IsFullRun K D T x g S v)
     (hK : Convex ℝ K) (hD : 0 < D)
     (hd : ∀ a ∈ K, ∀ b ∈ K, (a - b) ⬝ᵥ (a - b) ≤ D ^ 2) (hu : u ∈ K)
     (hsub : ∀ t < T, f t (x t) + g t ⬝ᵥ (u - x t) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤ 3 / 2 * D * (S T).trace := by
+    regret f x T u ≤ 3 / 2 * D * (S T).trace := by
   refine (run.regret_le hK hD hd hu hsub).trans_eq ?_
   rw [diameter_coefficient hD]
 

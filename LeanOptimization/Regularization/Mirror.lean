@@ -1,5 +1,7 @@
 module
 
+public import LeanOptimization.FirstOrder.Models
+
 public import LeanOptimization.Regularization.Geometry
 
 /-!
@@ -80,7 +82,7 @@ theorem MirrorRun.movement (run : MirrorRun K v η T x g) (hη : 0 < η)
     (hsub : ∀ t < T, f t (x t) + inner ℝ (g t) (u - x t) ≤ f t u)
     {c : ℕ → ℝ} (hc : ∀ t < T, η * inner ℝ (g t) (x t - x (t+1)) -
       divergence R v (x (t+1)) (x t) ≤ c t) :
-    η * ∑ t ∈ range T, (f t (x t) - f t u) ≤ R u - R (x 0) + ∑ t ∈ range T, c t := by
+    η * regret f x T u ≤ R u - R (x 0) + ∑ t ∈ range T, c t := by
   let Φ (t : ℕ) := divergence R v u (x t)
   have h (t : ℕ) (ht : t ∈ range T) :
       η * (f t (x t) - f t u) ≤ Φ t - Φ (t+1) + c t := by
@@ -102,7 +104,7 @@ theorem MirrorRun.regret_forward (run : MirrorRun K v η T x g) (hη : 0 < η)
     (hsub : ∀ t < T, f t (x t) + inner ℝ (g t) (u - x t) ≤ f t u)
     (hp : ∀ t < T, inner ℝ (g t) (x t - x (t+1)) ≤ G t * d t)
     (hc : ∀ t < T, d t ^ 2 / 2 ≤ divergence R v (x (t+1)) (x t)) :
-    (∑ t ∈ range T, (f t (x t) - f t u)) ≤
+    regret f x T u ≤
       (R u - R (x 0)) / η + η / 2 * ∑ t ∈ range T, G t ^ 2 := by
   apply le_of_mul_le_mul_left _ hη
   conv_rhs => rw [mul_add, mul_div_cancel₀ _ hη.ne', ← mul_assoc, mul_sum]
@@ -119,7 +121,7 @@ theorem MirrorRun.regret_reverse (run : MirrorRun K v η T x g) (hη : 0 < η)
     (hp : ∀ t < T, inner ℝ (g t) (x t - x (t+1)) ≤ G t * d t)
     (hc : ∀ t < T, d t ^ 2 / 2 ≤ divergence R v (x t) (x (t+1)))
     (hn : ∀ t < T, 0 ≤ divergence R v (x (t+1)) (x t)) :
-    (∑ t ∈ range T, (f t (x t) - f t u)) ≤
+    regret f x T u ≤
       (R u - R (x 0)) / η + 2 * η * ∑ t ∈ range T, G t ^ 2 := by
   apply le_of_mul_le_mul_left _ hη
   conv_rhs => rw [mul_add, mul_div_cancel₀ _ hη.ne', ← mul_assoc, mul_sum]

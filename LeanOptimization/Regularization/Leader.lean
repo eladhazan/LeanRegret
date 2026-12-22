@@ -1,5 +1,7 @@
 module
 
+public import LeanOptimization.FirstOrder.Models
+
 public import LeanOptimization.Regularization.Geometry
 
 /-!
@@ -132,7 +134,7 @@ theorem LeaderRun.be_the_leader (r : LeaderRun K R g x η T) (hu : u ∈ K) :
 /-- A comparator-specific stability decomposition for arbitrary losses. -/
 theorem LeaderRun.stability (r : LeaderRun K R g x η T) (hu : u ∈ K)
     (hsub : ∀ t < T, f t (x t) + inner ℝ (g t) (u - x t) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       (∑ t ∈ range T, inner ℝ (g t) (x t - x (t+1))) + (R u - R (x 0)) / η := by
   rw [add_comm _ ((_ - _) / η), ← sub_le_iff_le_add, ← sum_sub_distrib]
   have h (t : ℕ) (ht : t ∈ range T) :
@@ -158,10 +160,7 @@ theorem leader_growth (hK : Convex ℝ K) {a z : E} (ha : a ∈ K) (hz : z ∈ K
   have h : L a - L z ≤ R z - R a - c := by
     apply ge_of_tendsto hd
     filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with s hs
-    have hw := hK ha hz (sub_nonneg.mpr hs.2.le) hs.1.le (by ring)
-    rw [show (1 - s) • a + s • z = a + s • (z - a) by
-      rw [sub_smul, smul_sub, one_smul]
-      abel] at hw
+    have hw := hK.add_smul_sub_mem ha hz (Set.Ioo_subset_Icc_self hs)
     have ho := hm _ hw
     rw [le_div_iff₀ hs.1]
     simp only [leaderObjective, ← sum_inner] at ho
@@ -190,7 +189,7 @@ theorem LeaderRun.regret (r : LeaderRun K R g x η T) (hu : u ∈ K)
     (hp : ∀ t < T, inner ℝ (g t) (x t - x (t+1)) ≤ G t * d t)
     (hg : ∀ t < T, d t ^ 2 / 2 ≤ leaderObjective R g η (t+1) (x t) -
       leaderObjective R g η (t+1) (x (t+1))) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       2 * η * (∑ t ∈ range T, G t ^ 2) + (R u - R (x 0)) / η := by
   refine (r.stability hu hsub).trans (add_le_add ?_ le_rfl)
   rw [mul_sum]

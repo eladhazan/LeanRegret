@@ -71,11 +71,7 @@ theorem expConcave_lower : type_of% (@LeanOCO.Chapter04.expConcave_lower.{v}) :=
 theorem recursion_eq {ι : Type*} [Fintype ι] [DecidableEq ι]
     (proj : Matrix ι ι ℝ → (ι → ℝ) → (ι → ℝ)) (grad : ℕ → (ι → ℝ) → (ι → ℝ))
     (x₀ : ι → ℝ) (γ ε : ℝ) :
-    ons proj grad x₀ γ ε = LeanOptimization.OnlineNewton.ons proj grad x₀ γ ε := by
-  funext t
-  induction t with
-  | zero => rw [ons, LeanOptimization.OnlineNewton.ons]
-  | succ t ih => rw [ons, LeanOptimization.OnlineNewton.ons, ih]
+    ons proj grad x₀ γ ε = LeanOptimization.OnlineNewton.ons proj grad x₀ γ ε := rfl
 
 theorem ons_isRun : type_of% (@LeanOCO.Chapter04.ons_isRun.{v}) := by
   intro ι _ _ K proj hp grad x₀ hx γ ε T

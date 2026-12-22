@@ -25,7 +25,6 @@ book companion's existing exercise results. New arguments include the exact
 exponential maximum, a linear-loss counterexample for Algorithm 13, and
 applications of the shared trace inequalities to the full-matrix metric.
 -/
-set_option autoImplicit false
 
 namespace OCOSolutions.Regularization
 open LeanOCO.Chapter05 Finset

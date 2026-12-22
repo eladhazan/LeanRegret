@@ -15,7 +15,6 @@ A real Hilbert space covers the Euclidean setting of the notes. The first
 iterate has index zero. The adjoint specializes to matrix transpose.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OptMLSolutions.SecondOrder
 

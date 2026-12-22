@@ -20,7 +20,6 @@ book's convention of representing each undirected edge once.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 namespace OptMLSolutions.Models
 open Finset Filter Topology InnerProductSpace

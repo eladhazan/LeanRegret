@@ -48,6 +48,7 @@ theorem query_cost (hc : Convex ℝ K) (hball : closedBall (0 : E) 1 ⊆ K)
   have hs := ballSmooth_strongOn μ hδ hl (shrink_convex hc δ) (strongConvexOn_zero.mpr hf)
     (fun _ hx _ hz => query_mem hc hball hδ hδ' hx hz)
   have hg := lowerModel_of_strong hs (ballSmooth_smooth μ hδ hl).2.2 x hx _ (shrink_mem hu δ)
+  unfold LeanOptimization.SupportsAt at hg
   rw [inner_sub_right] at hg
   have hq := hl.norm_sub_le (query δ x v) x
   rw [query, add_sub_cancel_left, norm_smul, norm_eq_of_mem_sphere, mul_one,

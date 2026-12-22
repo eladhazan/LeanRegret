@@ -10,7 +10,6 @@ expectation only needs each marginal history to have the fair-coin law.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 namespace OptMLSolutions.Cube
 open Finset LeanOCO.Chapter03

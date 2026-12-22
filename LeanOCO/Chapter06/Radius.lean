@@ -18,7 +18,6 @@ boundary of the set.
 
 @[expose] public section
 
-set_option autoImplicit false
 
 namespace LeanOCO.Chapter06.FKM
 

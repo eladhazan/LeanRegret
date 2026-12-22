@@ -21,7 +21,6 @@ r t. All statements use real arithmetic, independent of the particular
 data stream and of floating-point timings.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OptMLSolutions.Ratings
 open Finset LeanOCO.Chapter07

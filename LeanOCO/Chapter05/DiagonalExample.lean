@@ -50,7 +50,7 @@ private theorem path_extend {T : ℕ} {z S R : ℝ} (p : Path T z S R) (v : ℝ)
   have hX (t : ℕ) (ht : t ≤ T) : X t = x t := ite_eq_left ht
   have hG (t : ℕ) (ht : t < T) : G t = g t := ite_eq_left ht
   have hS0 (t : ℕ) (ht : t ≤ T) : diagScale G t () = diagScale g t () := by
-    unfold diagScale
+    rw [diagScale.eq_1, diagScale.eq_1]
     congr 1
     exact sum_congr rfl fun s hs => by rw [hG s (lt_of_lt_of_le (mem_range.mp hs) ht)]
   have hs : diagScale G (T+1) () = S' := by
@@ -66,10 +66,10 @@ private theorem path_extend {T : ℕ} {z S R : ℝ} (p : Path T z S R) (v : ℝ)
   · intro t ht
     rcases Nat.eq_or_lt_of_le (Nat.le_of_lt_succ ht) with rfl | ht'
     · refine ⟨hs.symm ▸ hS, ?_⟩
-      rw [diagStep, hs, hX _ le_rfl, hend, one_mul]
+      rw [diagStep.eq_1, hs, hX _ le_rfl, hend, one_mul]
       simpa [X, G] using hz
     · obtain ⟨hp, he⟩ := hstep t ht'
-      rw [hS0 _ ht', hX _ ht', hX _ ht'.le, diagStep, hG _ ht', hS0 _ ht']
+      rw [hS0 _ ht', hX _ ht', hX _ ht'.le, diagStep.eq_1, hG _ ht', hS0 _ ht']
       exact ⟨hp, he⟩
   · rw [sum_range_succ, ← hsum, hX _ le_rfl, hend]
     congr 1
@@ -152,15 +152,15 @@ private theorem path_to_run {T : ℕ} {z S R : ℝ} (p : Path T z S R) :
       (∀ t < T, 0 < diagScale g (t+1) ()) ∧
       diagTrace g T = S ∧ ∑ t ∈ range T, g t () * x t () = R := by
   obtain ⟨x, g, hx, hm, hp, _, hs, hr⟩ := p
-  refine ⟨x, g, ⟨hm, ?_⟩, ?_, fun t ht => (hp t ht).1, ?_, hr⟩
+  refine ⟨x, g, IsDiagRun.mk hm ?_, ?_, fun t ht => (hp t ht).1, ?_, hr⟩
   · intro t ht u _
     have he := (hp t ht).2
-    simpa [diagDistSq, he] using
+    simpa [diagDistSq.eq_1, he] using
       mul_nonneg (hp t ht).1.le (sq_nonneg (u () - diagStep 1 g t (x t) ()))
   · funext i
     cases i
     exact hx
-  · simpa [diagTrace] using hs
+  · simpa [diagTrace.eq_1] using hs
 
 /-- At the learning rate in the printed statement of Theorem 5.12,
 the regret against zero exceeds √2 times the root optimal fixed cost.

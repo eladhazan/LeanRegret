@@ -57,6 +57,7 @@ theorem upperModel_of_remainder
   intro a _ b _
   have h := (abs_le.mp (hr a (b - a))).2
   rw [add_sub_cancel] at h
+  unfold LeanOptimization.SmoothAt
   rw [← InnerProductSpace.toDual_apply_apply, toDual_gradient]
   linarith only [h]
 
@@ -69,8 +70,7 @@ private theorem initial_gap (hF : LipschitzWith G F) (hα : 0 < α)
     exact norm_fderiv_le_of_lipschitz ℝ hF
   have hi := (real_inner_le_norm (∇ F a) (a - u)).trans
     (mul_le_mul_of_nonneg_right hg (norm_nonneg _))
-  have hs := hl a ha u hu
-  rw [norm_sub_rev, ← neg_sub a u, inner_neg_right] at hs
+  have hs := (hl a ha u hu).gap
   apply (le_div_iff₀ (by positivity : 0 < 2 * α)).mpr
   linarith only [mul_le_mul_of_nonneg_left hi hα.le,
     mul_le_mul_of_nonneg_left hs hα.le, sq_nonneg ((G : ℝ) - α * ‖a - u‖)]

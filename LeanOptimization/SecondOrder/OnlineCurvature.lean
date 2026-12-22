@@ -1,5 +1,6 @@
 module
 
+public import LeanOptimization.FirstVariation
 public import Mathlib.Analysis.InnerProductSpace.Continuous
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Tactic.Abel
@@ -88,8 +89,6 @@ theorem ExpConcaveOn.tangent (hc : ExpConcaveOn K α f) (hy : y ∈ K) (hx : x �
   simp only [dotProduct_sub, neg_mul]
   linarith only [hs]
 
-open Filter Topology
-
 /-- A supporting subgradient of the loss gives a supporting plane from above
 for its exponential transform. This includes nonsmooth boundary points. -/
 theorem ExpConcaveOn.tangent_of_subgradient (hc : ExpConcaveOn K α f)
@@ -120,13 +119,10 @@ theorem ExpConcaveOn.tangent_of_subgradient (hc : ExpConcaveOn K α f)
     unfold q
     linarith only [mul_le_mul_of_nonneg_left hsup ha.le]
   -- Compare slopes at zero using 1 + tq ≤ exp (tq).
-  have hlim : Tendsto (fun t : ℝ => t * ((1 - w) * q)) (𝓝[>] 0) (𝓝 0) := by
-    have h : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
-    simpa using h.mul_const ((1 - w) * q)
   change w ≤ 1 - q
   suffices w - 1 + q ≤ 0 by linarith only [this]
-  apply ge_of_tendsto hlim
-  filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht
+  apply nonpos_of_le_mul_on_Ioo (b := (1 - w) * q)
+  intro t ht
   have hnon : 0 ≤ (1 - t) + t * w :=
     add_nonneg (sub_nonneg.mpr ht.2.le) (mul_nonneg ht.1.le hw.le)
   have hprod : ((1 - t) + t * w) * (t * q + 1) ≤ 1 := by

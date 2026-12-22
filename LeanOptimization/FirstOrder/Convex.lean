@@ -80,16 +80,14 @@ theorem IsProjectedRun.convex_observed (run : IsProjectedRun K T (convexRate D G
 
 /-- Convex regret against a fixed comparator with a radius bound only at
 the plays. The loss functions may be chosen adaptively. -/
-theorem IsProjectedRun.convex_regret (run : IsProjectedRun K T (convexRate D G) x g)
+theorem IsProjectedRun.convex_regret_of_support (run : IsProjectedRun K T (convexRate D G) x g)
     (hK : Convex ℝ K) (hD : 0 < D) (hG : 0 < G) (hu : u ∈ K)
     (hd : ∀ t < T, ‖x t - u‖ ≤ D) (hg : ∀ t < T, ‖g t‖ ≤ G)
-    (hsub : ∀ t < T, f t (x t) + inner ℝ (g t) (u - x t) ≤ f t u) :
-    (∑ t ∈ range T, (f t (x t) - f t u)) ≤ 3 / 2 * G * D * Real.sqrt T := by
+    (hsub : ∀ t < T, SupportsAt (f t) 0 (x t) (g t) u) :
+    regret f x T u ≤ 3 / 2 * G * D * Real.sqrt T := by
   have hl (t : ℕ) (ht : t ∈ range T) :
-      f t (x t) - f t u ≤ inner ℝ (g t) (x t - u) := by
-    have h := hsub t (mem_range.mp ht)
-    rw [← neg_sub (x t) u, inner_neg_right] at h
-    linarith only [h]
+      f t (x t) - f t u ≤ inner ℝ (g t) (x t - u) :=
+    (hsub t (mem_range.mp ht)).linear_gap
   have hb : (∑ t ∈ range T, convexRate D G t / 2 * ‖g t‖ ^ 2) ≤ G * D * Real.sqrt T := by
     refine le_trans ?_ (convex_budget hD hG T)
     exact sum_le_sum fun t ht => mul_le_mul_of_nonneg_left
@@ -97,5 +95,14 @@ theorem IsProjectedRun.convex_regret (run : IsProjectedRun K T (convexRate D G) 
       (by unfold convexRate; positivity)
   refine (sum_le_sum hl).trans ((run.convex_observed hK hD hG hu hd).trans ?_)
   linarith only [hb]
+
+/-- Linear supports give the same bound without writing a zero curvature term. -/
+theorem IsProjectedRun.convex_regret (run : IsProjectedRun K T (convexRate D G) x g)
+    (hK : Convex ℝ K) (hD : 0 < D) (hG : 0 < G) (hu : u ∈ K)
+    (hd : ∀ t < T, ‖x t - u‖ ≤ D) (hg : ∀ t < T, ‖g t‖ ≤ G)
+    (hsub : ∀ t < T, f t (x t) + inner ℝ (g t) (u - x t) ≤ f t u) :
+    regret f x T u ≤ 3 / 2 * G * D * Real.sqrt T :=
+  run.convex_regret_of_support hK hD hG hu hd hg
+    (fun t ht => supportsAt_zero.mpr (hsub t ht))
 
 end LeanOptimization

@@ -88,12 +88,7 @@ theorem stationary_of_support (hK : Convex ℝ K) (ha : a ∈ K)
   let z (s : ℝ) := a + s • (u - a)
   have feasible : ∀ᶠ s in 𝓝[>] (0 : ℝ), z s ∈ K := by
     filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with s h
-    have he : z s = (1 - s) • a + s • u := by
-      unfold z
-      rw [sub_smul, smul_sub, one_smul]
-      abel
-    rw [he]
-    exact hK ha hu (sub_nonneg.mpr h.2.le) h.1.le (by ring)
+    exact hK.add_smul_sub_mem ha hu (Set.Ioo_subset_Icc_self h)
   have hlim : Tendsto z (𝓝[>] (0 : ℝ)) (𝓝[K] a) := by
     refine tendsto_nhdsWithin_iff.mpr ⟨?_, feasible⟩
     have cont : Continuous z := continuous_const.add (continuous_id.smul continuous_const)

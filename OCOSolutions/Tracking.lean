@@ -23,7 +23,6 @@ names. Additional lemmas address the quantifiers, domain choices and constants
 specific to this guide. The training experiments are separate.
 -/
 
-set_option autoImplicit false
 
 namespace OCOSolutions.Tracking
 

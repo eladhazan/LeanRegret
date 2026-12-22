@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Series
 public import Mathlib.Algebra.BigOperators.Fin
-public import Mathlib.Data.Fintype.Pi
+public import LeanOptimization.Sampling.Fresh
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
@@ -23,26 +23,21 @@ namespace LeanOptML.Chapter07
 
 open Finset Real
 
+open LeanOptimization.Sampling in
 /-- If the sum over a fresh coordinate is bounded at every history,
 the same bound holds after averaging over entire words. -/
 private theorem resample_le {T : ℕ} {W : Type*} [Fintype W] [Nonempty W]
     (j : Fin T) (F G : (Fin T → W) → ℝ)
     (h : ∀ w, (∑ i, F (Function.update w j i)) ≤ Fintype.card W * G w) :
     (∑ w, F w) ≤ ∑ w, G w := by
-  let swap : ((Fin T → W) × W) → ((Fin T → W) × W) :=
-    fun p => (Function.update p.1 j p.2, p.1 j)
-  have inv : Function.Involutive swap := by
-    rintro ⟨w, i⟩
-    simp only [swap, Function.update_self, Function.update_idem, Function.update_eq_self]
-  let e : ((Fin T → W) × W) ≃ ((Fin T → W) × W) := ⟨swap, swap, inv, inv⟩
-  have he := e.sum_comp (fun p => F p.1)
-  rw [Fintype.sum_prod_type, Fintype.sum_prod_type] at he
-  change (∑ w, ∑ i, F (Function.update w j i)) = ∑ w, ∑ _i : W, F w at he
-  simp only [sum_const, card_univ, nsmul_eq_mul, ← mul_sum] at he
-  have hw : 0 < (Fintype.card W : ℝ) := by exact_mod_cast Fintype.card_pos
-  apply le_of_mul_le_mul_left _ hw
-  rw [← he, mul_sum]
-  exact sum_le_sum fun w _ => h w
+  have bound : avg F ≤ avg G := by
+    rw [resample j]
+    apply avg_mono
+    intro w
+    rw [avg_eq, div_le_iff₀ (by positivity), mul_comm]
+    exact h w
+  rw [avg_eq, avg_eq] at bound
+  exact (div_le_div_iff_of_pos_right (by positivity)).mp bound
 
 /-- Conditional Hoeffding lemma for a centered, bounded finite sample.
 The secant through ±B bounds the exponential on the interval. -/

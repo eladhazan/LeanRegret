@@ -11,7 +11,6 @@ linear oracle results refer to the shared rectangular matrix library.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 
 namespace OptMLSolutions.Matrices
 

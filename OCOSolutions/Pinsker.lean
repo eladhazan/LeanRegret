@@ -12,7 +12,6 @@ open OCOSolutions.Triangle
 open OCOSolutions.EntropyCoin
 
 noncomputable section
-set_option autoImplicit false
 namespace OCOSolutions.Pinsker
 
 /-- Bernoulli Hoeffding lemma. The second derivative of the log moment

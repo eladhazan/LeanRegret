@@ -21,7 +21,6 @@ open OCOSolutions.SimplexBandit (Player unit)
 open OCOSolutions.Triangle
 
 noncomputable section
-set_option autoImplicit false
 namespace OCOSolutions.EntropyCoin
 
 private theorem interval_bound {f : ℝ → ℝ} {B : ℝ} (hf : Measurable f)

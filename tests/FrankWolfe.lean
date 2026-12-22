@@ -105,7 +105,7 @@ theorem ml_recursion : type_of% (@LeanOptML.Chapter09.clipped_rate) := by
 
 theorem unit : type_of% (@LeanOptML.Chapter09.unit_schedule.{w}) := by
   intro E _ _ _ oracle f x₁
-  simp only [conditionalGradient, LeanOptML.Chapter09.weight, mul_one,
+  simp only [conditionalGradient, LeanOptML.Chapter09.weight, weight, mul_one,
     LeanOCO.Chapter07.conditionalGradient, LeanOCO.Chapter07.fwWeight]
 
 theorem ml_mem : type_of% (@LeanOptML.Chapter09.feasible.{w}) := by

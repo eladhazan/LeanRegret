@@ -11,7 +11,6 @@ atomic constraint keeps all iterates feasible, including the first update.
 -/
 
 @[expose] public section
-set_option autoImplicit false
 noncomputable section
 
 namespace OptMLSolutions.Feasibility

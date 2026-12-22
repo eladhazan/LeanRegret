@@ -15,6 +15,9 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K : Set E} {f l : E → ℝ} {g : E → E} {H : E → E → ℝ}
     {x u : E} {T : ℕ} {ε : ℝ}
 
+example (solve : E → E) (t : ℕ) : preconditioned solve g x (t+1) =
+    preconditioned solve g x t - (1/2 : ℝ) • solve (g (preconditioned solve g x t)) := rfl
+
 /-- The local certificates follow from the actual self-concordance,
 duality and feasibility conditions in the pinned book. -/
 theorem model (m : NewtonModel K f g H l u) : Newton.LocalModel K f g H l u :=

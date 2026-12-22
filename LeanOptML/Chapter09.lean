@@ -1,5 +1,7 @@
 module
 
+meta import LeanOCO.BookAliases
+
 public import LeanOCO.Chapter07.Offline
 public import LeanOptimization.FrankWolfe.ConditionalGradient
 public import Lemmata.FrankWolfe.Proof.Sequences
@@ -25,7 +27,9 @@ open scoped Gradient
 
 /-- Step from the book's iterate t + 1 to t + 2. -/
 noncomputable def weight (H : ℝ) (t : ℕ) : ℝ :=
-  min 1 (2 * H / ((t : ℝ) + 1))
+  LeanOptimization.FrankWolfe.weight H t
+
+run_cmd LeanOCO.bookAliases `LeanOptimization.FrankWolfe.weight `LeanOptML.Chapter09.weight [`_proof_1, `eq_1]
 
 theorem weight_mem {H : ℝ} (hH : 1 ≤ H) (t : ℕ) :
     weight H t ∈ Set.Icc (0 : ℝ) 1 := by
@@ -51,7 +55,7 @@ noncomputable def conditionalGradient (oracle : E → E) (f : E → ℝ) (x₁ :
 /-- The specialization H = 1 is exactly Algorithm 25 from LeanOCO. -/
 theorem unit_schedule (oracle : E → E) (f : E → ℝ) (x₁ : E) :
     conditionalGradient oracle f x₁ 1 = LeanOCO.Chapter07.conditionalGradient oracle f x₁ := by
-  simp only [conditionalGradient, weight, mul_one, LeanOCO.Chapter07.conditionalGradient,
+  simp only [conditionalGradient, weight, LeanOptimization.FrankWolfe.weight, mul_one, LeanOCO.Chapter07.conditionalGradient,
     LeanOCO.Chapter07.fwWeight]
 
 theorem feasible (hK : Convex ℝ K) (ho : IsLinearMinimizationOracle K oracle)

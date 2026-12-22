@@ -1,5 +1,6 @@
 module
 
+meta import LeanOCO.BookAliases
 public import LeanOCO.Chapter03.OGD
 public import LeanOptimization.FirstOrder.Averaging
 
@@ -23,7 +24,9 @@ variable {K : Set E} {T : ℕ} {x g : ℕ → E} {u : E} {α G : ℝ} {f : E →
 
 /-- The step size is 1/α on the first update. -/
 noncomputable def averagingRate (α : ℝ) (t : ℕ) : ℝ :=
-  2 / (α * ((t : ℝ) + 2))
+  LeanOptimization.linearRate α t
+
+run_cmd LeanOCO.bookAliases `LeanOptimization.linearRate `LeanOCO.Chapter02.averagingRate [`_proof_1, `eq_1]
 
 /-- The normalized weights of Theorem 2.10. -/
 noncomputable def averagingWeight (T t : ℕ) : ℝ :=
@@ -54,7 +57,7 @@ theorem weighted_descent_sum (run : IsOGDRun K T (averagingRate α) x g)
     (fun _ _ => by positivity) (fun _ _ => by unfold p; positivity) ?_
     (fun t ht => LeanOptimization.gap_of_support (hsub t ht))).trans ?_
   · intro t _
-    simp only [averagingRate, p, Nat.cast_succ, add_assoc, one_add_one_eq_two]
+    simp only [averagingRate, LeanOptimization.linearRate, p, Nat.cast_succ, add_assoc, one_add_one_eq_two]
     field_simp
     norm_num
   · have hp0 : p 0 = 0 := by simp [p]
@@ -66,7 +69,7 @@ theorem weighted_descent_sum (run : IsOGDRun K T (averagingRate α) x g)
           simp only [p, Nat.cast_succ]
           ring
         rw [he, zero_mul, zero_add]
-        unfold averagingRate
+        unfold averagingRate LeanOptimization.linearRate
         field_simp
         have hg2 := pow_le_pow_left₀ (norm_nonneg _) (hg t (mem_range.mp ht)) 2
         linarith only [sq_nonneg G, mul_le_mul_of_nonneg_left hg2

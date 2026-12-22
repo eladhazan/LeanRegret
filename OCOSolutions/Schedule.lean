@@ -13,7 +13,6 @@ body. The comparison pays the cost of contraction and the variance of
 the estimator from one potential increment.
 -/
 
-set_option autoImplicit false
 
 namespace OCOSolutions.Geometry
 

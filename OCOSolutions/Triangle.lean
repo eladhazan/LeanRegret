@@ -21,7 +21,6 @@ open OCOSolutions.Transport (noise)
 open OCOSolutions.SimplexBandit (Player unit play_int)
 
 noncomputable section
-set_option autoImplicit false
 namespace OCOSolutions.Triangle
 
 variable {S : Type*} [MeasurableSpace S] {d : ℕ}
@@ -218,56 +217,11 @@ theorem average_le (t : ℕ) (s : Ω → S) (hs : Measurable s) (U : ℝ)
     (h : ∀ zs : List ℝ, zs.length = t → (∀ z ∈ zs, z ∈ Ioc (0:ℝ) 1) →
       (∫ ω, regret P i ε zs (s ω) ∂μ) ≤ U) :
     ε/4 * (t - ∫ ω, mass P i ε t (s ω) ∂μ) ≤ U := by
-  induction t generalizing s U with
-  | zero =>
-    simpa [regret, mass] using h [] rfl (by simp)
-  | succ t ih =>
-    let nextS := fun (ω : Ω) (z : ℝ) => follow P i ε (s ω) z
-    have hn : Measurable (Function.uncurry nextS) :=
-      (follow_meas P i ε).comp ((hs.comp measurable_fst).prodMk measurable_snd)
-    let F := fun (ω : Ω) (z : ℝ) => mass P i ε t (nextS ω z)
-    have hF : Integrable (Function.uncurry F) (μ.prod noise) := mass_int P i ε t hn
-    let b := ∫ ω, 1 - P.play (s ω) i ∂μ
-    have hp : Integrable (fun ω => P.play (s ω) i) μ := by
-      simpa only [Pi.sub_def, sub_sub_cancel] using (integrable_const (μ := μ) (1:ℝ)).sub (play_int P i μ hs)
-    have hb : b = 1 - ∫ ω, P.play (s ω) i ∂μ := by
-      simp [b, integral_sub (integrable_const _) hp]
-    have hbump : Integrable (fun z => ε * min z (1-z)) noise :=
-      (by fun_prop : Continuous (fun z : ℝ => ε * min z (1-z))).continuousOn.integrableOn_Icc.mono_set
-        Ioc_subset_Icc_self
-    have hu : (∫ z, ε * min z (1-z)*b + ε/4 * (t - ∫ ω, F ω z ∂μ) ∂noise) ≤ ∫ _z, U ∂noise := by
-      refine integral_mono_ae ((hbump.mul_const b).add
-        (((integrable_const _).sub hF.integral_prod_right).const_mul _)) (integrable_const _) ?_
-      filter_upwards [ae_restrict_mem (μ := volume) (measurableSet_Ioc (a := (0:ℝ)) (b := 1))]
-        with z hz
-      have hs' : Measurable (fun ω => nextS ω z) := hn.comp (measurable_id.prodMk measurable_const)
-      rw [add_comm, ← le_sub_iff_add_le]
-      apply ih _ hs'
-      intro zs hzs good
-      have h' := h (z :: zs) (by simp [hzs]) (by
-        intro y hy
-        rcases List.mem_cons.mp hy with rfl|hy
-        · exact hz
-        · exact good y hy)
-      simp only [regret, gap] at h'
-      rw [integral_add ((play_int P i μ hs).const_mul _) (regret_int P i ε μ zs hs'),
-        integral_const_mul] at h'
-      rw [le_sub_iff_add_le, add_comm]; exact h'
-    have hzint : Integrable (fun z => ∫ ω, F ω z ∂μ) noise := hF.integral_prod_right
-    have hi : Integrable (fun z => ε/4 * (t - ∫ ω, F ω z ∂μ)) noise :=
-      ((integrable_const _).sub hzint).const_mul _
-    rw [integral_add (hbump.mul_const b) hi, integral_mul_const, Coin.mean_discount,
-      integral_const_mul, integral_sub (integrable_const _) hzint,
-      ← integral_integral_swap hF, hb] at hu
-    simp only [integral_const, probReal_univ, one_smul] at hu
-    simp only [mass, Nat.cast_succ]
-    have hw : Integrable (fun ω => ∫ z, mass P i ε t (follow P i ε (s ω) z) ∂noise) μ :=
-      hF.integral_prod_left
-    rw [integral_add hp hw]
-    convert hu using 1
-    change ((ε/4) * ((t:ℝ) + 1 - ((∫ ω, P.play (s ω) i ∂μ) + ∫ ω, ∫ z, F ω z ∂noise ∂μ))) = _
-    ring
-
+  exact SimplexBandit.average_le_of_discount P i μ (follow P i ε) (fun z => ε * min z (1-z))
+    (follow_meas P i ε) (by fun_prop) (Coin.mean_discount ε) (mass P i ε) (regret P i ε)
+    (fun _ => rfl) (fun _ _ => rfl) (fun _ => rfl) (fun _ _ _ => rfl)
+    (fun n _ hs => mass_int P i ε n hs) (fun zs _ hs => regret_int P i ε μ zs hs)
+    t s hs U h
 
 /-- Even when discounted, some arm gets less than three quarters of
 the total weight in expectation over play and the initial seed. -/

@@ -26,7 +26,7 @@ The Hessian theorems use derivatives at the feasible points, a positive definite
 
 [Algorithm 13](../../LeanOCO/Chapter05/RFTL.lean) minimizes $R(x)+\eta\sum_{s<t}\langle g_s,x\rangle$. For a given gradient sequence, minimizers exist on a nonempty compact set whenever $R$ is continuous there. The bounds allow any minimizing ties.
 
-* Lemma 5.4 compares the sequence of updated leaders with a fixed comparator. Its [general form](../../LeanOptimization/Regularization/Leader.lean#L22) also applies to the nonconvex costs in [Chapter 14](OracleRegret.md).
+* Lemma 5.4 compares the sequence of updated leaders with a fixed comparator. Its [general form](../../LeanOptimization/Regularization/Leader.lean#L24) also applies to the nonconvex costs in [Chapter 14](OracleRegret.md).
 * Lemma 5.3 reduces regret to $\sum_t\langle g_t,x_t-x_{t+1}\rangle$ plus $(R(u)-R(x_1))/\eta$.
 * Theorem 5.2 bounds each stability term using optimality and the local norm. With $B_R(x_t,x_{t+1})=\tfrac12\lVert x_t-x_{t+1}\rVert_t^2$ the result is
 
@@ -113,9 +113,9 @@ $\operatorname{tr} X\le b$. It proves uniqueness as well as attainment.
 The [weighted square identity](../../LeanOptimization/Adaptive/TraceBudget.lean#L35)
 also yields a [supporting affine bound](../../LeanOptimization/Adaptive/TraceBudget.lean#L47)
 for the trace of the square root at $A$. The comparison matrix can be singular.
-The [square-root order theorem](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L52)
+The [square-root order theorem](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L51)
 also applies to singular matrices. For a singular metric, the
-[Moore–Penrose benchmark](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L105)
+[Moore–Penrose benchmark](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L104)
 requires range inclusion. The [same square completion](../../LeanOptimization/Adaptive/Benchmark.lean#L48)
-works for a singular metric $H$ whenever $HV=\sqrt A$. The [general budget theorem](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L122)
+works for a singular metric $H$ whenever $HV=\sqrt A$. The [general budget theorem](../../LeanOptimization/Adaptive/Pseudoinverse.lean#L121)
 gives the unique minimizer $b\sqrt A/\operatorname{tr}(\sqrt A)$ for all nonzero $A\succeq0$.

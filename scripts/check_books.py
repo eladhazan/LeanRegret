@@ -6,15 +6,25 @@ from pathlib import Path
 import re
 
 from audit_sources import code
-from compare_api import inventory
+from compare_api import historical_signature, inventory
 from functools import cache
 import argparse
 
 
 def signatures(directory):
-    # Use the exact compiler from lean-toolchain for both sides of this comparison.
-    return {name: hashlib.sha256(signature.encode()).hexdigest()
-            for name, signature in inventory(directory, "both").items()}
+    # Keep the original digest authoritative, even for moved structures.
+    scope_path = Path(__file__).resolve().parents[1] / "tests" / "book-binder-scopes.tsv"
+    scopes = {}
+    for row in scope_path.read_text(encoding="utf-8").splitlines():
+        key, *names = row.split("\t")
+        if key in scopes or not names:
+            raise SystemExit(f"Invalid binder record for {key}")
+        scopes[key] = names
+    result = {}
+    for name, signature in inventory(directory, "both").items():
+        signature = historical_signature(name, signature, scopes.get(name))
+        result[name] = hashlib.sha256(signature.encode()).hexdigest()
+    return result
 
 
 def check_api():
@@ -45,11 +55,25 @@ def check_exercises():
     counts = Counter((ids != "-", kind) for ids, kind, _ in expected.values())
     if counts != {(True, "theorem"): 246, (True, "def"): 2, (False, "def"): 313}:
         raise SystemExit("Incomplete v1.1.0 exercise baseline")
+    # A migrated definition must match both the archived and reviewed digests.
+    # FirstOrderCompatibility and AdaptiveCompatibility prove the old formulae
+    # by reduction. Also check the new core definitions behind those aliases.
+    moved = added = 0
+    with Path("tests/shared-definitions.tsv").open(encoding="utf-8") as stream:
+        for name, old, current in csv.reader(stream, delimiter="\t"):
+            before = None if old == "-" else ("-", "def", old)
+            if expected.get(name) != before:
+                raise SystemExit(f"Invalid exercise migration: {name}")
+            moved += before is not None
+            added += before is None
+            expected[name] = ("-", "def", current)
+    if (moved, added) != (9, 12):
+        raise SystemExit("Incomplete definition migration")
     now = exercise_signatures(Path("."))
     changed = sorted(k for k, v in expected.items() if now.get(k) != v)
     if changed:
         raise SystemExit(f"Missing or changed exercise references, types or definitions: {changed}")
-    print("Checked 248 indexed exercise declarations and 313 supporting definitions.")
+    print("Checked 248 indexed exercise declarations and 313 original and 12 additional supporting definitions.")
 
 
 @cache

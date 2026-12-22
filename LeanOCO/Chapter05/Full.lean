@@ -1,5 +1,7 @@
 module
 
+meta import LeanOCO.BookAliases
+
 public import LeanOCO.Chapter05.FullDrift
 public import LeanOCO.Chapter05.FullOpt
 
@@ -22,13 +24,14 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Algorithm 19, full variant. The square-root and solve equations allow
 singular metrics, including the initial zero matrix. -/
-structure IsFullRun (K : Set (ι → ℝ)) (η : ℝ) (T : ℕ) (x g : ℕ → ι → ℝ)
-    (S : ℕ → Matrix ι ι ℝ) (v : ℕ → ι → ℝ) : Prop where
-  start : x 0 ∈ K
-  psd : ∀ t ≤ T, (S t).PosSemidef
-  square : ∀ t ≤ T, S t * S t = ∑ s ∈ range t, vecMulVec (g s) (g s)
-  solve : ∀ t < T, S (t+1) *ᵥ v t = g t
-  project : ∀ t < T, IsWeightedProjection K (S (t+1)) (x t - η • v t) (x (t+1))
+abbrev IsFullRun (K : Set (ι → ℝ)) (η : ℝ) (T : ℕ) (x g : ℕ → ι → ℝ)
+    (S : ℕ → Matrix ι ι ℝ) (v : ℕ → ι → ℝ) : Prop :=
+  LeanOptimization.Adaptive.IsFullRun K η T x g S v
+
+run_cmd
+  bookAliases `LeanOptimization.Adaptive.IsFullRun `LeanOCO.Chapter05.IsFullRun
+    [`mk, `start, `psd, `square, `solve, `project, `rec, `recOn, `casesOn]
+    [(`LeanOptimization.Adaptive.IsWeightedProjection, `LeanOCO.IsWeightedProjection)]
 
 variable {K : Set (ι → ℝ)} {η D : ℝ} {T : ℕ} {x g v : ℕ → ι → ℝ}
 variable {S : ℕ → Matrix ι ι ℝ} {u : ι → ℝ} {f : ℕ → (ι → ℝ) → ℝ}
@@ -37,13 +40,11 @@ omit [DecidableEq ι] in
 /-- Keep the chosen solve and projection even when the root is singular. -/
 theorem IsFullRun.adaptive (run : IsFullRun K η T x g S v) :
     LeanOptimization.Adaptive.IsFullRun K η T x g S v :=
-  ⟨run.start, run.psd, run.square, run.solve, fun t ht =>
-    ⟨(run.project t ht).mem, (run.project t ht).minimizes⟩⟩
+  run
 
 omit [DecidableEq ι] in
-theorem IsFullRun.mem (run : IsFullRun K η T x g S v) : ∀ t ≤ T, x t ∈ K
-  | 0, _ => run.start
-  | t+1, ht => (run.project t ht).mem
+theorem IsFullRun.mem (run : IsFullRun K η T x g S v) : ∀ t ≤ T, x t ∈ K :=
+  run.adaptive.mem
 
 omit [DecidableEq ι] in
 theorem IsFullRun.initial (run : IsFullRun K η T x g S v) : S 0 = 0 :=
@@ -118,7 +119,7 @@ theorem IsFullRun.energy_sum_le (run : IsFullRun K η T x g S v) :
 metric is updated. -/
 noncomputable def fullDrift (S : ℕ → Matrix ι ι ℝ) (x : ℕ → ι → ℝ)
     (u : ι → ℝ) (t : ℕ) : ℝ :=
-  energy (S (t+1)) (x t - u) - energy (S t) (x t - u)
+  LeanOptimization.Adaptive.drift S x u t
 
 omit [DecidableEq ι] in
 theorem IsFullRun.drift_le (run : IsFullRun K η T x g S v)

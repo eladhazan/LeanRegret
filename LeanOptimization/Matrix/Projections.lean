@@ -24,7 +24,6 @@ frames and nonnegative weights. Repeated and zero singular values are allowed.
 
 @[expose] public section
 
-set_option autoImplicit false
 noncomputable section
 namespace LeanOptimization.Nuclear
 

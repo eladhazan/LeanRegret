@@ -99,7 +99,7 @@ theorem strong_ogd_lower (hn : 0 < n)
   apply strong_interval hn run hx
   intro t ht
   have h : 2 * (n : ℝ) ≤ t := by exact_mod_cast (mem_Ico.mp ht).1
-  unfold ogdStrongRate
+  unfold ogdStrongRate LeanOptimization.strongRate
   refine ⟨by positivity, ?_⟩
   rw [← mul_div_assoc, div_le_iff₀ (by positivity)]
   linarith only [h]
@@ -162,10 +162,10 @@ theorem lazy_ogd_lower
     (hp : ∀ t < n+n, IsProjection (Set.Icc 0 1) (lazyState n (ogdRate 1 1) t) (x t)) :
     ∑ t ∈ Ico n (n+n), (slope n t * x t - slope n t * 1) = (n : ℝ) := by
   refine lazy_lower (fun t => ?_) ?_ hp
-  · unfold ogdRate
+  · unfold ogdRate LeanOptimization.convexRate
     positivity
   · intro i j hij
-    simp only [ogdRate, one_mul]
+    simp only [ogdRate, LeanOptimization.convexRate, one_mul]
     apply div_le_div_of_nonneg_left zero_le_one (by positivity)
     apply Real.sqrt_le_sqrt
     exact add_le_add (by exact_mod_cast hij) le_rfl

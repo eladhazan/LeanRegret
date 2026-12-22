@@ -13,11 +13,8 @@ open scoped MatrixOrder Matrix
 unknown-diameter algorithm. -/
 example {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     {K : Set E} {P : E → E} (hp : ∀ y, LeanOCO.Chapter02.IsProjection K y (P y)) :
-    ∀ y, UnknownScales.IsProjection K y (P y) := by
-  intro y
-  let : Nonempty K := ⟨⟨P y, (hp y).mem⟩⟩
-  refine ⟨(hp y).mem, le_antisymm (le_ciInf fun z => (hp y).minimizes z z.property) ?_⟩
-  exact ciInf_le ⟨0, Set.forall_mem_range.2 fun _ => norm_nonneg _⟩ (⟨P y, (hp y).mem⟩ : K)
+    ∀ y, UnknownScales.IsProjection K y (P y) :=
+  hp
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 

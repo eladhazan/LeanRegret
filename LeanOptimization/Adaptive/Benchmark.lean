@@ -244,7 +244,7 @@ theorem diagOptWeights_feasible (a : ι → ℝ) :
     rw [← sum_div]
     exact div_self_le_one _
 
-private theorem div_sqrt_eq_sqrt {z : ℝ} (hz : 0 ≤ z) : z / Real.sqrt z = Real.sqrt z := by
+theorem div_sqrt_eq_sqrt {z : ℝ} (hz : 0 ≤ z) : z / Real.sqrt z = Real.sqrt z := by
   rcases hz.eq_or_lt with rfl | hz
   · simp
   rw [div_eq_iff (Real.sqrt_pos.mpr hz).ne', ← pow_two, Real.sq_sqrt hz.le]

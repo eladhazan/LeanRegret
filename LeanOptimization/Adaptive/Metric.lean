@@ -1,5 +1,8 @@
 module
 
+public import LeanOptimization.FirstOrder.Models
+
+public import LeanOptimization.FirstVariation
 public import Mathlib.Analysis.InnerProductSpace.Continuous
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Tactic.Abel
@@ -23,7 +26,7 @@ every minimizer. Solving H v = g avoids choosing an inverse on the null space.
 
 namespace LeanOptimization.Adaptive
 
-open Matrix Finset Filter Topology
+open Matrix Finset
 
 variable {ι : Type*} [Fintype ι] {H : Matrix ι ι ℝ}
 variable {K : Set (ι → ℝ)} {x y u g v : ι → ℝ}
@@ -66,17 +69,10 @@ theorem exists_weightedProjection (hc : IsCompact K) (hne : K.Nonempty)
 theorem IsWeightedProjection.stationary (hp : IsWeightedProjection K H y x)
     (hK : Convex ℝ K) (hh : H.PosSemidef) (hu : u ∈ K) :
     (y - x) ⬝ᵥ (H *ᵥ (u - x)) ≤ 0 := by
-  have hlim : Tendsto (fun t : ℝ => t * energy H (u - x)) (𝓝[>] 0) (𝓝 0) := by
-    have h : Tendsto (fun t : ℝ => t) (𝓝[>] 0) (𝓝 0) := nhdsWithin_le_nhds
-    simpa using h.mul_const (energy H (u - x))
   suffices 2 * ((y - x) ⬝ᵥ (H *ᵥ (u - x))) ≤ 0 by linarith
-  apply ge_of_tendsto hlim
-  filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with t ht
-  have hmem : x + t • (u - x) ∈ K := by
-    rw [show x + t • (u - x) = (1 - t) • x + t • u by
-      rw [smul_sub, sub_smul, one_smul]
-      abel]
-    exact hK hp.mem hu (sub_nonneg.mpr ht.2.le) ht.1.le (by ring)
+  apply nonpos_of_le_mul_on_Ioo (b := energy H (u - x))
+  intro t ht
+  have hmem := hK.add_smul_sub_mem hp.mem hu (Set.Ioo_subset_Icc_self ht)
   have he := hp.minimizes _ hmem
   rw [← sub_sub, energy_sub_smul hh] at he
   apply le_of_mul_le_mul_left _ ht.1
@@ -139,7 +135,7 @@ theorem IsMetricRun.regret_le_drift (run : IsMetricRun K η T x g S v)
     (henergy : ∀ t < T, g t ⬝ᵥ v t ≤ 2 * ((S (t+1)).trace - (S t).trace))
     (hK : Convex ℝ K) (hη : 0 < η) (hu : u ∈ K)
     (hsub : ∀ t < T, f t (x t) + g t ⬝ᵥ (u - x t) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       η * (S T).trace + (∑ t ∈ range T, drift S x u t) / (2 * η) := by
   let V := fun t => energy (S t) (x t - u)
   have hstep (t : ℕ) (ht : t < T) :
@@ -168,7 +164,7 @@ theorem IsMetricRun.regret_le (run : IsMetricRun K η T x g S v)
     (hd : ∀ t < T, drift S x u t ≤ D ^ 2 * ((S (t+1)).trace - (S t).trace))
     (hK : Convex ℝ K) (hη : 0 < η) (hu : u ∈ K)
     (hsub : ∀ t < T, f t (x t) + g t ⬝ᵥ (u - x t) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       (η + D ^ 2 / (2 * η)) * (S T).trace := by
   have h := sum_le_sum (s := range T) fun t ht => hd t (mem_range.mp ht)
   rw [← mul_sum, sum_range_sub (fun t => (S t).trace), run.initial, trace_zero, sub_zero] at h

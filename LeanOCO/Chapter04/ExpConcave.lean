@@ -32,7 +32,7 @@ variable {ι : Type*} [Fintype ι]
 
 /-- Definition 4.1. The exponential transform is concave on the feasible set. -/
 def ExpConcaveOn {E : Type*} [AddCommMonoid E] [Module ℝ E] (K : Set E) (α : ℝ) (f : E → ℝ) : Prop :=
-  ConcaveOn ℝ K (fun z => Real.exp (-α * f z))
+  LeanOptimization.OnlineNewton.ExpConcaveOn K α f
 
 variable {K : Set (ι → ℝ)} {f : (ι → ℝ) → ℝ} {x y g : ι → ℝ} {α γ G D : ℝ}
 
@@ -139,7 +139,7 @@ theorem expConcave_iff_hessian {grad : (ι → ℝ) → ι → ℝ}
     · intro t ht
       simp only [Set.mem_preimage, hL] at ht ⊢
       exact hd' x v t ht
-  unfold ExpConcaveOn
+  unfold ExpConcaveOn LeanOptimization.OnlineNewton.ExpConcaveOn
   constructor
   · intro hc x hx v
     simpa [hL] using (hline x v).mp (hc.comp_affineMap (L x v)) 0 (by simpa [hL] using hx)

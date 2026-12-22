@@ -1,6 +1,7 @@
 module
 
 public import LeanOCO.Chapter02.Projection
+public import LeanOptimization.FirstOrder.Models
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -23,11 +24,11 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- The lower quadratic model on a feasible set. At zero curvature
 this is the supporting inequality for convex losses. -/
 def LowerModelOn (K : Set E) (f : E → ℝ) (g : E → E) (α : ℝ) : Prop :=
-  ∀ x ∈ K, ∀ y ∈ K, f x + inner ℝ (g x) (y - x) + α / 2 * ‖y - x‖ ^ 2 ≤ f y
+  LeanOptimization.LowerModelOn K f g α
 
 /-- Smoothness in the convention of §2.1. -/
 def UpperModelOn (K : Set E) (f : E → ℝ) (g : E → E) (β : ℝ) : Prop :=
-  ∀ x ∈ K, ∀ y ∈ K, f y ≤ f x + inner ℝ (g x) (y - x) + β / 2 * ‖y - x‖ ^ 2
+  LeanOptimization.UpperModelOn K f g β
 
 /-- Algorithm 4 with a supplied projection and an arbitrary step schedule. -/
 noncomputable def basicGD (proj g : E → E) (η : ℕ → ℝ) (a : E) : ℕ → E

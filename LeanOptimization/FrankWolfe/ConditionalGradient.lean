@@ -27,11 +27,8 @@ section Step
 variable {x v g z : E} {σ δ : ℝ}
 
 theorem step_mem (hK : Convex ℝ K) (hx : x ∈ K) (hv : v ∈ K)
-    (hσ : σ ∈ Set.Icc (0 : ℝ) 1) : x + σ • (v - x) ∈ K := by
-  rw [show x + σ • (v - x) = (1 - σ) • x + σ • v by
-    rw [sub_smul, one_smul, smul_sub]
-    abel]
-  exact hK hx hv (sub_nonneg.mpr hσ.2) hσ.1 (by ring)
+    (hσ : σ ∈ Set.Icc (0 : ℝ) 1) : x + σ • (v - x) ∈ K :=
+  hK.add_smul_sub_mem hx hv hσ
 
 /-- Error from an approximate gradient and an inexact linear oracle
 combines additively. The norm bound is needed only for `v - u`. -/

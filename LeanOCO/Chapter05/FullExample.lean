@@ -28,38 +28,19 @@ private theorem unit_diagonal_square (g : ℕ → Unit → ℝ) (t : ℕ) :
   rw [diagonal_mul_diagonal, diagonal_apply_eq, ← sq, diagScale_sq, Matrix.sum_apply]
   simp only [vecMulVec_apply, sq]
 
-private theorem unit_diagonal_energy (d a y : Unit → ℝ) :
-    energy (diagonal d) (y - a) = diagDistSq d a y := by
-  simp [energy, dotProduct, mulVec, diagDistSq]
-  ring
-
 /-- Convert any scalar diagonal trajectory, including a zero scale, to
 a trajectory of the full-matrix algorithm. -/
 theorem diag_to_full (run : IsDiagRun K η T x g) :
     IsFullRun K η T x g (fun t => diagonal (diagScale g t))
       (fun t i => g t i / diagScale g (t+1) i) := by
-  refine ⟨run.mem 0 (Nat.zero_le T), fun t _ => PosSemidef.diagonal (diagScale_nonneg g t),
-    fun t _ => unit_diagonal_square g t, ?_, ?_⟩
-  · intro t _
-    funext i
-    cases i
-    simp only [mulVec, dotProduct, Fintype.sum_unique, diagonal_apply_eq]
-    by_cases hz : diagScale g (t+1) () = 0
-    · simp [hz, grad_zero_of_diagScale_zero t () hz]
-    exact mul_div_cancel₀ _ hz
-  · intro t ht
-    refine ⟨run.mem (t+1) ht, fun u hu => ?_⟩
-    have he : x t - η • (fun i => g t i / diagScale g (t+1) i) = diagStep η g t (x t) := by
-      funext i
-      simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul, diagStep, mul_div_assoc]
-    rw [he, unit_diagonal_energy, unit_diagonal_energy]
-    exact run.project t ht u hu
+  have r := run.adaptive.toMetricRun
+  exact ⟨r.start, r.psd, fun t _ => unit_diagonal_square g t, r.solve, r.project⟩
 
 theorem unit_full_cost_eq_diagonal (g : ℕ → Unit → ℝ) (T : ℕ) :
     Real.sqrt (sInf (fullDualCosts g T)) = Real.sqrt (diagFixedMinimum g T) := by
   rw [full_trace_eq_sqrt_min (PosSemidef.diagonal (diagScale_nonneg g T))
     (unit_diagonal_square g T), sqrt_diagFixedMinimum]
-  simp [diagTrace, Matrix.trace]
+  simp [diagTrace.eq_1, Matrix.trace]
 
 /-- At the learning rate in the printed statement of Theorem 5.12,
 the full update can incur more than √2 times the root optimal cost.

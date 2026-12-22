@@ -18,13 +18,13 @@ Lean companions to textbooks on optimization and online control.
 | Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
 
 [OCO Chapter 14](docs/LeanOCO/OracleRegret.md) compares two optimization oracles
-on the same set of experts. It uses the [FTL–BTL lemma](LeanOptimization/Regularization/Leader.lean#L22)
+on the same set of experts. It uses the [FTL–BTL lemma](LeanOptimization/Regularization/Leader.lean#L24)
 from Chapter 5 and includes [all four exercises](docs/OCOSolutions/README.md#chapter-14).
 
-For example, [OCO Theorem 3.1](LeanOCO/Chapter03/OGD.lean#L115) gives an
+For example, [OCO Theorem 3.1](LeanOCO/Chapter03/OGD.lean#L119) gives an
 online gradient descent bound with coefficient $3/2$. That estimate suffices for
 [OptML Theorem 4.2](LeanOptML/Chapter04.lean#L69), which uses $3$.
-The [common proof](LeanOptimization/FirstOrder/Convex.lean#L83) tracks a fixed
+The [common proof](LeanOptimization/FirstOrder/Convex.lean#L100) tracks a fixed
 comparator before taking the infimum. Both books retain their original notation
 and theorem names.
 
@@ -101,7 +101,7 @@ open LeanOptimization
 | Mirror descent | One projection step, with separate bounds for the two orientations of the Bregman divergence | [Mirror](LeanOptimization/Regularization/Mirror.lean) |
 | Follow the regularized leader | Prefix minimization, stability, and the precise equivalence with lazy mirror descent | [Leader](LeanOptimization/Regularization/Leader.lean) |
 | AdaGrad | One changing-metric inequality for diagonal and full matrices, including singular cases | [Metric](LeanOptimization/Adaptive/Metric.lean) · [Fixed benchmarks](LeanOptimization/Adaptive/Benchmark.lean) |
-| Trace constraints | Any positive trace budget, including singular metrics with the range condition. The minimizer is unique for nonzero input. | [Positive definite](LeanOptimization/Adaptive/TraceBudget.lean) · [Moore–Penrose](LeanOptimization/Adaptive/Pseudoinverse.lean#L122) |
+| Trace constraints | Any positive trace budget, including singular metrics with the range condition. The minimizer is unique for nonzero input. | [Positive definite](LeanOptimization/Adaptive/TraceBudget.lean) · [Moore–Penrose](LeanOptimization/Adaptive/Pseudoinverse.lean#L121) |
 | Adaptive observations | Compare forecasts through one common reference transition | [Squared forecasts](LeanOptimization/Sampling/AdaptiveComparison.lean) |
 | Regret to convergence | Weighted averages, random iterates, random regret bounds and biased oracle errors | [Online to batch](LeanOptimization/Reductions/OnlineToBatch.lean) · [Oracle](LeanOptimization/Reductions/Oracle.lean) |
 | High probability | Weighted concentration for two dependent sampling gaps on one filtration | [Bounded noise](LeanOptimization/Reductions/Bounded.lean) |

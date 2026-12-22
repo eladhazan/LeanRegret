@@ -216,6 +216,8 @@ theorem moreau_gradient (hτ : 0 < τ) (hf : ConvexOn ℝ Set.univ f)
   filter_upwards [ht.eventually (gt_mem_nhds hε)] with h hh
   have hl' := hlow x (Set.mem_univ _) (x+h) (Set.mem_univ _)
   have hu' := hupp x (Set.mem_univ _) (x+h) (Set.mem_univ _)
+  unfold LeanOptimization.SmoothAt at hu'
+  unfold LeanOptimization.SupportsAt at hl'
   rw [add_sub_cancel_left] at hu' hl'
   rw [Real.norm_eq_abs, InnerProductSpace.toDual_apply_apply, abs_le]
   have hi : (1 / τ) / 2 * ‖h‖ ≤ ε := hh.le
@@ -256,8 +258,8 @@ theorem moreau_lipschitz (hτ : 0 < τ) (hf : ConvexOn ℝ Set.univ f)
     (hl : LipschitzWith G f) : LipschitzWith G (moreau f τ) := by
   have aux (x y : E) : moreau f τ x - moreau f τ y ≤ G * ‖x-y‖ := by
     have h := (moreau_models hτ hf hl).1 x (Set.mem_univ _) y (Set.mem_univ _)
-    rw [← neg_sub x y, inner_neg_right] at h
-    linarith only [h, (real_inner_le_norm (proxGrad f τ x) (x-y)).trans
+    have gap := h.linear_gap
+    linarith only [gap, (real_inner_le_norm (proxGrad f τ x) (x-y)).trans
       (mul_le_mul_of_nonneg_right (proxGrad_bound hτ hf hl x) (norm_nonneg _))]
   refine LipschitzWith.of_dist_le_mul fun x y => ?_
   rw [Real.dist_eq, dist_eq_norm, abs_le]

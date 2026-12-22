@@ -1,5 +1,7 @@
 module
 
+meta import LeanOCO.BookAliases
+
 public import LeanOCO.Chapter03.OGD
 public import LeanOptimization.FirstOrder.Uniform
 
@@ -25,7 +27,9 @@ variable {K : Set E} {T : ℕ} {D G : ℝ} {u : E} {f : E → ℝ}
 
 /-- Algorithm 9 returns the average of the plays before the updates. -/
 noncomputable def sgdAverage (T : ℕ) (x : ℕ → E) : E :=
-  (T : ℝ)⁻¹ • ∑ t ∈ range T, x t
+  LeanOptimization.uniformAverage T x
+
+run_cmd LeanOCO.bookAliases `LeanOptimization.uniformAverage `LeanOCO.Chapter03.sgdAverage [`eq_1]
 
 /-- Run Algorithm 8 with a realized noisy oracle and return the average. -/
 noncomputable def sgd (proj : E → E) (x₀ : E) (η : ℕ → ℝ)
@@ -57,7 +61,6 @@ theorem IsOGDRun.linear_second_moment {x g : ℕ → E}
     (fun t ht => hd _ (run.mem t ht.le) u hu)
   simp only [div_mul_eq_mul_div, ← sum_div] at h
   unfold ogdRate
-  unfold LeanOptimization.convexRate at h
   linarith only [h]
 
 theorem sum_steps_le (hD : 0 < D) (hG : 0 < G) (T : ℕ) :
@@ -65,7 +68,6 @@ theorem sum_steps_le (hD : 0 < D) (hG : 0 < G) (T : ℕ) :
   have h := LeanOptimization.convex_budget hD hG T
   simp only [div_mul_eq_mul_div, ← sum_div] at h
   unfold ogdRate
-  unfold LeanOptimization.convexRate at h
   linarith only [h]
 
 variable {Ω : Type*} [Fintype Ω] {p : Ω → ℝ} {x g : Ω → ℕ → E}
@@ -113,7 +115,7 @@ theorem expected_linear_regret (hp : ∀ ω, 0 ≤ p ω) (hp1 : ∑ ω, p ω = 1
     rw [expected_sum p T (fun ω t => ogdRate D G t * ‖g ω t‖ ^ 2)]
     apply le_trans _ (sum_steps_le hD hG T)
     refine sum_le_sum fun t ht => ?_
-    have hη : 0 ≤ ogdRate D G t := by unfold ogdRate; positivity
+    have hη : 0 ≤ ogdRate D G t := by unfold ogdRate LeanOptimization.convexRate; positivity
     calc
       _ = ogdRate D G t * ∑ ω, p ω * ‖g ω t‖ ^ 2 := by
         rw [mul_sum]

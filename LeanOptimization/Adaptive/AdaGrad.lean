@@ -141,7 +141,7 @@ theorem IsDiagRun.drift_step [DecidableEq ι] (run : IsDiagRun K η T x g)
 theorem IsDiagRun.regret_le (run : IsDiagRun K η T x g) (hK : Convex ℝ K) (hη : 0 < η)
     (hd : ∀ a ∈ K, ∀ b ∈ K, ∀ i, |a i - b i| ≤ D) (hu : u ∈ K)
     (hsub : ∀ t < T, f t (x t) + ∑ i, g t i * (u i - x t i) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤
+    regret f x T u ≤
       (η + D ^ 2 / (2 * η)) * diagTrace g T := by
   classical
   have he (t : ℕ) (_ : t < T) :
@@ -159,7 +159,7 @@ theorem IsDiagRun.regret_le_tuned (run : IsDiagRun K (D / Real.sqrt 2) T x g)
     (hK : Convex ℝ K) (hD : 0 < D)
     (hd : ∀ a ∈ K, ∀ b ∈ K, ∀ i, |a i - b i| ≤ D) (hu : u ∈ K)
     (hsub : ∀ t < T, f t (x t) + ∑ i, g t i * (u i - x t i) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤ Real.sqrt 2 * D * diagTrace g T := by
+    regret f x T u ≤ Real.sqrt 2 * D * diagTrace g T := by
   refine (run.regret_le hK (by positivity) hd hu hsub).trans_eq ?_
   rw [tuned_coefficient hD]
 
@@ -167,7 +167,7 @@ theorem IsDiagRun.regret_le_diameter (run : IsDiagRun K D T x g)
     (hK : Convex ℝ K) (hD : 0 < D)
     (hd : ∀ a ∈ K, ∀ b ∈ K, ∀ i, |a i - b i| ≤ D) (hu : u ∈ K)
     (hsub : ∀ t < T, f t (x t) + ∑ i, g t i * (u i - x t i) ≤ f t u) :
-    ∑ t ∈ range T, (f t (x t) - f t u) ≤ 3 / 2 * D * diagTrace g T := by
+    regret f x T u ≤ 3 / 2 * D * diagTrace g T := by
   refine (run.regret_le hK hD hd hu hsub).trans_eq ?_
   rw [diameter_coefficient hD]
 

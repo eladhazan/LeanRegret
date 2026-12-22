@@ -7,6 +7,28 @@ contractive model in Chapter 13. It includes all fourteen OCO chapters,
 the eleven OptML chapters and both exercise collections.
 Run `bash scripts/check.sh` at the release tag to build and audit them.
 
+## Compatibility after v1.2.0
+
+The original book and exercise baselines stay unchanged. Shared projections,
+AdaGrad trajectories and Newton trajectories have one implementation. The
+chapter abbreviations retain their original constructors and fields through
+[kernel-checked aliases](../LeanOCO/BookAliases.lean). For an explicit
+unfolding in downstream proofs, use the chapter's `.eq_1` equation or unfold
+the shared definition too.
+
+The [interface comparison](../scripts/compare_api.py) restores compiler-generated
+binder scopes for the [moved declarations](../tests/book-binder-scopes.tsv)
+and the generated proof that the real numeral 2 has the required instance in
+three equations. It then checks the original digests, including the types,
+binder names, implicit arguments and universe parameters.
+
+Eight exercise definitions now call shared definitions. A ninth definition
+has a renamed proof for the numeral 2. [Their fingerprints](../tests/shared-definitions.tsv)
+include the old and new versions and the twelve new dependencies.
+Lean also checks the original [first-order](../tests/FirstOrderCompatibility.lean)
+and [adaptive](../tests/AdaptiveCompatibility.lean) formulae by reduction.
+These migrations do not change any indexed exercise statement.
+
 ## Earlier releases
 
 LeanRegret v1.0.0 covers *Introduction to Online Convex Optimization*

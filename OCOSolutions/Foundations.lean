@@ -22,7 +22,6 @@ We take gradients in dual form, using the Fréchet derivative, except in the
 projection and optimality identities, where the inner product is explicit.
 -/
 
-set_option autoImplicit false
 
 namespace OCOSolutions.Foundations
 open Finset LeanOCO.Chapter02

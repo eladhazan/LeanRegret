@@ -1,5 +1,7 @@
 module
 
+meta import LeanOCO.BookAliases
+
 public import LeanOptimization.SecondOrder.OnlineRun
 public import LeanOCO.Chapter04.WeightedProjection
 public import LeanOCO.Chapter04.Determinant
@@ -26,55 +28,43 @@ variable {u : ι → ℝ} {f : ℕ → (ι → ℝ) → ℝ} {γ ε α G D : ℝ
 /-- The algorithm as a recursion on the play and the current matrix. -/
 noncomputable def ons (proj : Matrix ι ι ℝ → (ι → ℝ) → (ι → ℝ))
     (grad : ℕ → (ι → ℝ) → (ι → ℝ)) (x₀ : ι → ℝ) (γ ε : ℝ) :
-    ℕ → (ι → ℝ) × Matrix ι ι ℝ
-  | 0 => (x₀, ε • 1)
-  | t + 1 =>
-    let s := ons proj grad x₀ γ ε t
-    let d := grad t s.1
-    let M := s.2 + vecMulVec d d
-    (proj M (s.1 - γ⁻¹ • (M⁻¹ *ᵥ d)), M)
+    ℕ → (ι → ℝ) × Matrix ι ι ℝ :=
+  LeanOptimization.OnlineNewton.ons proj grad x₀ γ ε
+
+run_cmd
+  bookAliases `LeanOptimization.OnlineNewton.ons `LeanOCO.Chapter04.ons
+    [`match_1, `eq_1, `eq_2, `eq_def]
 
 /-- Algorithm 12 with the weighted projection defined by minimization. -/
-structure IsONSRun (K : Set (ι → ℝ)) (γ ε : ℝ) (T : ℕ)
-    (x g : ℕ → ι → ℝ) (A : ℕ → Matrix ι ι ℝ) : Prop where
-  start : x 0 ∈ K
-  initial : A 0 = ε • (1 : Matrix ι ι ℝ)
-  update : ∀ t < T, A (t+1) = A t + vecMulVec (g t) (g t)
-  project : ∀ t < T, IsWeightedProjection K (A (t+1))
-    (x t - γ⁻¹ • ((A (t+1))⁻¹ *ᵥ g t)) (x (t+1))
+abbrev IsONSRun (K : Set (ι → ℝ)) (γ ε : ℝ) (T : ℕ)
+    (x g : ℕ → ι → ℝ) (A : ℕ → Matrix ι ι ℝ) : Prop :=
+  LeanOptimization.OnlineNewton.IsONSRun K γ ε T x g A
+
+run_cmd
+  bookAliases `LeanOptimization.OnlineNewton.IsONSRun `LeanOCO.Chapter04.IsONSRun
+    [`mk, `start, `initial, `update, `project, `rec, `recOn, `casesOn]
+    [(`LeanOptimization.Adaptive.IsWeightedProjection, `LeanOCO.IsWeightedProjection)]
 
 /-- Algorithm 12 supplies the shared trajectory without choosing a new projection. -/
 theorem IsONSRun.onlineNewton (run : IsONSRun K γ ε T x g A) :
     LeanOptimization.OnlineNewton.IsONSRun K γ ε T x g A :=
-  ⟨run.start, run.initial, run.update, fun t ht => (run.project t ht).adaptive⟩
+  run
 
 theorem ons_isRun {proj : Matrix ι ι ℝ → (ι → ℝ) → (ι → ℝ)}
     (hp : ∀ H y, IsWeightedProjection K H y (proj H y))
     (grad : ℕ → (ι → ℝ) → (ι → ℝ)) {x₀ : ι → ℝ} (hx : x₀ ∈ K)
     (γ ε : ℝ) (T : ℕ) :
     let s := ons proj grad x₀ γ ε
-    IsONSRun K γ ε T (fun t => (s t).1) (fun t => grad t (s t).1) (fun t => (s t).2) := by
-  dsimp only
-  constructor
-  · simpa only [ons] using hx
-  · rw [ons]
-  · intro t _
-    rw [ons]
-  · intro t _
-    rw [ons]
-    exact hp _ _
+    IsONSRun K γ ε T (fun t => (s t).1) (fun t => grad t (s t).1) (fun t => (s t).2) :=
+  LeanOptimization.OnlineNewton.ons_isRun hp grad hx γ ε T
 
 theorem exists_onsRun (hc : IsCompact K) {x₀ : ι → ℝ} (hx : x₀ ∈ K)
     (grad : ℕ → (ι → ℝ) → (ι → ℝ)) (γ ε : ℝ) (T : ℕ) :
-    ∃ x A, x 0 = x₀ ∧ IsONSRun K γ ε T x (fun t => grad t (x t)) A := by
-  choose proj hp using exists_weightedProjection hc ⟨x₀, hx⟩
-  let s := ons proj grad x₀ γ ε
-  exact ⟨fun t => (s t).1, fun t => (s t).2, by simp only [s, ons],
-    ons_isRun hp grad hx γ ε T⟩
+    ∃ x A, x 0 = x₀ ∧ IsONSRun K γ ε T x (fun t => grad t (x t)) A :=
+  LeanOptimization.OnlineNewton.exists_onsRun hc hx grad γ ε T
 
-theorem IsONSRun.mem (run : IsONSRun K γ ε T x g A) : ∀ t ≤ T, x t ∈ K
-  | 0, _ => run.start
-  | t + 1, ht => (run.project t ht).mem
+theorem IsONSRun.mem (run : IsONSRun K γ ε T x g A) : ∀ t ≤ T, x t ∈ K :=
+  run.onlineNewton.mem
 
 omit [DecidableEq ι] in
 theorem energy_update (M : Matrix ι ι ℝ) (v w : ι → ℝ) :

@@ -18,7 +18,7 @@ The $1/t$ stepsize gives a harmonic sum. The gradient bound now enters quadratic
 
 Write $B(x,r)$ for a ball average and $S(x,r)$ for the corresponding sphere average. Polar integration gives $S=B+(r/n)\partial_r B$. When $R-\delta=\delta/n$, the tangent inequality for the ball average at $(x,\delta)$ evaluated at $((1-R)u,R)$ includes exactly the sphere loss incurred by the learner. The larger radius never requires an extra observation.
 
-The [shared two-radius bound](../../LeanOCO/Chapter06/Radius.lean#L344) uses a continuous extension on an interior ball, allowing boundary discontinuities. It also covers ordinary convexity. [TwoRadii.lean](../../OCOSolutions/TwoRadii.lean#L37) specializes it to positive curvature. [FixedComparison.lean](../../OCOSolutions/FixedComparison.lean) gives the resulting bound with $2RT$ replacing the Lipschitz charge and $R-\delta=\delta/n$.
+The [shared two-radius bound](../../LeanOCO/Chapter06/Radius.lean#L343) uses a continuous extension on an interior ball, allowing boundary discontinuities. It also covers ordinary convexity. [TwoRadii.lean](../../OCOSolutions/TwoRadii.lean#L36) specializes it to positive curvature. [FixedComparison.lean](../../OCOSolutions/FixedComparison.lean) gives the resulting bound with $2RT$ replacing the Lipschitz charge and $R-\delta=\delta/n$.
 
 ## Removing the logarithm
 
@@ -38,7 +38,7 @@ $$
  -1\le f_t(0)\le \tfrac12(f_t(v)+f_t(-v))-\tfrac H2\le 1-\tfrac H2.
 $$
 
-Thus [$H\le 4$](../../OCOSolutions/LogFree.lean#L191), so both $2R_t$ and $2\mathbb E\|G_t\|^2/(Ht)$ are at most $(8n^2/H)t^{-1/3}$. Summing gives the [log-free bound](../../OCOSolutions/LogFree.lean#L205)
+Thus [$H\le 4$](../../OCOSolutions/LogFree.lean#L190), so both $2R_t$ and $2\mathbb E\|G_t\|^2/(Ht)$ are at most $(8n^2/H)t^{-1/3}$. Summing gives the [log-free bound](../../OCOSolutions/LogFree.lean#L204)
 
 $$
  \mathbb E\sum_{t=1}^T(f_t(y_t)-f_t(u))

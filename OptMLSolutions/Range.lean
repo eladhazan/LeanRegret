@@ -11,7 +11,6 @@ the inverse equations and the sharp trace inequalities.
 
 @[expose] public section
 
-set_option autoImplicit false
 
 namespace OptMLSolutions.Range
 

@@ -10,7 +10,6 @@ Take a diameter in the compact closure and restrict the resulting losses
 back to K. A learner must play in K, while the comparator is an infimum.
 -/
 
-set_option autoImplicit false
 noncomputable section
 namespace OptMLSolutions.Diameter
 

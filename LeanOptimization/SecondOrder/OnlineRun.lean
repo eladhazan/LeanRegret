@@ -74,7 +74,7 @@ theorem Run.one_step (run : Run K γ T x g A)
 theorem Run.potential (run : Run K γ T x g A)
     (hK : Convex ℝ K) (hγ : 0 < γ) (hu : u ∈ K)
     (hl : ∀ t < T, f t (x t) - f t u ≤ g t ⬝ᵥ (x t - u) - γ / 2 * (g t ⬝ᵥ (x t - u))^2) :
-    2 * γ * (∑ t ∈ range T, (f t (x t) - f t u)) + γ^2 * energy (A T) (x T - u) ≤
+    2 * γ * regret f x T u + γ^2 * energy (A T) (x T - u) ≤
       γ^2 * energy (A 0) (x 0 - u) + ∑ t ∈ range T, leverage A g t := by
   have h := sum_le_sum (s := range T) fun t ht =>
     run.one_step hK hγ hu (mem_range.mp ht) (hl t (mem_range.mp ht))
@@ -87,7 +87,7 @@ does not require a dimension, gradient or diameter bound. -/
 theorem Run.regret_logdet (run : Run K γ T x g A)
     (hK : Convex ℝ K) (hγ : 0 < γ) (hu : u ∈ K)
     (hl : ∀ t < T, f t (x t) - f t u ≤ g t ⬝ᵥ (x t - u) - γ / 2 * (g t ⬝ᵥ (x t - u))^2) :
-    2 * γ * (∑ t ∈ range T, (f t (x t) - f t u)) + γ^2 * energy (A T) (x T - u) +
+    2 * γ * regret f x T u + γ^2 * energy (A T) (x T - u) +
       (∑ t ∈ range T, leverage A g t ^ 2) / 2 ≤
       γ^2 * energy (A 0) (x 0 - u) + (Real.log (A T).det - Real.log (A 0).det) := by
   linarith only [run.potential hK hγ hu hl, leverage_sum_corrected run.initial run.update]
@@ -157,7 +157,7 @@ theorem IsONSRun.one_step (run : IsONSRun K γ ε T x g A)
 theorem IsONSRun.regret_le_potential (run : IsONSRun K γ ε T x g A)
     (hK : Convex ℝ K) (hγ : 0 < γ) (hε : 0 < ε) (hu : u ∈ K)
     (hl : ∀ t < T, f t (x t) - f t u ≤ g t ⬝ᵥ (x t - u) - γ / 2 * (g t ⬝ᵥ (x t - u))^2) :
-    2 * γ * (∑ t ∈ range T, (f t (x t) - f t u)) ≤
+    2 * γ * regret f x T u ≤
       γ^2 * ε * ((x 0 - u) ⬝ᵥ (x 0 - u)) +
         ∑ t ∈ range T, g t ⬝ᵥ ((A (t+1))⁻¹ *ᵥ g t) := by
   have h := (run.toRun hε).potential hK hγ hu hl

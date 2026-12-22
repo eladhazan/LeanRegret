@@ -1,5 +1,7 @@
 module
 
+meta import LeanOCO.BookAliases
+
 public import LeanOptimization.SecondOrder.OnlineNewton
 public import LeanOCO.Chapter04.Newton
 
@@ -17,33 +19,32 @@ namespace LeanOCO.Chapter04
 
 open Matrix Finset
 
-noncomputable def onsGamma (α G D : ℝ) : ℝ := min (1 / (G * D)) α / 2
+noncomputable def onsGamma (α G D : ℝ) : ℝ :=
+  LeanOptimization.OnlineNewton.onsGamma α G D
 
-noncomputable def onsEpsilon (α G D : ℝ) : ℝ := 1 / ((onsGamma α G D)^2 * D^2)
+noncomputable def onsEpsilon (α G D : ℝ) : ℝ :=
+  LeanOptimization.OnlineNewton.onsEpsilon α G D
+
+run_cmd
+  bookAliases `LeanOptimization.OnlineNewton `LeanOCO.Chapter04
+    [`onsGamma._proof_1, `onsGamma.eq_1, `onsEpsilon.eq_1]
 
 variable {α G D : ℝ} {T : ℕ}
 
 theorem onsGamma_pos (ha : 0 < α) (hG : 0 < G) (hD : 0 < D) : 0 < onsGamma α G D :=
-  div_pos (lt_min (by positivity) ha) (by norm_num)
+  LeanOptimization.OnlineNewton.onsGamma_pos ha hG hD
 
 theorem onsEpsilon_pos (ha : 0 < α) (hG : 0 < G) (hD : 0 < D) :
-    0 < onsEpsilon α G D := by
-  have := onsGamma_pos ha hG hD
-  rw [onsEpsilon]
-  positivity
+    0 < onsEpsilon α G D :=
+  LeanOptimization.OnlineNewton.onsEpsilon_pos ha hG hD
 
 theorem onsGamma_scale (α : ℝ) (hG : 0 < G) (hD : 0 < D) :
     2 * onsGamma α G D * (G * D) ≤ 1 :=
   LeanOptimization.OnlineNewton.onsGamma_scale α hG hD
 
 theorem onsGamma_inv (ha : 0 < α) (hG : 0 < G) (hD : 0 < D) :
-    1 / (2 * onsGamma α G D) ≤ 1 / α + G * D := by
-  rw [onsGamma, mul_div_cancel₀ _ (by norm_num : (2 : ℝ) ≠ 0)]
-  rcases min_choice (1 / (G * D)) α with h | h
-  · rw [h, one_div, one_div, inv_inv]
-    exact le_add_of_nonneg_left (by positivity)
-  · rw [h]
-    exact le_add_of_nonneg_right (by positivity)
+    1 / (2 * onsGamma α G D) ≤ 1 / α + G * D :=
+  LeanOptimization.OnlineNewton.onsGamma_inv ha hG hD
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {K : Set (ι → ℝ)}
 variable {A : ℕ → Matrix ι ι ℝ} {x g : ℕ → ι → ℝ} {u : ι → ℝ}

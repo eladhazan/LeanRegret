@@ -14,7 +14,6 @@ potential therefore compares the actual expected costs to a fixed
 comparator using the two-radius inequality.
 -/
 
-set_option autoImplicit false
 namespace OCOSolutions.Geometry
 
 open MeasureTheory Metric

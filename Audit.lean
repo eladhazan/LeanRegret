@@ -1,5 +1,5 @@
 import LeanOptimization
-import LeanOptimization.OnlineControl
+import LeanControl
 import Lean.Util.CollectAxioms
 import Lean.Util.FoldConsts
 
@@ -31,13 +31,14 @@ run_cmd do
       let extra := (← collectAxioms name).filter fun a => !allowed.contains a
       unless extra.isEmpty do throwError "{name} depends on unexpected axioms {extra}"
       if info.isTheorem then checked := checked + 1
-  let bounds := [``IsProjectedRun.convex_regret, ``IsProjectedRun.strong_observed,
+  let bounds := [``IsProjectedRun.fixed_regret, ``IsProjectedRun.convex_regret, ``IsProjectedRun.strong_observed,
     ``IsProjectedRun.strong_regret, ``IsProjectedRun.linearAverage_bound,
     ``linearAverage_expected_bound, ``uniformAverage_expected_bound]
   for name in bounds do
     unless reliesOn env name ``IsProjectedRun.weighted do
       throwError "{name} no longer uses the common weighted inequality"
   let shared := [
+    (``OnlineControl.projected_control_regret, ``IsProjectedRun.fixed_regret),
     (``UnknownScales.unknown_scales_energy, ``UnknownScales.find_bound),
     (``UnknownScales.unknown_scales_energy, ``UnknownScales.energy_regret),
     (``UnknownScales.unknown_scales, ``UnknownScales.regret),
@@ -90,9 +91,9 @@ run_cmd do
     (``OnlineControl.ChapterSix.dac_approximation, ``OnlineControl.Baseline.common_baseline),
     (``OnlineControl.GPC.Plant.Run.regret, ``OnlineControl.projected_control_regret),
     (``OnlineControl.Identification.identify_azuma, ``OnlineControl.Identification.moments_azuma),
-    (``OnlineControl.Identification.identify_azuma, ``OnlineControl.MatrixAzuma.matrix_azuma),
+    (``OnlineControl.Identification.identify_azuma, ``LeanOptimization.MatrixAzuma.matrix_azuma),
     (``OnlineControl.Identification.identify_azuma, ``OnlineControl.Identification.least_squares_perturbation),
-    (``OnlineControl.MatrixAzuma.matrix_azuma_martingale, ``OnlineControl.MatrixAzuma.matrix_azuma_integral),
+    (``LeanOptimization.MatrixAzuma.matrix_azuma_martingale, ``LeanOptimization.MatrixAzuma.matrix_azuma_integral),
     (``OnlineControl.Identification.fitted_policy_regret, ``OnlineControl.Identification.transfer_regret)]
   for (name, dep) in shared do
     unless reliesOn env name dep do

@@ -22,3 +22,6 @@ public import LeanOptimization.Matrix.Projections
 public import LeanOptimization.FirstOrder.Simplex
 public import LeanOptimization.Adaptive.TraceBudget
 public import LeanOptimization.Sampling.AdaptiveComparison
+public import LeanOptimization.FirstOrder.Fixed
+public import LeanOptimization.Matrix.Dilation
+public import LeanOptimization.Matrix.MartingaleAzuma

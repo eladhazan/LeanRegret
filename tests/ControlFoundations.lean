@@ -1,17 +1,7 @@
-import LeanOptimization.OnlineControl
+import LeanControl
 import Lean.Util.CollectAxioms
 
 open Lean LeanOptimization.OnlineControl
-
-/-- Section 5.3.1. Clearing the scalar denominator is reversible for S ≥ 0.
-    The quadratic coefficient is B², so the equation is linear if B = 0. -/
-theorem LeanOptimization.OnlineControl.Quadratic.scalar_dare (A B Q R S : ℝ)
-    (hr : 0 < R) (hs : 0 ≤ S) :
-    S = Q + A^2*S - (A*B*S)^2 / (R+B^2*S) ↔
-      B^2*S^2 + (R*(1-A^2)-B^2*Q)*S - Q*R = 0 := by
-  have h : 0 < R+B^2*S := add_pos_of_pos_of_nonneg hr (mul_nonneg (sq_nonneg B) hs)
-  rw [eq_sub_iff_add_eq, add_comm S, ← eq_sub_iff_add_eq, div_eq_iff h.ne', ← sub_eq_zero]
-  ring_nf
 
 /- All declarations cited in the review index must be actual theorems.
    Check the full transitive axiom dependencies of every one. -/

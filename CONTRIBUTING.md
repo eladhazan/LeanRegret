@@ -7,13 +7,13 @@ a counterexample to the previous claim is useful when available.
 ## Where a change belongs
 
 * Put reusable results under `LeanOptimization/`. Import the smallest useful
-  module and keep this layer independent of both textbooks. Export a new
+  module and keep this layer independent of all three textbooks. Export a new
   public module through [the core index](LeanOptimization.lean).
-* Put a specialization in the corresponding chapter under `LeanOCO/` or
-  `LeanOptML/`. Preserve the numbered statement and make the translation
+* Put a specialization in the corresponding chapter under `LeanOCO/`,
+  `LeanOptML/` or `LeanControl/`. Preserve the numbered statement and make the translation
   from the book's notation explicit.
-* Add a pointer in the relevant [OCO](docs/LeanOCO/Book.md) or
-  [OptML](docs/LeanOptML/Book.md) index. A proof that specializes a shared
+* Add a pointer in the relevant [OCO](docs/LeanOCO/Book.md),
+  [OptML](docs/LeanOptML/Book.md) or [Control](docs/OnlineControl.md) index. A proof that specializes a shared
   result should help the reader find that result.
 * For a new stochastic argument, spell out which values are known before
   sampling and which expectations exist. For algorithms with an oracle,

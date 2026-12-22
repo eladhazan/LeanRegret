@@ -1,6 +1,6 @@
 name = "LeanRegret"
 version = "1.2.0"
-defaultTargets = ["LeanRegret", "LeanOCO", "LeanOptML", "AllBooks"]
+defaultTargets = ["LeanRegret", "LeanOCO", "LeanOptML", "LeanControl", "AllBooks"]
 
 [leanOptions]
 autoImplicit = false
@@ -33,7 +33,10 @@ name = "OCOSolutions"
 
 [[lean_lib]]
 name = "AllBooks"
-roots = ["LeanRegret.All"]
+roots = ["LeanRegret.All", "LeanOptimization.OnlineControl"]
 
 [[lean_lib]]
 name = "OptMLSolutions"
+
+[[lean_lib]]
+name = "LeanControl"

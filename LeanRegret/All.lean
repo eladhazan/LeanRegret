@@ -5,4 +5,4 @@ public import LeanOCO
 public import LeanOptML
 public import OCOSolutions
 public import OptMLSolutions
-public import LeanOptimization.OnlineControl
+public import LeanControl

@@ -1,4 +1,4 @@
-import LeanOptimization.OnlineControl
+import LeanControl
 import Lean.Util.CollectAxioms
 
 open Lean LeanOptimization.OnlineControl
@@ -38,7 +38,7 @@ run_cmd do
     ``GPC.Plant.Run.memory_gap,
     ``Identification.identify_azuma,
     ``Identification.moments_azuma,
-    ``MatrixAzuma.matrix_azuma_martingale,
+    ``LeanOptimization.MatrixAzuma.matrix_azuma_martingale,
     ``Identification.least_squares_perturbation,
     ``Identification.fitted_policy_regret]
   for name in results do

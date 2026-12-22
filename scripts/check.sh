@@ -12,7 +12,7 @@ elif [[ $# != 1 || "$1" != --cached ]]; then
   exit 2
 fi
 lake build
-for test in Audit.lean examples/DependentNoise.lean tests/*.lean; do
+for test in Audit.lean examples/*.lean tests/*.lean; do
   echo "Checking $test"
   lake env lean -DwarningAsError=true "$test"
 done
@@ -20,5 +20,5 @@ python3 scripts/oco_exercises.py --check
 python3 scripts/optml_exercises.py --check
 python3 scripts/check_links.py
 python3 scripts/check_books.py
-# Replay all six module families. The OCO root alone omits the MAX-CUT import.
+# Replay all seven module families. The OCO root alone omits the MAX-CUT import.
 lake env python3 scripts/replay.py

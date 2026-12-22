@@ -13,7 +13,7 @@ Lean companions to textbooks on optimization and online control.
 | [OCO exercise solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) | [All 79 exercises](docs/OCOSolutions/README.md) | `import OCOSolutions` |
 | [*Optimization for Machine Learning*, Version 1.0 (PDF)](https://www.ehazan.com/optml/OptML-v1.0.pdf) | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
 | [OptML exercise solutions (PDF)](https://www.ehazan.com/optml/solutions/OptML-Solutions.pdf) | [26 exercises and two in-text proofs](docs/OptMLSolutions/README.md) | `import OptMLSolutions` |
-| *Introduction to Online Control* (revised chapters) | [Chapters 1–15 and Appendix A](docs/OnlineControl.md) | `import LeanOptimization.OnlineControl` |
+| *Introduction to Online Control* (revised chapters) | [Chapters 1–15 and Appendix A](docs/OnlineControl.md) | `import LeanControl` |
 | Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
 | Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
 

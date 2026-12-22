@@ -1,4 +1,4 @@
-import LeanOptimization.OnlineControl
+import LeanControl
 import Lean.Util.CollectAxioms
 
 open Lean LeanOptimization.OnlineControl

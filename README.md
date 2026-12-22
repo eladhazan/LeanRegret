@@ -46,7 +46,7 @@ now covers derivatives in the center and radius, a two-radius comparison
 for bounded convex losses and variance bounds for centered sphere estimates.
 Import `LeanOCO` to use these results.
 
-## Control exercises on main
+## New in v1.4.0
 
 The [control exercise index](docs/ControlSolutions.md) pairs each written solution
 with its formal results and assumptions. For example, [Exercise 6.2](docs/ControlSolutions.md#ex-6.2)
@@ -54,10 +54,16 @@ derives the $2T+1$ affine pieces of a scalar control law. In higher dimensions
 it gives an upper bound of $3^T$ and an example attaining it. [Exercise 15.2](docs/ControlSolutions.md#ex-15.2)
 connects Gaussian filtering with finite-horizon optimal control.
 
-Use `import ControlSolutions` from `main` for these proofs. They were added
-after the v1.3.0 tag.
+The book and Exercises 8.1–8.2 share a [finite-horizon regret bound](LeanControl/Unknown.lean#L126)
+for a common initial state of norm at most $J$. The original zero-start
+statement follows by setting $J=0$.
 
-## New in v1.3.0
+For adaptive stochastic gradients, [`IsProjectedRun.stronglyMeasurable_of_step`](LeanOptimization/FirstOrder/Conditional.lean#L51)
+lets the oracle use measurability of the current iterate. The
+[least-squares example](examples/LeastSquares.lean#L155) now only needs to check the fresh response
+at each step. The original `IsProjectedRun.stronglyMeasurable` remains available.
+
+## Previously in v1.3.0
 
 [One potential estimate](docs/Potential.md) now underlies weighted OGD,
 AdaGrad, online Newton and two square-loss bounds. The shared library includes
@@ -84,11 +90,13 @@ With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
 [[require]]
 name = "LeanRegret"
 git = "https://github.com/eladhazan/LeanRegret.git"
-rev = "v1.3.0"
+rev = "v1.4.0"
 ```
 
-This release includes all 79 OCO exercises, the OptML solutions and
-the Online Control companion through Chapter 15 and Appendix A.
+For the 67 control exercises, use `import ControlSolutions`. For all three
+books and their exercise collections, use `import LeanRegret.All`.
+To import the shared mathematics alone, use `import LeanRegret`.
+
 For ongoing work use `rev = "main"` and commit the resulting
 `lake-manifest.json` to pin the exact source revision.
 The v1.1.0 tag preserves the first 75 OCO exercise proofs and an earlier

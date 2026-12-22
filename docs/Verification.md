@@ -1,6 +1,15 @@
 # Verification of the unified checkout
 
-## Control exercises on main
+## v1.4.0
+
+The build covers 425 production modules. The [core audit](../Audit.lean) checks
+1,344 theorem declarations and 80 proof dependencies. The [least-squares example](../examples/LeastSquares.lean)
+derives adaptedness from the oracle step and checks the final risk bound.
+The Chapter 8 proofs share a finite-horizon estimate for a bounded initial
+state and a common sample bound evaluated at half the target accuracy
+for the perturbed probe.
+
+### Control exercises
 
 The [exercise index](ControlSolutions.md) covers 67 numbered exercises in
 Chapters 2–15 of the illustrated edition. The [exercise audit](../tests/ControlSolutions.lean)
@@ -136,10 +145,10 @@ path because OptML Chapter 1 uses it. The combined audit includes this module.
 
 ## Running the checks
 
-For v1.3.0, use Lean 4.35.0 and the committed Lake manifest.
+For v1.4.0, use Lean 4.35.0 and the committed Lake manifest.
 
 ```sh
-git clone --branch v1.3.0 https://github.com/eladhazan/LeanRegret.git
+git clone --branch v1.4.0 https://github.com/eladhazan/LeanRegret.git
 cd LeanRegret
 bash scripts/check.sh
 ```

@@ -45,6 +45,24 @@ now covers derivatives in the center and radius, a two-radius comparison
 for bounded convex losses and variance bounds for centered sphere estimates.
 Import `LeanOCO` to use these results.
 
+## New in v1.3.0
+
+[One potential estimate](docs/Potential.md) now underlies weighted OGD,
+AdaGrad, online Newton and two square-loss bounds. The shared library includes
+[fixed-step OGD](LeanOptimization/FirstOrder/Fixed.lean) and
+[matrix Azuma](LeanOptimization/Matrix/MartingaleAzuma.lean).
+
+[Projected SGD](LeanOptimization/FirstOrder/Conditional.lean) accepts a
+filtration, conditional unbiasedness and a second-moment bound. The
+[least-squares example](examples/LeastSquares.lean) proves the entire bound
+$9/\sqrt{T}$ for independent binary responses on the interval $[-1,1]$.
+
+Use `import LeanControl` for the third book. The old umbrella import remains
+available. See the [module changes](docs/OnlineControl.md) and
+[compatibility checks](docs/Verification.md#compatibility-after-v120).
+The [v1.2.0 release](https://github.com/eladhazan/LeanRegret/releases/tag/v1.2.0)
+preserves the three books before this reorganization.
+
 ## Use LeanRegret
 
 With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
@@ -54,7 +72,7 @@ With Lean 4.35.0, add the following dependency to `lakefile.toml`, run
 [[require]]
 name = "LeanRegret"
 git = "https://github.com/eladhazan/LeanRegret.git"
-rev = "v1.2.0"
+rev = "v1.3.0"
 ```
 
 This release includes all 79 OCO exercises, the OptML solutions and
@@ -88,6 +106,8 @@ import LeanRegret
 open LeanOptimization
 
 #check IsProjectedRun.convex_regret
+#check IsProjectedRun.fixed_regret
+#check uniformAverage_conditional_bound
 #check Sampling.ControlRun.gap
 #check OnlineNewton.Run.regret_logdet
 ```

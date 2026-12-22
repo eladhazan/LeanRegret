@@ -1,5 +1,24 @@
 # Verification of the unified checkout
 
+## v1.3.0
+
+The [core audit](../Audit.lean) checks that OGD, AdaGrad, online Newton and
+both square-loss proofs all use [one potential estimate](Potential.md).
+It also checks that the [conditional SGD theorem](../LeanOptimization/FirstOrder/Conditional.lean)
+uses both conditional centering and the existing uniform-average theorem.
+The [least-squares example](../examples/LeastSquares.lean) checks the sampling law,
+oracle, projection and expected risk bound for every positive horizon.
+
+The [Control library](OnlineControl.md) has its own import. Its mathematical
+namespace is unchanged. The [compatibility test](../tests/ControlLegacy.lean)
+checks the old umbrella import and names for the results that moved to the core.
+
+The build covers 397 production modules. The audit checks 1,319 core and
+Control theorem declarations and 73 required proof dependencies. The
+[book dependency test](../tests/BookUsage.lean) finds 438 OCO and 85 OptML
+theorem declarations using the shared library, directly or transitively.
+These counts include generated lemmas.
+
 ## v1.2.0
 
 This release adds [Online Control](OnlineControl.md), including the
@@ -104,10 +123,10 @@ path because OptML Chapter 1 uses it. The combined audit includes this module.
 
 ## Running the checks
 
-For v1.2.0, use Lean 4.35.0 and the committed Lake manifest.
+For v1.3.0, use Lean 4.35.0 and the committed Lake manifest.
 
 ```sh
-git clone --branch v1.2.0 https://github.com/eladhazan/LeanRegret.git
+git clone --branch v1.3.0 https://github.com/eladhazan/LeanRegret.git
 cd LeanRegret
 bash scripts/check.sh
 ```
@@ -149,7 +168,12 @@ should be used to reconstruct this baseline.
 For an independent comparison run `bash scripts/check_books.sh` after
 the build. This fetches the two [pinned revisions](Audit.md) in a temporary
 directory. It compares the historical source inventory, full type expressions
-and definition bodies in separate Lean processes. To reuse a fully built
+and definition bodies in separate Lean processes. The checker compares
+all 646 original definitions. Of these, 600 match directly and 46 are
+definitionally equal by Lean's kernel. The comparison inlines the original
+ONS recursion helper and three generated numeral proofs, then retargets the
+kernel projections of the five structures now shared with the core.
+To reuse a fully built
 checkout, pass its LeanOptML directory as the only argument. The original
 LeanOCO dependency must be available under its Lake packages directory.
 

@@ -53,6 +53,8 @@ public import LeanControl.GridImages
 
 public import LeanControl.IdentificationBounds
 public import LeanControl.ObserverGain
+public import LeanControl.KalmanHistory
+public import LeanControl.GaussianGain
 
 /-!
 # Introduction to Online Control

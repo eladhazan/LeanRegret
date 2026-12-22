@@ -140,31 +140,33 @@ theorem oracle_derivative (ω : Fin T → Bool) (t : ℕ) :
     HasDerivAt (fun x => (x - response t ω) ^ 2 / 2) (oracle ω t) (iterate ω t) := by
   simpa [oracle] using (((hasDerivAt_id' (iterate ω t)).sub_const (response t ω)).pow 2).div_const 2
 
-theorem projected (ω : Fin T → Bool) :
-    IsProjectedRun (Metric.closedBall 0 1) T (convexRate 2 3) (iterate ω) (oracle ω) := by
+private theorem projected_to (n : ℕ) (ω : Fin T → Bool) :
+    IsProjectedRun (Metric.closedBall 0 1) n (convexRate 2 3) (iterate ω) (oracle ω) := by
   refine isProjectedRun_iff.mpr ⟨by simp [iterate], ?_⟩
   intro t _
   rw [iterate, smul_eq_mul]
   exact clip_projection _
 
+theorem projected (ω : Fin T → Bool) :
+    IsProjectedRun (Metric.closedBall 0 1) T (convexRate 2 3) (iterate ω) (oracle ω) :=
+  projected_to T ω
+
 /-- Round `t` uses only the first `t` coin flips, indexed from `0` to `t - 1`. -/
 theorem adapted (t : ℕ) : StronglyMeasurable[past T t] (fun ω => iterate ω t) := by
-  induction t with
-  | zero => exact stronglyMeasurable_const
-  | succ t ih =>
-    have hx := ih.mono ((past T).mono (Nat.le_succ t))
-    have hy : Measurable[past T (t+1)] (response t) := by
-      unfold response
-      by_cases h : t < T
-      · let i : Fin T := ⟨t, h⟩
-        have hi : Measurable[past T (t+1)] (Function.eval i : (Fin T → Bool) → Bool) :=
-          (comap_measurable _).mono
-            (le_iSup_of_le i (le_iSup_of_le (Nat.lt_succ_self t) le_rfl)) le_rfl
-        simpa [h, i, Function.comp_def] using (measurable_of_countable label).comp hi
-      simp [h]
-    simp only [iterate, clip]
-    exact (measurable_const.max ((hx.measurable.sub
-      (measurable_const.mul (hx.measurable.sub hy))).min measurable_const)).stronglyMeasurable
+  refine IsProjectedRun.stronglyMeasurable_of_step (past T) (projected_to t) ⟨0, by simp⟩
+    (convex_closedBall _ _) Metric.isClosed_closedBall.isComplete stronglyMeasurable_const ?_ t le_rfl
+  intro t _ ih
+  have hx := ih.mono ((past T).mono (Nat.le_succ t))
+  have hy : Measurable[past T (t+1)] (response t) := by
+    unfold response
+    by_cases h : t < T
+    · let i : Fin T := ⟨t, h⟩
+      have hi : Measurable[past T (t+1)] (Function.eval i : (Fin T → Bool) → Bool) :=
+        (comap_measurable _).mono
+          (le_iSup_of_le i (le_iSup_of_le (Nat.lt_succ_self t) le_rfl)) le_rfl
+      simpa [h, i, Function.comp_def] using (measurable_of_countable label).comp hi
+    simp [h]
+  exact hx.sub hy.stronglyMeasurable
 
 /-- Given the past, the sampled derivative has mean equal to the population derivative. -/
 theorem unbiased {t : ℕ} (h : t < T) :

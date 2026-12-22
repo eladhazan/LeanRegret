@@ -38,7 +38,8 @@ run_cmd do
     unless reliesOn env name ``IsProjectedRun.weighted do
       throwError "{name} no longer uses the common weighted inequality"
   let shared := [
-    (``IsProjectedRun.stronglyMeasurable, ``IsProjection.nonexpansive),
+    (``IsProjectedRun.stronglyMeasurable, ``IsProjectedRun.stronglyMeasurable_of_step),
+    (``IsProjectedRun.stronglyMeasurable_of_step, ``IsProjection.nonexpansive),
     (``uniformAverage_conditional_bound, ``integral_inner_sub_condExp_eq_zero),
     (``uniformAverage_conditional_bound, ``uniformAverage_expected_bound),
     (``IsProjectedRun.weighted, ``potential_bound),

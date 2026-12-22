@@ -45,13 +45,15 @@ variable {K : Set E} {T : ℕ} {u : E} {f : E → ℝ} {D G : ℝ}
 variable {grad : E → E} {x g : Ω → ℕ → E}
 
 omit [CompleteSpace E] [IsProbabilityMeasure P] in
-/-- A measurable initial point and directions revealed after each query
-give measurable queries. Projection is continuous by nonexpansiveness. -/
-theorem IsProjectedRun.stronglyMeasurable {η : ℕ → ℝ} (ℱ : Filtration ℕ mΩ)
+/-- The direction may depend on the current query and a fresh observation.
+At step `t`, use measurability of the query for `ℱ t` to prove measurability of
+the direction for `ℱ (t+1)`. Projection preserves measurability by continuity. -/
+theorem IsProjectedRun.stronglyMeasurable_of_step {η : ℕ → ℝ} (ℱ : Filtration ℕ mΩ)
     (run : ∀ ω, IsProjectedRun K T η (x ω) (g ω))
     (hne : K.Nonempty) (hK : Convex ℝ K) (hc : IsComplete K)
     (h0 : StronglyMeasurable[ℱ 0] (fun ω => x ω 0))
-    (hg : ∀ t < T, StronglyMeasurable[ℱ (t+1)] (fun ω => g ω t)) :
+    (hg : ∀ t < T, StronglyMeasurable[ℱ t] (fun ω => x ω t) →
+       StronglyMeasurable[ℱ (t+1)] (fun ω => g ω t)) :
     ∀ t ≤ T, StronglyMeasurable[ℱ t] (fun ω => x ω t) := by
   choose proj hp using exists_projection hne hc hK
   have hl : LipschitzWith 1 proj := by
@@ -64,10 +66,21 @@ theorem IsProjectedRun.stronglyMeasurable {η : ℕ → ℝ} (ℱ : Filtration �
   | succ t ih =>
     have he : (fun ω => x ω (t+1)) = proj ∘ (fun ω => x ω t - η t • g ω t) :=
       funext fun ω => ((run ω).project t ht).unique (hp _) hK
+    have hx := ih (Nat.le_of_succ_le ht)
     rw [he]
     exact hl.continuous.comp_stronglyMeasurable
-      (((ih (Nat.le_of_succ_le ht)).mono (ℱ.mono (Nat.le_succ t))).sub
-        ((hg t ht).const_smul (η t)))
+      ((hx.mono (ℱ.mono (Nat.le_succ t))).sub ((hg t ht hx).const_smul (η t)))
+
+omit [CompleteSpace E] [IsProbabilityMeasure P] in
+/-- A measurable initial point and directions revealed after each query
+give measurable queries. Projection is continuous by nonexpansiveness. -/
+theorem IsProjectedRun.stronglyMeasurable {η : ℕ → ℝ} (ℱ : Filtration ℕ mΩ)
+    (run : ∀ ω, IsProjectedRun K T η (x ω) (g ω))
+    (hne : K.Nonempty) (hK : Convex ℝ K) (hc : IsComplete K)
+    (h0 : StronglyMeasurable[ℱ 0] (fun ω => x ω 0))
+    (hg : ∀ t < T, StronglyMeasurable[ℱ (t+1)] (fun ω => g ω t)) :
+    ∀ t ≤ T, StronglyMeasurable[ℱ t] (fun ω => x ω t) :=
+  IsProjectedRun.stronglyMeasurable_of_step ℱ run hne hK hc h0 (fun t ht _ => hg t ht)
 
 variable [MeasurableSpace E] [BorelSpace E]
 

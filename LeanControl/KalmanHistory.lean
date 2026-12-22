@@ -236,5 +236,53 @@ theorem independent_filter [IsProbabilityMeasure P] [FiniteDimensional ℝ U]
     (fun a => (hw n a).1) (fun a => (hw n a).2) (cross n) (obs n) (dyn n)
     (good n).1 (good (n+1)).2.1
 
+/-- The normal equations determine the gain uniquely. No nonsingularity
+of the state covariance or the past measurement history is needed. -/
+theorem Moments.gain_unique {A : X →ₗ[ℝ] X} {C : U →ₗ[ℝ] X}
+    {L J : X →ₗ[ℝ] U} {e : X →ₗ[ℝ] H} {E' W : Form X} {V : Form U}
+    (h : Moments A C L (gram e) E' W V) (pd : PD V)
+    (other : ∀ a b, V (J a) b + gram e (C (J a)) (C b) = gram e (A a) (C b)) :
+    L = J := by
+  apply LinearMap.ext
+  intro a
+  by_contra ne
+  let z := L a - J a
+  have hp : 0 < V z z := pd.2 _ (sub_ne_zero.mpr ne)
+  have hn : 0 ≤ gram e (C z) (C z) := by
+    change 0 ≤ inner ℝ (e (C z)) (e (C z))
+    rw [real_inner_self_eq_norm_sq]
+    exact sq_nonneg _
+  have eq : V z z + gram e (C z) (C z) = 0 := by
+    change V (L a - J a) z + gram e (C (L a - J a)) (C z) = 0
+    rw [map_sub, LinearMap.sub_apply, map_sub C, map_sub, LinearMap.sub_apply]
+    linarith only [h.1 a z, other a z]
+  exact (add_pos_of_pos_of_nonneg hp hn).ne' eq
+
+private theorem expected_square_sum {ι : Type*} [Fintype ι] (p q : ι → Lp ℝ 2 P) :
+    (∫ ω, ∑ i, (p i ω - q i ω)^2 ∂P) = ∑ i, ‖p i - q i‖^2 := by
+  have eq (i : ι) :
+      (fun ω => inner ℝ ((p i - q i) ω) ((p i - q i) ω)) =ᵐ[P]
+      (fun ω => (p i ω - q i ω)^2) := by
+    filter_upwards [Lp.coeFn_sub (p i) (q i)] with ω he
+    rw [Real.inner_apply, he, Pi.sub_apply, sq]
+  rw [integral_finsetSum _ (fun i _ =>
+    (L2.integrable_inner (𝕜 := ℝ) (p i - q i) (p i - q i)).congr (eq i))]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [← real_inner_self_eq_norm_sq, L2.inner_def]
+  exact integral_congr_ae (eq i).symm
+
+/-- Sum the direction-wise comparison over the coordinate directions.
+Every component of a linear estimator is in the span of the records. -/
+theorem expected_error {ι : Type*} [Fintype ι]
+    {I : Submodule ℝ (Lp ℝ 2 P)} {s m : X →ₗ[ℝ] Lp ℝ 2 P}
+    (best : ∀ a z, z ∈ I → ‖s a - m a‖^2 ≤ ‖s a - z‖^2)
+    (coord : ι → X) (z : ι → Lp ℝ 2 P) (hz : ∀ i, z i ∈ I) :
+    (∫ ω, ∑ i, (s (coord i) ω - m (coord i) ω)^2 ∂P) ≤
+    ∫ ω, ∑ i, (s (coord i) ω - z i ω)^2 ∂P := by
+  rw [expected_square_sum (fun i => s (coord i)) (fun i => m (coord i)),
+    expected_square_sum (fun i => s (coord i)) z]
+  exact Finset.sum_le_sum fun i _ => best (coord i) _ (hz i)
+
 end
 end LeanOptimization.OnlineControl.Kalman

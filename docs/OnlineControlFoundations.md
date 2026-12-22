@@ -2,7 +2,7 @@
 
 Elad Hazan and Karan Singh
 
-The table uses the printed page numbers of the illustrated edition (1.2 β). It covers the 12 numbered theorems, lemmas and facts, the argument for infinite-horizon regulation, and selected algorithms, examples and exercises. Chapter 1 introduces the control problem and has no numbered theorem.
+The table uses the printed page numbers of the illustrated edition (1.3). It covers the 12 numbered theorems, lemmas and facts, the argument for infinite-horizon regulation, and selected algorithms, examples and exercises. Chapter 1 introduces the control problem and has no numbered theorem.
 
 Lean counts time from zero. The finite-horizon control proofs index a stage by the number of decisions still to be made. A quadratic form in the code represents its matrix in any chosen basis.
 

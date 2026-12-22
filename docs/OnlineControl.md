@@ -2,7 +2,7 @@
 
 Elad Hazan and Karan Singh
 
-[Illustrated book, version 1.2 β](https://www.ehazan.com/control/Online-Control-v1.2-beta.pdf) · [Solutions PDF](https://www.ehazan.com/control/solutions/Control-Solutions.pdf) · [All 67 exercise proofs](ControlSolutions.md)
+[Illustrated book, version 1.3](https://www.ehazan.com/control/Online-Control-v1.3.pdf) · [Solutions PDF](https://www.ehazan.com/control/solutions/Control-Solutions.pdf) · [All 67 exercise proofs](ControlSolutions.md)
 
 [Chapters 1–5](OnlineControlFoundations.md) · [Chapters 6–8](#chapters-68) · [Chapters 9–15 and Appendix A](#chapters-915-and-appendix-a)
 

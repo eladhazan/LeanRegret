@@ -1,6 +1,6 @@
 # Introduction to Online Control · Exercise proofs
 
-[Illustrated textbook, version 1.2 β](https://www.ehazan.com/control/Online-Control-v1.2-beta.pdf) · [Solutions PDF](https://www.ehazan.com/control/solutions/Control-Solutions.pdf) · [Book results](OnlineControl.md) · [Lean audit](../tests/ControlSolutions.lean)
+[Illustrated textbook, version 1.3](https://www.ehazan.com/control/Online-Control-v1.3.pdf) · [Solutions PDF](https://www.ehazan.com/control/solutions/Control-Solutions.pdf) · [Book results](OnlineControl.md) · [Lean audit](../tests/ControlSolutions.lean)
 
 Import `ControlSolutions` for the exercise proofs. All 67 numbered exercises appear below. Chapter 1 has no numbered exercises. Each entry links to the written solution and the Lean declarations, with the hypotheses needed to apply them. Some arguments combine several formal results with steps explained in the text.
 

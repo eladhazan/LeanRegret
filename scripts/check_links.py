@@ -95,8 +95,8 @@ def main():
                 error = check(source, url, label, is_control)
                 if error:
                     failures.append(f"{source.relative_to(ROOT)}:{n}: {error} in {url}")
-    if control != 217:
-        failures.append(f"Expected 217 Control references, found {control}")
+    if control != 229:
+        failures.append(f"Expected 229 Control references, found {control}")
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1

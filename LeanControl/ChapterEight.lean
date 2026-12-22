@@ -132,7 +132,7 @@ private theorem tolerance (X U : Type*) [Fintype X] [Fintype U]
   linarith only [budget]
 
 /-- Theorem 8.1. The proof goes through Lemma 8.2 and Lemma 8.4.
-A universal sample-size constant of 2304 suffices. -/
+The constant 2304 uses k+1 in the logarithm. See identify_book for k. -/
 theorem identify_azuma [Nonempty U] (A : Matrix X X ℝ) (B : Matrix X U ℝ) (w : ℕ → X → ℝ)
     (hn : 0 < n) (hk : 0 < k) (hγ : 1 ≤ γ) (hκ : 1 ≤ κ)
     (he : 0 < ε) (he' : ε ≤ 1) (hd : 0 < Δ) (hd' : Δ ≤ 1)

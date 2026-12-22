@@ -36,14 +36,16 @@ run_cmd do
     ``GPC.Plant.Run.regret,
     ``GPC.Plant.Conditions.convex_loss,
     ``GPC.Plant.Run.memory_gap,
+    ``Identification.identify_book,
     ``Identification.identify_azuma,
     ``Identification.moments_azuma,
     ``LeanOptimization.MatrixAzuma.matrix_azuma_martingale,
     ``Identification.least_squares_perturbation,
+    ``Identification.fitted_policy_book,
     ``Identification.fitted_policy_regret]
   for name in results do
     unless (env.find? name).any (·.isTheorem) do
       throwError "Missing theorem {name}"
     let extra := (← collectAxioms name).filter fun a => !allowed.contains a
     unless extra.isEmpty do throwError "{name} depends on unexpected axioms {extra}"
-  logInfo m!"Checked all {results.length} results in the revised online control chapters."
+  logInfo m!"Checked {results.length} declarations for the 13 results in Chapters 6–8."

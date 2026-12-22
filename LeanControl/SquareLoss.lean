@@ -301,7 +301,7 @@ theorem Projected.tuned [Nonempty ι] (run : Projected (1 / D^2) K T a b x)
 
 end Projected
 
-/-- The last simplification in Theorem A.2 fails for a nonzero small comparator.
+/-- An earlier draft of Theorem A.2 used a simplification that fails for small comparators.
 Take d = T = R = Y = 3, μ = 100, and comparator (1/10,0,0), with zeros
 for all features and labels. Regret equals zero while the claimed bound is negative. -/
 theorem small_comparator :

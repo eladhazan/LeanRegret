@@ -11,6 +11,8 @@ elif [[ $# != 1 || "$1" != --cached ]]; then
   echo "Usage: bash scripts/check.sh [--cached]" >&2
   exit 2
 fi
+# Check the new control modules first on the review branch.
+lake build LeanOptimization.OnlineControl.LiftMaps LeanOptimization.OnlineControl.LiftStability LeanOptimization.OnlineControl.PartialObservation LeanOptimization.OnlineControl.Covering LeanOptimization.OnlineControl.ObserverExercises LeanOptimization.OnlineControl.PredictionExercises LeanOptimization.OnlineControl.Separation
 lake build
 for test in Audit.lean examples/DependentNoise.lean tests/*.lean; do
   echo "Checking $test"

@@ -26,6 +26,14 @@ public import LeanOptimization.OnlineControl.ObserverChecks
 public import LeanOptimization.OnlineControl.History
 public import LeanOptimization.OnlineControl.DRCCorrections
 
+public import LeanOptimization.OnlineControl.LiftMaps
+public import LeanOptimization.OnlineControl.LiftStability
+public import LeanOptimization.OnlineControl.PartialObservation
+public import LeanOptimization.OnlineControl.Covering
+public import LeanOptimization.OnlineControl.ObserverExercises
+public import LeanOptimization.OnlineControl.PredictionExercises
+public import LeanOptimization.OnlineControl.Separation
+
 /-!
 # Introduction to Online Control
 

@@ -33,6 +33,8 @@ public import LeanOptimization.OnlineControl.Covering
 public import LeanOptimization.OnlineControl.ObserverExercises
 public import LeanOptimization.OnlineControl.PredictionExercises
 public import LeanOptimization.OnlineControl.Separation
+public import LeanOptimization.OnlineControl.DynamicResponse
+public import LeanOptimization.OnlineControl.MemoryExample
 
 /-!
 # Introduction to Online Control

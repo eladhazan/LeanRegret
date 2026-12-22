@@ -78,7 +78,7 @@ theorem lift_stability (A : S →L[ℝ] S) (B : U →L[ℝ] S) (C : S →L[ℝ] 
       ‖x (j+1) - (A (x j) + B (O (s (j+1))))‖ ≤ P := by
     have eq : x (j+1) - (A (x j) + B (O (s (j+1)))) =
         (x (j+1) - (A (x j) + B (O (q j)))) + B (O (F (r j))) := by
-      rw [split, map_add, map_add]
+      rw [split, map_add O (s (j+1)) (F (r j)), map_add B (O (s (j+1))) (O (F (r j)))]
       abel
     rw [eq]
     refine (norm_add_le _ _).trans ((add_le_add (residual j hj).1 ?_).trans hunit)

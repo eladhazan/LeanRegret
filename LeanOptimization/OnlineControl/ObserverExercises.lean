@@ -62,7 +62,7 @@ theorem cyclic_observations (x : Fin d → ℝ) :
   have lookup (t : ℕ) (i : Fin d) (hi : i.val + t < d) :
       ((Nonlinear.rotate d ^ t) x) i = x ⟨i.val + t, hi⟩ := by
     induction t generalizing i with
-    | zero => rw [pow_zero, Module.End.one_apply]
+    | zero => simp
     | succ t ih =>
       rw [pow_succ', Module.End.mul_apply]
       let j : Fin d := ⟨(i.val + 1) % d, Nat.mod_lt _ (NeZero.pos _)⟩
@@ -75,7 +75,7 @@ theorem cyclic_observations (x : Fin d → ℝ) :
       omega
   funext i
   change ((Nonlinear.rotate d ^ i.val) x) 0 = x i
-  rw [lookup _ _ (by simpa using i.isLt)]
+  rw [lookup _ _ (by simp)]
   simp
 
 /-- Inject the measured scalar in the last coordinate only. -/
@@ -106,9 +106,9 @@ theorem cyclic_deadbeat :
           apply Fin.ext
           change (i.val + 1) % d = 0
           rw [h, Nat.mod_self]
-        rw [if_pos h, hj, sub_self]
+        rw [ite_eq_left h, hj, sub_self]
       · have hj : j.val = i.val + 1 := Nat.mod_eq_of_lt (by omega)
-        rw [if_neg h, sub_zero]
+        rw [ite_eq_right h, sub_zero]
         exact ih j (by omega)
   apply LinearMap.ext
   intro x

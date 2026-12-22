@@ -39,6 +39,7 @@ theorem internal_gain {F : V →L[ℝ] V} {κ δ γ : ℝ}
   intro j
   abel
 
+omit [NormedSpace ℝ Y] in
 /-- Request accuracy ε/γ for the lifted output and lifted action.
 The first output block is the physical observation. The physical control
 is obtained by applying the controller readout to the lifted action. -/

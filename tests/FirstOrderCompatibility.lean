@@ -24,6 +24,7 @@ theorem release_upper (K : Set E) (f : E → ℝ) (g : E → E) (β : ℝ) :
 example (K : Set E) (x y : E) :
     IsProjection K y x = LeanOptimization.IsProjection K y x := rfl
 
+omit [InnerProductSpace ℝ E] in
 theorem release_objective (f : E → ℝ) (c : E) (ρ : ℝ) (z : E) :
     ridgeObjective f c ρ z = f z + ρ / 2 * ‖z - c‖ ^ 2 := rfl
 

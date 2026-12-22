@@ -4,6 +4,11 @@
 
 The proofs compare the loss of the actual queries with a fixed comparator. For a loss sequence fixed before sampling, the comparator may be chosen in hindsight. The finite-arm algorithms sum over the sampling tree. FKM uses nested integrals over fresh directions. SCRiBLe uses a probability law on trajectories, with its sampling and integrability assumptions spelled out below.
 
+[Conditional unbiasedness](../../LeanOCO/Chapter06/Conditional.lean) implies the
+test in Definition 6.4 for every integrable pairing with a continuous function
+of the current play. The [SGD theorem](../../LeanOptimization/FirstOrder/Conditional.lean)
+derives integrability for the displacement from a fixed comparator.
+
 ## Multiarmed bandits
 
 [Algorithm 20, Lemmas 6.1 and 6.2](../../LeanOCO/Chapter06/Explore.lean) separate uniform exploration with probability $\delta$ from exploitation using the current simplex point $x_t$. The estimate is zero on exploitation rounds. The conditional mean is the loss vector and the conditional second moment of its Euclidean norm is at most $n^2/\delta$ for losses in $[0,1]$. The conditional expected loss of the queried arm exceeds the expected estimated loss at $x_t$ by at most $\delta$.

@@ -39,6 +39,7 @@ public import LeanOptimization.OnlineControl.BlockHistory
 public import LeanOptimization.OnlineControl.DiagonalDecay
 public import LeanOptimization.OnlineControl.PredictionBounds
 public import LeanOptimization.OnlineControl.DeterminantRegret
+public import LeanOptimization.OnlineControl.ShortBounds
 
 /-!
 # Introduction to Online Control

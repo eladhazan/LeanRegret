@@ -1,6 +1,12 @@
 # Introduction to Online Control
 
-These declarations correspond to the revised Chapters 6–8 of Elad Hazan and Karan Singh's *Introduction to Online Control*. Import `LeanOptimization.OnlineControl` and open `LeanOptimization.OnlineControl`. Lean numbers time steps from zero.
+Elad Hazan and Karan Singh
+
+[Chapters 1–5](OnlineControlFoundations.md) · [Chapters 6–8](#chapters-68) · [Chapters 9–15 and Appendix A](#chapters-915-and-appendix-a)
+
+Import `LeanOptimization.OnlineControl` and open `LeanOptimization.OnlineControl`. Lean numbers rounds from zero. In algorithms starting at round one, shift the entire trajectory by one. The first **lag** stays one. A disturbance action controller starts at the preceding disturbance, while a disturbance response controller includes the current natural observation.
+
+## Chapters 6–8
 
 | Result | Mathematical content | Lean proof |
 | --- | --- | --- |
@@ -27,3 +33,51 @@ Theorem 7.2 holds for every realization. The supremum over histories is taken in
 Theorem 8.1 uses a uniform draw of all probe signs with the disturbances fixed. The proof applies [`MatrixAzuma.rectangular_azuma`](../LeanOptimization/OnlineControl/Dilation.lean#L127) on each lag, then a union bound and Lemma 8.4. In the code, `n` denotes the number of blocks and `X` and `U` index the state and control coordinates. The constant 2304 suffices for the sample size in the text. A separate proof, [`Identification.identify_operator`](../LeanOptimization/OnlineControl/ProbeAccuracy.lean#L113), uses a vector potential.
 
 Lemma 8.5 gives an explicit bound for any run of the stated projected algorithm. The parameter norm assumption for Frobenius blocks follows from [`GPC.block_bound`](../LeanOptimization/OnlineControl/ChapterSeven.lean#L95). The comparison is with fixed policies on the true dynamics. The exploration schedule and doubling argument in Exercises 8.1 and 8.2 are outside the thirteen results listed here.
+
+## Chapters 9–15 and Appendix A
+
+Each row describes the part checked in Lean under its hypotheses. The index distinguishes exercises from numbered results.
+
+| Result | Mathematical content | Lean proof |
+| --- | --- | --- |
+| 9.2 | Convert prediction error to cost with the Lipschitz factor | [`prediction_transfer`](../LeanOptimization/OnlineControl/Learning.lean#L40) |
+| 9.4 | Truncate the response of a stable system from a zero start | [`FiniteMemory.open_loop`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L183), [`FiniteMemory.coeff_budget`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L86) |
+| 9.5 | Cayley–Hamilton applied to the observed sequence | [`Cayley.cayley_hamilton`](../LeanOptimization/OnlineControl/Cayley.lean#L99), [`Cayley.annihilator`](../LeanOptimization/OnlineControl/Cayley.lean#L109) |
+| 9.6 | A finite predictor with padded history in the noiseless model | [`Cayley.finite_predictor`](../LeanOptimization/OnlineControl/Cayley.lean#L120) |
+| 9.7 | Regret on the same past inputs and observations | [`prediction_regret`](../LeanOptimization/OnlineControl/Learning.lean#L75) |
+| 10.2 | Observability and the dual rank test | [`KalmanRank.observable_iff`](../LeanOptimization/OnlineControl/Rank.lean#L139), [`KalmanRank.controllable_iff_observable`](../LeanOptimization/OnlineControl/Rank.lean#L224) |
+| 10.3 | Recursive least squares with orthogonal innovations and nonsingular innovation covariance | [`Kalman.kalman_filter`](../LeanOptimization/OnlineControl/Kalman.lean#L126), [`Quadratic.kalman_covariance_min`](../LeanOptimization/OnlineControl/Quadratic.lean#L114) |
+| 10.4 | Combine projections onto orthogonal features row by row | [`Quadratic.orthogonal_regression_rows`](../LeanOptimization/OnlineControl/Quadratic.lean#L270) |
+| 10.5 | Orthogonality at an optimum and the formula under invertibility | [`Quadratic.least_squares_iff`](../LeanOptimization/OnlineControl/Quadratic.lean#L289), [`Quadratic.least_squares_solution`](../LeanOptimization/OnlineControl/Quadratic.lean#L331) |
+| 10.6 | Truncation for the given steady-state predictor | [`FiniteMemory.kalman`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L197) |
+| 10.7 | Bayesian update for fresh Gaussian noise and gains satisfying the covariance equations | [`Gaussian.innovation_pair`](../LeanOptimization/OnlineControl/Gaussian.lean#L270), [`Gaussian.bayes_filter`](../LeanOptimization/OnlineControl/Gaussian.lean#L308) |
+| 10.8 | Conditional Gaussian law and the regression formula with invertible observation covariance | [`Gaussian.conditional_gaussian`](../LeanOptimization/OnlineControl/Gaussian.lean#L156), [`Gaussian.regression_of_inverse`](../LeanOptimization/OnlineControl/Gaussian.lean#L45) |
+| 11.1 | Decay of the eigenvalues of the Hilbert matrix | [`Spectral.hilbert_decay`](../LeanOptimization/OnlineControl/Spectral.lean#L332), [`Spectral.theorem_11_1`](../LeanOptimization/OnlineControl/Spectral.lean#L362) |
+| 11.3 | Spectral approximation for a scalar pole in [0,1] with a uniform gain bound | [`Spectral.theorem_11_3`](../LeanOptimization/OnlineControl/SpectralPrediction.lean#L259), [`Spectral.summed_approximation`](../LeanOptimization/OnlineControl/SpectralPrediction.lean#L337), [`Spectral.unbounded_gain_sequence`](../LeanOptimization/OnlineControl/SpectralPrediction.lean#L365) |
+| 11.4 | Bound the spectral coefficients including at the endpoints | [`Spectral.coeff_energy`](../LeanOptimization/OnlineControl/Eigenfilter.lean#L95), [`Spectral.eigenfilter_bound`](../LeanOptimization/OnlineControl/Eigenfilter.lean#L124) |
+| 11.5 | Projected descent against one feasible filter on the observed history | [`filter_regret`](../LeanOptimization/OnlineControl/Learning.lean#L88), [`vector_filter_regret`](../LeanOptimization/OnlineControl/VectorPrediction.lean#L22) |
+| 11.6 | Second-order prediction from padded histories with orthonormal filters | [`SquareLoss.spectral_regret`](../LeanOptimization/OnlineControl/SquareLoss.lean#L332), [`SquareLoss.spectral_tuned`](../LeanOptimization/OnlineControl/SquareLoss.lean#L377) |
+| 12.1 | Cyclic-shift lower bound, including randomized prediction | [`Nonlinear.sign_lower_bound`](../LeanOptimization/OnlineControl/Nonlinear.lean#L430), [`randomized_lower_bound`](../LeanOptimization/OnlineControl/VectorPrediction.lean#L43) |
+| 12.2 | Multi-output pole placement with conjugate complex pairs | [`PolePlacement.place_poles_multi`](../LeanOptimization/OnlineControl/PolePlacement.lean#L271), [`ComplexPoles.place_complex_poles`](../LeanOptimization/OnlineControl/ComplexPoles.lean#L52) |
+| 12.5 | Observer decay, corrected logarithmic threshold and counterexample to the old threshold | [`FiniteMemory.observer_decay`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L272), [`ObserverChecks.burn_in`](../LeanOptimization/OnlineControl/ObserverChecks.lean#L22), [`BurnIn.stable_diagonalization`](../LeanOptimization/OnlineControl/BurnIn.lean#L36), [`BurnIn.counterexample`](../LeanOptimization/OnlineControl/BurnIn.lean#L55) |
+| 12.7 | Compare with a stable observer and sum the initial transient | [`Nonlinear.observer_reduction`](../LeanOptimization/OnlineControl/Nonlinear.lean#L241), [`Nonlinear.geometric_after_start`](../LeanOptimization/OnlineControl/Nonlinear.lean#L208), [`Nonlinear.geometric_transient`](../LeanOptimization/OnlineControl/Nonlinear.lean#L197) |
+| Ex. 12.1 | Observability, repeated poles, limiting gain and transient amplification | [`ObserverChecks.observable`](../LeanOptimization/OnlineControl/ObserverChecks.lean#L39), [`ObserverChecks.repeated_pole`](../LeanOptimization/OnlineControl/ObserverChecks.lean#L54), [`ObserverChecks.gain_limit`](../LeanOptimization/OnlineControl/ObserverChecks.lean#L61), [`ObserverChecks.first_step`](../LeanOptimization/OnlineControl/ObserverChecks.lean#L75) |
+| 13.1 | One-hot lift of a nonexpansive trajectory given a finite net and selector | [`Nonlinear.one_hot`](../LeanOptimization/OnlineControl/Nonlinear.lean#L53), [`Nonlinear.discretization_squared`](../LeanOptimization/OnlineControl/Nonlinear.lean#L115) |
+| 13.3 | Charge the sensitivity to the actual observations in the regret comparison | [`Nonlinear.nonlinear_prediction`](../LeanOptimization/OnlineControl/Nonlinear.lean#L331), [`Nonlinear.observed_error`](../LeanOptimization/OnlineControl/Nonlinear.lean#L278), [`History.disagreement`](../LeanOptimization/OnlineControl/History.lean#L136) |
+| 14.3 | Block diagonal readout of the observation history | [`stacked_observation`](../LeanOptimization/OnlineControl/Guarantees.lean#L92) |
+| 14.5 | Truncation of a dynamic controller with internal decay and stable feedback | [`FiniteMemory.approximate_gloc`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L636), [`FiniteMemory.gloc_tolerance`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L880) |
+| 14.7 | Remove the effect of past inputs, with the first lag entering through CB | [`FiniteMemory.nature_output`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L247), [`grc_signal`](../LeanOptimization/OnlineControl/Policies.lean#L117) |
+| 14.8 | Truncation for a static output gain under the stated stability and norm bounds | [`FiniteMemory.decay_of_stability`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L717), [`FiniteMemory.approximate_drc`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L488), [`FiniteMemory.drc_horizon`](../LeanOptimization/OnlineControl/FiniteMemory.lean#L832) |
+| Ex. 14.5 | Stability including the input and output gains, and a scalar counterexample | [`GRC.drc_stability`](../LeanOptimization/OnlineControl/DRCCorrections.lean#L28), [`GRC.drc_unit_counterexample`](../LeanOptimization/OnlineControl/DRCCorrections.lean#L73) |
+| 15.1 | Regret against a single fixed controller on its own trajectory | [`GRC.grc_guarantee`](../LeanOptimization/OnlineControl/DRCCorrections.lean#L93), [`grc_regret`](../LeanOptimization/OnlineControl/Guarantees.lean#L72), [`grc_point`](../LeanOptimization/OnlineControl/Policies.lean#L128) |
+| 15.2 | Convexity from the affine replay map | [`Model.convex_unary`](../LeanOptimization/OnlineControl/Controllers.lean#L85) |
+| 15.3 | Gradient size and per-round gap for the current and past natural observations | [`Model.Bounds.gap`](../LeanOptimization/OnlineControl/Controllers.lean#L171), [`grc_bounds`](../LeanOptimization/OnlineControl/Policies.lean#L152), [`GRC.grc_guarantee`](../LeanOptimization/OnlineControl/DRCCorrections.lean#L93) |
+| A.1 | Projected online Newton bounds for square loss | [`SquareLoss.Projected.regret`](../LeanOptimization/OnlineControl/SquareLoss.lean#L229), [`SquareLoss.Projected.tuned`](../LeanOptimization/OnlineControl/SquareLoss.lean#L290) |
+| A.2 | Unconstrained prediction for every positive regularization, including a zero comparator | [`SquareLoss.vaw_regret`](../LeanOptimization/OnlineControl/SquareLoss.lean#L144), [`SquareLoss.vaw_uniform`](../LeanOptimization/OnlineControl/SquareLoss.lean#L156), [`SquareLoss.small_comparator`](../LeanOptimization/OnlineControl/SquareLoss.lean#L308) |
+| A.3 | Known offsets absorbed in the labels | [`SquareLoss.shifted_regret`](../LeanOptimization/OnlineControl/SquareLoss.lean#L170), [`SquareLoss.shifted_uniform`](../LeanOptimization/OnlineControl/SquareLoss.lean#L180) |
+
+## Scope and checks
+
+The formal statements give the hypotheses for each result. In particular, Chapter 10 works with the given probability model, orthogonality and covariance conditions. The scalar theorem in Chapter 11 assumes a gain bound. Chapter 13 takes a finite net and the required norm bounds as inputs. In Chapter 14 the comparison in Lemma 14.8 is with a static gain. The additional argument for lifted dynamic controllers, operation counts, the construction of the noise space and the volume estimate for a covering net remain in the text. Exercise coverage is selective.
+
+Run `bash scripts/check.sh` from the repository root with the pinned toolchain. The test files check [Chapters 1–5](../tests/ControlFoundations.lean), [Gaussian detailed balance](../tests/GaussianBalance.lean), [Chapters 6–8](../tests/OnlineControl.lean) and [prediction, control and square loss](../tests/ControlNotation.lean). The audit allows only propositional extensionality, classical choice and quotient soundness.

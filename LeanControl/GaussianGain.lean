@@ -145,6 +145,7 @@ private theorem sum_law {X : Ω → E} {V : Ω → F} {S : CovOp E} {R : CovOp F
     (ind.symm.comp a.measurable (b ∘L B).measurable), cx, cv]
   exact (map_add a (B (S (b ∘L B))) (R b)).symm
 
+omit [CompleteSpace E] [SecondCountableTopology E] in
 /-- Independence removes all three mixed terms in the cross covariance.
 This proves the normal equations used by the Gaussian update. -/
 theorem innovation_regression {D W : Ω → E} {V : Ω → F}
@@ -172,6 +173,7 @@ theorem innovation_regression {D W : Ω → E} {V : Ω → F}
       (gw.map a).memLp_two (gv.map b).memLp_two, add_zero, cd]
   exact congrArg a (gain b).symm
 
+omit [CompleteSpace F] [SecondCountableTopology F] in
 /-- The deterministic covariance recursion gives the law of the actual
 error, even when the control inputs depend on past observations. -/
 theorem error_covariance {A : E →L[ℝ] E} {C : E →L[ℝ] F}

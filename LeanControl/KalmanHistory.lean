@@ -252,10 +252,13 @@ theorem Moments.gain_unique {A : X →ₗ[ℝ] X} {C : U →ₗ[ℝ] X}
     change 0 ≤ inner ℝ (e (C z)) (e (C z))
     rw [real_inner_self_eq_norm_sq]
     exact sq_nonneg _
+  have sub (u v t : U) :
+      V (u - v) t + gram e (C (u - v)) (C t) =
+        (V u t + gram e (C u) (C t)) - (V v t + gram e (C v) (C t)) := by
+    rw [map_sub V, LinearMap.sub_apply, map_sub C, map_sub (gram e), LinearMap.sub_apply]
+    ring
   have eq : V z z + gram e (C z) (C z) = 0 := by
-    change V (L a - J a) z + gram e (C (L a - J a)) (C z) = 0
-    rw [map_sub V, LinearMap.sub_apply, map_sub C (L a) (J a), map_sub (gram e), LinearMap.sub_apply]
-    linarith only [h.1 a z, other a z]
+    rw [sub (L a) (J a) z, h.1 a z, other a z, sub_self]
   exact (add_pos_of_pos_of_nonneg hp hn).ne' eq
 
 private theorem expected_square_sum {ι : Type*} [Fintype ι] (p q : ι → Lp ℝ 2 P) :

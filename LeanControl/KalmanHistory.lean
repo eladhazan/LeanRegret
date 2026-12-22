@@ -254,7 +254,7 @@ theorem Moments.gain_unique {A : X →ₗ[ℝ] X} {C : U →ₗ[ℝ] X}
     exact sq_nonneg _
   have eq : V z z + gram e (C z) (C z) = 0 := by
     change V (L a - J a) z + gram e (C (L a - J a)) (C z) = 0
-    rw [map_sub, LinearMap.sub_apply, map_sub C, map_sub, LinearMap.sub_apply]
+    rw [map_sub V, LinearMap.sub_apply, map_sub C (L a) (J a), map_sub (gram e), LinearMap.sub_apply]
     linarith only [h.1 a z, other a z]
   exact (add_pos_of_pos_of_nonneg hp hn).ne' eq
 

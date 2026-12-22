@@ -125,6 +125,7 @@ private theorem sum_cov [IsProbabilityMeasure P] {X Y U V : Ω → ℝ}
 variable [MeasurableSpace E] [BorelSpace E] [CompleteSpace E] [SecondCountableTopology E]
   [MeasurableSpace F] [BorelSpace F] [CompleteSpace F] [SecondCountableTopology F]
 
+omit [CompleteSpace E] [SecondCountableTopology E] in
 private theorem sum_law {X : Ω → E} {V : Ω → F} {S : CovOp E} {R : CovOp F}
     (B : E →L[ℝ] F) (gx : HasGaussianLaw X P) (gv : HasGaussianLaw V P)
     (ind : IndepFun X V P) (cx : CovLaw P X S) (cv : CovLaw P V R) :
@@ -233,8 +234,7 @@ theorem bayes_from_covariances {G : Type*} [MeasurableSpace G]
     exact sub_eq_zero.mpr (init ω)
   have gz : HasGaussianLaw (D 0) P := by
     rw [z]
-    simpa only [ContinuousLinearMap.zero_apply] using
-      (gw 0).map_fun (0 : E →L[ℝ] E)
+    exact (gw 0).map_fun (0 : E →L[ℝ] E)
   have df (n : ℕ) : IndepFun (D n) (fun ω => (w n ω, v n ω)) P := by
     have ht : Measurable (fun p : E × G => p.1 - m n p.2) :=
       measurable_fst.sub ((hm n).comp measurable_snd)

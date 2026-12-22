@@ -19,6 +19,7 @@ open Finset
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   {m t : ℕ} {q r D B : ℝ}
 
+omit [NormedSpace ℝ E] in
 /-- Output increments along the orbit of a contraction. -/
 theorem increments {X : Type*} [PseudoMetricSpace X] (f : X → X) (h : X → E)
     (x : X) (hq : 0 ≤ q) (hf : ∀ a b, dist (f a) (f b) ≤ q * dist a b)
@@ -110,7 +111,7 @@ private theorem travel (a : ℕ → E) (b : ℕ → ℝ)
   | zero => simp
   | succ n ih =>
     refine (norm_sub_le_norm_sub_add_norm_sub (a (m+n+1)) (a (m+n)) (a m)).trans ?_
-    exact (add_le_add (step (m+n)) ih).trans (by rw [add_comm, sub_add_sub_cancel])
+    exact (add_le_add (step (m+n)) ih).trans_eq (by rw [add_comm, sub_add_sub_cancel, Nat.add_assoc])
 
 /-- After the exact prefix, changes of the model's base telescope. -/
 theorem tail_error {y s w : ℕ → E} (hq : 0 ≤ q) (hlt : q < 1)

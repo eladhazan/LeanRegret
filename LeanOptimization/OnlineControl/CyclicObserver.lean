@@ -24,7 +24,10 @@ def rotate (m : ℕ) : Equiv.Perm (Fin m) where
     apply Fin.ext
     change (if (if i.val + 1 < m then i.val + 1 else 0) = 0 then m - 1
       else (if i.val + 1 < m then i.val + 1 else 0) - 1) = i.val
-    split_ifs <;> omega
+    by_cases hi : i.val + 1 < m
+    · simp [hi]
+    · have he : m - 1 = i.val := by omega
+      simp [hi, he]
   right_inv i := by
     apply Fin.ext
     change (if (if i.val = 0 then m - 1 else i.val - 1) + 1 < m
@@ -102,7 +105,8 @@ noncomputable def trajectory (m : ℕ) [NeZero m] (r : ℝ) (y d : ℕ → Y) : 
 theorem base_step (m : ℕ) [NeZero m] (r : ℝ) (y d : ℕ → Y) (t : ℕ) :
     (trajectory m r y d (t+1)).1 = (trajectory m r y d t).1 +
       (1-r) • (trajectory m r y d t).2 0 := by
-  rw [trajectory] <;> rfl
+  rw [trajectory]
+  rfl
 
 variable {r B : ℝ} {y d : ℕ → Y}
 
@@ -118,7 +122,7 @@ theorem front_prefix (hr : 0 < r) (y d : ℕ → Y) (t : ℕ) (ht : t < m) :
     | succ k ih =>
       have hrot : (rotate m i).val = i.val + 1 := by
         change (if i.val + 1 < m then i.val + 1 else 0) = i.val + 1
-        exact if_pos (by omega)
+        exact ite_eq_left (by omega)
       have he : k + (rotate m i).val = k.succ + i.val := by omega
       rw [trajectory]
       change r • (trajectory m r y d k).2 (rotate m i) = _

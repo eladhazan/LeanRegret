@@ -37,6 +37,8 @@ public import LeanOptimization.OnlineControl.DynamicResponse
 public import LeanOptimization.OnlineControl.MemoryExample
 public import LeanOptimization.OnlineControl.BlockHistory
 public import LeanOptimization.OnlineControl.DiagonalDecay
+public import LeanOptimization.OnlineControl.PredictionBounds
+public import LeanOptimization.OnlineControl.DeterminantRegret
 
 /-!
 # Introduction to Online Control

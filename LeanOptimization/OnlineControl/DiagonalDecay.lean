@@ -36,13 +36,14 @@ theorem observer (F : S →L[ℝ] S) (H : EuclideanSpace ℂ ι →L[ℝ] S)
     {e : ℕ → S} (step : ∀ n, e (n+1) = F (e n)) :
     (∀ n : ℕ, ‖e n‖ ≤ ‖H‖ * ‖J‖ * (1 - δ) ^ n * ‖e 0‖) ∧
     ∀ (ε : ℝ) (t : ℕ), 0 < ε →
-      δ⁻¹ * Real.log (1 + ‖H‖ * ‖J‖ * ‖e 0‖ / ε) ≤ t → ‖e t‖ ≤ ε := by
+      δ⁻¹ * Real.log (‖H‖ * ‖J‖ * ‖e 0‖ / ε) ≤ t → ‖e t‖ ≤ ε := by
   have hr := sub_nonneg.mpr hd₁
   have bound : ∀ v, ‖J (F v)‖ ≤ (1 - δ) * ‖J v‖ :=
     fun v => contraction hr poles (diag v)
   have decay := FiniteMemory.observer_decay F H J left hr bound step
   exact ⟨decay, fun _ _ he ht =>
-    ObserverChecks.burn_in (mul_nonneg (norm_nonneg H) (norm_nonneg J)) hd hd₁ decay he ht⟩
+    FiniteMemory.burn_in (mul_nonneg (norm_nonneg H) (norm_nonneg J)) hd₁ decay he
+      ((inv_mul_le_iff₀ hd).mp ht)⟩
 
 /-- The compactness step for normalized inverse pairs. In the application,
 the closed constraints on pairs are HJ = JH = I and FH = HD, for fixed D.

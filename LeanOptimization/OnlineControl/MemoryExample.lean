@@ -19,11 +19,11 @@ namespace LeanOptimization.OnlineControl.MemoryExample
 open Finset
 open scoped RealInnerProductSpace
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+variable {E : Type*} [NormedAddCommGroup E]
 
 /-- The current observation does not include b. A fixed linear feedback
 u = p a + q e incurs at least half a unit of expected loss after warmup. -/
-theorem static_loss (c : E) (a b e : ℕ → E) (p q : ℝ)
+theorem static_loss [InnerProductSpace ℝ E] (c : E) (a b e : ℕ → E) (p q : ℝ)
     (unit : ‖c‖ = 1) (a0 : a 0 = 0) (b0 : b 0 = 0) (e0 : e 0 = c)
     (delay : ∀ j, b (j+1) = a j)
     (step : ∀ j, e (j+1) = p • a j + q • e j - b j)

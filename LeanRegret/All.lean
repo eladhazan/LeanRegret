@@ -6,3 +6,4 @@ public import LeanOptML
 public import OCOSolutions
 public import OptMLSolutions
 public import LeanControl
+public import ControlSolutions

@@ -40,3 +40,6 @@ name = "OptMLSolutions"
 
 [[lean_lib]]
 name = "LeanControl"
+
+[[lean_lib]]
+name = "ControlSolutions"

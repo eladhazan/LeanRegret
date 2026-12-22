@@ -13,7 +13,8 @@ Lean companions to textbooks on optimization and online control.
 | [OCO exercise solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) | [All 79 exercises](docs/OCOSolutions/README.md) | `import OCOSolutions` |
 | [*Optimization for Machine Learning*, Version 1.0 (PDF)](https://www.ehazan.com/optml/OptML-v1.0.pdf) | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
 | [OptML exercise solutions (PDF)](https://www.ehazan.com/optml/solutions/OptML-Solutions.pdf) | [26 exercises and two in-text proofs](docs/OptMLSolutions/README.md) | `import OptMLSolutions` |
-| *Introduction to Online Control* (revised chapters) | [Chapters 1–15 and Appendix A](docs/OnlineControl.md) | `import LeanControl` |
+| [*Introduction to Online Control*, Version 1.2 β (PDF)](https://www.ehazan.com/control/Online-Control-v1.2-beta.pdf) | [Chapters 1–15 and Appendix A](docs/OnlineControl.md) | `import LeanControl` |
+| [Control exercise solutions (PDF)](https://www.ehazan.com/control/solutions/Control-Solutions.pdf) | [All 67 exercises](docs/ControlSolutions.md) | `import ControlSolutions` |
 | Shared mathematics | [Examples from both books](docs/LeanOCO/Index.md#shared-proofs) | `import LeanRegret` |
 | Entire project | [Verification and scope](docs/Verification.md) | `import LeanRegret.All` |
 
@@ -44,6 +45,17 @@ projections onto rank constraints and nuclear norm balls.
 now covers derivatives in the center and radius, a two-radius comparison
 for bounded convex losses and variance bounds for centered sphere estimates.
 Import `LeanOCO` to use these results.
+
+## Control exercises on main
+
+The [control exercise index](docs/ControlSolutions.md) pairs each written solution
+with its formal results and assumptions. For example, [Exercise 6.2](docs/ControlSolutions.md#ex-6.2)
+derives the $2T+1$ affine pieces of a scalar control law. In higher dimensions
+it gives an upper bound of $3^T$ and an example attaining it. [Exercise 15.2](docs/ControlSolutions.md#ex-15.2)
+connects Gaussian filtering with finite-horizon optimal control.
+
+Use `import ControlSolutions` from `main` for these proofs. They were added
+after the v1.3.0 tag.
 
 ## New in v1.3.0
 
@@ -91,7 +103,7 @@ From the checkout root run
 bash scripts/check.sh
 ```
 
-The default target compiles all three books, both exercise collections and the shared library. The script also
+The default target compiles all three books, all three exercise collections and the shared library. The script also
 checks the declaration types against the original editions, audits axioms,
 tests the proof links and replays the compiled proofs with Lean's kernel.
 See the [verification guide](docs/Verification.md) for the scope of these checks.
@@ -282,6 +294,6 @@ Developed from Elad Hazan’s textbooks with assistance from OpenAI Codex.
 
 ## License
 
-Elad Hazan’s Lean code, including both textbook formalizations, is available
+Elad Hazan’s Lean code, including all three textbook formalizations, is available
 under the [Apache License 2.0](LICENSE). The books and third-party materials
 have separate terms. See [source credits and license scope](NOTICE.md).

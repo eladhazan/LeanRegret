@@ -2,6 +2,8 @@
 
 Elad Hazan and Karan Singh
 
+[Illustrated book, version 1.2 β](https://www.ehazan.com/control/Online-Control-v1.2-beta.pdf) · [Solutions PDF](https://www.ehazan.com/control/solutions/Control-Solutions.pdf) · [All 67 exercise proofs](ControlSolutions.md)
+
 [Chapters 1–5](OnlineControlFoundations.md) · [Chapters 6–8](#chapters-68) · [Chapters 9–15 and Appendix A](#chapters-915-and-appendix-a)
 
 The [fixed-step regret bound](../LeanOptimization/FirstOrder/Fixed.lean) and
@@ -104,7 +106,7 @@ Each row describes the part checked in Lean under its hypotheses. The index dist
 
 ## Scope and checks
 
-The formal statements give the hypotheses for each result. The blue headings of the illustrated PDF link to a principal declaration for each of its 59 numbered results. Where a proof uses several steps, the tables list the additional declarations. Exercise coverage is selective. The small-comparator example under A.2 explains the correction to an earlier draft.
+The formal statements give the hypotheses for each result. The blue headings of the illustrated PDF link to a principal declaration for each of its 59 numbered results. Where a proof uses several steps, the tables list the additional declarations. The tables include selected exercises. The [exercise index](ControlSolutions.md) covers every numbered exercise. The small-comparator example under A.2 explains the correction to an earlier draft.
 
 Theorem 10.3 represents random vectors by their scalar projections in L². Independence and centering imply orthogonality to the affine history. The result includes the gain equations, the covariance recursion and the comparison in each direction. Summing over coordinates gives expected squared error. For Theorem 10.7 the deterministic recursion constructs gains from the system maps and the two covariance operators before seeing any data. The probabilistic theorem applies this recursion to measurable feedback, with fresh noise independent of the current state and previous history. It proves the conditional mean identity and identifies the actual error covariance at each time.
 
@@ -112,6 +114,6 @@ The scalar theorem in Chapter 11 assumes a gain bound. Chapter 14 first treats a
 
 In Chapter 13 the net construction and the nearest selector are separate results. Theorem 13.3 derives all three observer bounds from a diagonalization as in Theorem 12.5 and compares to the class on the measured history. Any eigenbasis works, including a best-conditioned one. For contractions the proof constructs the linear trajectory and proves these observer bounds. The last result assumes T r^(2m) ≤ 1 and gives an explicit constant depending on the contraction and initial data. Exercise 13.5 proves the obstruction by exhibiting a vector killed by the square of the observer matrix but not by the matrix itself.
 
-For Exercise 14.6 the random variables enter through their second moments. For Exercise 15.2 the excess-cost identity assumes the Riccati relations and orthogonality of the noise and estimation errors to the appropriate quantities. The Gaussian probability model, the identification of its conditional moments with these abstract inputs, and operation counts are outside these checks. The exercise links identify the mathematical steps proved in Lean.
+The [companion for 14.6](ControlSolutions.md#ex-14.6) derives the moment identities used here from independent standard Gaussian draws. For [15.2](ControlSolutions.md#ex-15.2) it proves separate results on Gaussian filtering, the Riccati recursion and the expected cost gap. The written solution explains how a causal policy of finite cost satisfies the hypotheses of the comparison.
 
 Run `bash scripts/check.sh` from the repository root with the pinned toolchain. The test files check [Chapters 1–5](../tests/ControlFoundations.lean), [Gaussian detailed balance](../tests/GaussianBalance.lean), [Chapters 6–8](../tests/OnlineControl.lean) and [prediction, control and square loss](../tests/ControlNotation.lean). The audit allows only propositional extensionality, classical choice and quotient soundness.

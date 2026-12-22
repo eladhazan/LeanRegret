@@ -1,5 +1,18 @@
 # Verification of the unified checkout
 
+## Control exercises on main
+
+The [exercise index](ControlSolutions.md) covers 67 numbered exercises in
+Chapters 2–15 of the illustrated edition. The [exercise audit](../tests/ControlSolutions.lean)
+resolves each entry in the index and checks its transitive axioms. It also
+checks public supporting theorems in `ControlSolutions`. The full build includes
+23 exercise modules and their root import in the kernel replay.
+
+The index records how formal statements correspond to the solutions. For example,
+[8.2](ControlSolutions.md#ex-8.2) lists separate bounds for the inherited state,
+estimation error and summation over epochs. The written solution applies those
+bounds conditionally and explains the last partial epoch.
+
 ## v1.3.0
 
 The [core audit](../Audit.lean) checks that OGD, AdaGrad, online Newton and

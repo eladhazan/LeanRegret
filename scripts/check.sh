@@ -20,5 +20,5 @@ python3 scripts/oco_exercises.py --check
 python3 scripts/optml_exercises.py --check
 python3 scripts/check_links.py
 python3 scripts/check_books.py
-# Replay all seven module families. The OCO root alone omits the MAX-CUT import.
+# Replay all eight module families. The OCO root alone omits the MAX-CUT import.
 lake env python3 scripts/replay.py

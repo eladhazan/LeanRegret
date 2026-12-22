@@ -42,4 +42,4 @@ Lean counts time from zero. The finite-horizon control proofs index a stage by t
 
 **Chapter 5.** The finite-horizon comparison uses state feedback with integrable continuation costs and an independent fresh disturbance at each stage. Section 5.3 treats deterministic total cost. It obtains the limiting quadratic form, proves that the stationary gain attains the limit and compares against any control sequence. The robust theorem gives a sufficient condition for a saddle point.
 
-The table lists the exercise material included in this review. It makes no claim of complete exercise coverage.
+See [the full exercise index](ControlSolutions.md) for all 20 exercises in Chapters 2–5 and the remaining 47 in Chapters 6–15.

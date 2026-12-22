@@ -97,10 +97,36 @@ def main():
                     failures.append(f"{source.relative_to(ROOT)}:{n}: {error} in {url}")
     if control != 229:
         failures.append(f"Expected 229 Control references, found {control}")
+    # Each Control exercise has an explicit anchor, one PDF destination and
+    # at least one reference. The Lean test resolves and audits the same list.
+    source = ROOT / "docs/ControlSolutions.md"
+    counts = [4, 5, 6, 5, 4, 5, 3, 5, 6, 6, 4, 5, 6, 3]
+    expected = [f"{ch}.{i}" for ch, count in enumerate(counts, 2) for i in range(1, count + 1)]
+    sections = source.read_text(encoding="utf-8").split('<a name="ex-')[1:]
+    if [s.partition('"')[0] for s in sections] != expected:
+        failures.append("Control exercise anchors do not match Chapters 2–15")
+    for num, section in zip(expected, sections):
+        if not section.startswith(f'{num}"></a>\n\n### {num} · '):
+            failures.append(f"Control {num}: inconsistent heading")
+        refs = written = 0
+        for label, url in LINK.findall(section):
+            if label == "Written solution":
+                written += 1
+                if not re.fullmatch(r"https://www\.ehazan\.com/control/solutions/Control-Solutions\.pdf#page=[1-9]\d*", url):
+                    failures.append(f"Control {num}: missing PDF page")
+                continue
+            links += 1
+            refs += 1
+            anchors += 1
+            error = check(source, url, label, True)
+            if error or ".lean#L" not in url:
+                failures.append(f"Control {num}: {error or 'expected a Lean link'} in {url}")
+        if not refs or written != 1:
+            failures.append(f"Control {num}: incomplete links")
     if failures:
         print("\n".join(failures), file=sys.stderr)
         return 1
-    print(f"Checked {sum(INDEX_ROWS.values())} OCO/OptML entries, {control} Control references and {links} local links "
+    print(f"Checked {sum(INDEX_ROWS.values())} OCO/OptML entries, {control} Control result references, 67 Control exercises and {links} local links "
           f"including {anchors} Lean declaration anchors.")
     return 0
 

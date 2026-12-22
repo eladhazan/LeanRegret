@@ -75,11 +75,18 @@ theorem missing_successors (g : ι → ι) (w : Fin k → ι) (inj : Function.In
     refine ⟨x.val.property, ?_⟩
     have hx : B x.val = 0 := x.property
     exact congrArg (fun z : U => z.val) hx
-  have nullj := Submodule.finrank_eq_zero.mpr (LinearMap.ker_eq_bot.mpr inject)
+  have bot : j.ker = ⊥ := by
+    apply eq_bot_iff.mpr
+    intro x hx
+    change x = 0
+    apply inject
+    rw [map_zero]
+    exact hx
+  have nullj : finrank ℝ j.ker = 0 := by rw [bot, finrank_bot]
   have rankj := j.finrank_range_add_finrank_ker
   have rankB := B.finrank_range_add_finrank_ker
   have rankP := P.finrank_range_add_finrank_ker
-  rw [LinearMap.range_eq_top.mpr onto, finrank_top, finrank_pi, Fintype.card_fin] at rankP
+  rw [full, finrank_top, finrank_pi, Fintype.card_fin] at rankP
   have top := Submodule.finrank_mono sub
   have low := Submodule.finrank_mono dead
   change k ≤ finrank ℝ (U ⊓ A.ker : Submodule ℝ (ι → ℝ))

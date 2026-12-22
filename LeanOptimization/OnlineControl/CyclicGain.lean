@@ -32,8 +32,10 @@ noncomputable def coord : State Y m →+ PiLp 2 (fun _ : Fin (m+1) => Y) where
     intro i
     cases i using Fin.cases <;> rfl
 
+omit [InnerProductSpace ℝ Y] in
 theorem coord_energy (z : State Y m) : ‖coord z‖^2 = energy z := by
-  rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_succ] <;> rfl
+  rw [PiLp.norm_sq_eq_of_L2, Fin.sum_univ_succ]
+  rfl
 
 theorem input_bound (m : ℕ) (hr : r ≤ 1) (w : Y) :
     ‖coord (injection m r w)‖ ≤ (1-r) * ‖w‖ := by

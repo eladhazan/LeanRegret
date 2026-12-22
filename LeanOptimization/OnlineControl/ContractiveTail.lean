@@ -101,6 +101,7 @@ theorem list_energy {d : ℕ → E} (hq : 0 ≤ q) (hqr : q < r)
   intro i hi
   exact pow_le_pow_left₀ (norm_nonneg _) (scaled_block hq hqr (hd i (mem_range.mp hi).le)) 2
 
+omit [NormedSpace ℝ E] in
 private theorem travel (a : ℕ → E) (b : ℕ → ℝ)
     (step : ∀ i, ‖a (i+1) - a i‖ ≤ b i - b (i+1)) (ht : m ≤ t) :
     ‖a t - a m‖ ≤ b m - b t := by

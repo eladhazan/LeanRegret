@@ -48,6 +48,7 @@ public import LeanOptimization.OnlineControl.PredictionTransfer
 public import LeanOptimization.OnlineControl.GridObstruction
 public import LeanOptimization.OnlineControl.CyclicGain
 public import LeanOptimization.OnlineControl.GridRank
+public import LeanOptimization.OnlineControl.GridImages
 
 /-!
 # Introduction to Online Control

@@ -17,6 +17,44 @@ namespace LeanOptimization.OnlineControl.GridRank
 
 open Module Finset
 
+/-- If a readout is onto on the first image and zero on the second,
+the drop in rank is at least the dimension of the readout space. -/
+private theorem drop_bound {K E V : Type*} [Field K]
+    [AddCommGroup E] [Module K E] [FiniteDimensional K E]
+    [AddCommGroup V] [Module K V] [FiniteDimensional K V]
+    (A : Module.End K E) (P : LinearMap.range A →ₗ[K] V)
+    (onto : Function.Surjective P)
+    (dead : LinearMap.range (A.rangeRestrict.comp (LinearMap.range A).subtype) ≤ P.ker) :
+    finrank K V ≤ finrank K (LinearMap.range A ⊓ A.ker : Submodule K E) := by
+  let U := LinearMap.range A
+  let B : Module.End K U := A.rangeRestrict.comp U.subtype
+  change LinearMap.range B ≤ P.ker at dead
+  let j := U.subtype.comp B.ker.subtype
+  have inject : Function.Injective j := by
+    intro x y h
+    exact Subtype.ext (Subtype.ext h)
+  have sub : LinearMap.range j ≤ U ⊓ A.ker := by
+    rintro v ⟨x, rfl⟩
+    refine ⟨x.val.property, ?_⟩
+    have hx : B x.val = 0 := x.property
+    exact congrArg (fun z : U => z.val) hx
+  have bot : j.ker = ⊥ := by
+    apply eq_bot_iff.mpr
+    intro x hx
+    change x = 0
+    apply inject
+    rw [map_zero]
+    exact hx
+  have nullj : finrank K j.ker = 0 := by rw [bot, finrank_bot]
+  have rankj := j.finrank_range_add_finrank_ker
+  have rankB := B.finrank_range_add_finrank_ker
+  have rankP := P.finrank_range_add_finrank_ker
+  rw [LinearMap.range_eq_top.mpr onto, finrank_top] at rankP
+  have top := Submodule.finrank_mono sub
+  have low := Submodule.finrank_mono dead
+  change finrank K V ≤ finrank K (U ⊓ A.ker : Submodule K E)
+  omega
+
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {k : ℕ}
 
 /-- The one-hot transition of the rounded dynamics. -/
@@ -66,31 +104,9 @@ theorem missing_successors (g : ι → ι) (w : Fin k → ι) (inj : Function.In
     apply sum_eq_zero
     intro j _
     rw [map_smul, col, Pi.smul_apply, Pi.single_eq_of_ne (miss i j).symm, smul_zero]
-  let j := U.subtype.comp B.ker.subtype
-  have inject : Function.Injective j := by
-    intro x y h
-    exact Subtype.ext (Subtype.ext h)
-  have sub : LinearMap.range j ≤ U ⊓ A.ker := by
-    rintro v ⟨x, rfl⟩
-    refine ⟨x.val.property, ?_⟩
-    have hx : B x.val = 0 := x.property
-    exact congrArg (fun z : U => z.val) hx
-  have bot : j.ker = ⊥ := by
-    apply eq_bot_iff.mpr
-    intro x hx
-    change x = 0
-    apply inject
-    rw [map_zero]
-    exact hx
-  have nullj : finrank ℝ j.ker = 0 := by rw [bot, finrank_bot]
-  have rankj := j.finrank_range_add_finrank_ker
-  have rankB := B.finrank_range_add_finrank_ker
-  have rankP := P.finrank_range_add_finrank_ker
-  rw [full, finrank_top, finrank_pi, Fintype.card_fin] at rankP
-  have top := Submodule.finrank_mono sub
-  have low := Submodule.finrank_mono dead
-  change k ≤ finrank ℝ (U ⊓ A.ker : Submodule ℝ (ι → ℝ))
-  omega
+  have result := drop_bound (K := ℝ) (E := ι → ℝ) (V := Fin k → ℝ) A P onto dead
+  rw [finrank_pi, Fintype.card_fin] at result
+  exact result
 
 /-- More missing successors than outputs force a nontrivial Jordan chain
 at zero, regardless of the observer gain. -/

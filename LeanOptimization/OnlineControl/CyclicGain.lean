@@ -1,6 +1,6 @@
 module
 
-public import LeanOptimization.OnlineControl.CyclicObserver
+public import LeanOptimization.OnlineControl.ContractiveModel
 public import LeanOptimization.OnlineControl.PredictionTransfer
 
 /-!
@@ -87,5 +87,53 @@ theorem prediction {z : ℕ → State Y m} (dyn : ∀ t, z (t+1) = dynamics r (z
     2 * ((Real.sqrt 2 * ‖coord (z 0 - a)‖)^2 / (1-r^2)) = _
   rw [mul_pow, sq, coord_energy]
   ring
+
+/-- The closing paragraph of Chapter 13. As soon as T r^(2m) ≤ 1,
+all costs beyond regret are bounded independently of both T and m. -/
+theorem bounded_excess {X : Type*} [PseudoMetricSpace X] (f : X → X)
+    (h : X → Y) (x : X) {q : ℝ}
+    (hq : 0 ≤ q) (hlt : q < 1) (hr : r = (1 + q) / 2)
+    (hf : ∀ a b, dist (f a) (f b) ≤ q * dist a b)
+    (hh : ∀ a b, ‖h a - h b‖ ≤ dist a b)
+    (pred : ℕ → Y) (T : ℕ) (length : (T : ℝ) * (r^m)^2 ≤ 1)
+    (regret :
+      let y := fun t => h (f^[t] x)
+      (∑ t ∈ range T, ‖y t - pred t‖^2) ≤ R +
+        ∑ t ∈ range T, ‖y t - estimate r (0 : State Y m) y t‖^2) :
+    let y := fun t => h (f^[t] x)
+    let D := dist x (f x)
+    let B := D / (r-q)
+    (∑ t ∈ range T, ‖y t - pred t‖^2) ≤
+      R + 16 * (3 * D / (1-q))^2 +
+        4 * ((‖y 0‖ + B)^2 + B^2 / (1 - (q/r)^2)) / (1-r^2) := by
+  intro y D B
+  have pos : 0 ≤ r := by linarith
+  have lt : r < 1 := by linarith
+  have gap : 0 < 1-q := sub_pos.mpr hlt
+  have dpos : 0 ≤ D := dist_nonneg
+  obtain ⟨z, dyn, base, blocks, exactPart, tail⟩ :=
+    ContractiveModel.approximation f h x hq hlt hr hf hh m
+  have err : (∑ t ∈ range T, ‖y t - output (z t)‖^2) ≤ (3 * D / (1-q))^2 := by
+    calc
+      _ ≤ ∑ _t ∈ range T, (3 * D * r^m / (1-q))^2 := by
+        apply sum_le_sum
+        intro t _
+        apply pow_le_pow_left₀ (norm_nonneg _)
+        rw [norm_sub_rev]
+        by_cases ht : t < m
+        · change ‖output (z t) - h (f^[t] x)‖ ≤ _
+          rw [exactPart t ht, sub_self, norm_zero]
+          positivity
+        · exact tail t (le_of_not_gt ht)
+      _ = (3 * D / (1-q))^2 * ((T : ℝ) * (r^m)^2) := by
+        rw [sum_const, card_range, nsmul_eq_mul]
+        ring
+      _ ≤ _ := mul_le_of_le_one_right (sq_nonneg _) length
+  refine (prediction dyn pos lt 0 y pred T regret).trans ?_
+  apply add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left err (by norm_num)))
+  have gap' : 0 ≤ 1 - r^2 := by nlinarith
+  rw [sub_zero]
+  refine div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left ?_ (by norm_num)) gap'
+  exact add_le_add (pow_le_pow_left₀ (norm_nonneg _) base 2) blocks
 
 end LeanOptimization.OnlineControl.CyclicGain

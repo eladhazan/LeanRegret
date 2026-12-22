@@ -97,6 +97,8 @@ run_cmd do
     ``ShortBounds.grc_bound,
     ``ShortBounds.lag_log,
     ``ShortBounds.spectral_bound,
+    ``ShortBounds.padded_feature,
+    ``ShortBounds.spectral_window,
     ``Nonlinear.sign_lower_bound,
     ``randomized_lower_bound,
     ``PolePlacement.place_poles_multi,

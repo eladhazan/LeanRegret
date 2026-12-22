@@ -108,8 +108,8 @@ theorem lag_log {d k δ : ℝ} (hd : 2 ≤ d) (hk : 1 ≤ k) (hp : 0 < δ) (hδ 
   calc
     _ ≤ 2 * (d * k / δ) := by
       rw [← mul_div_assoc]
-      exact div_le_div_of_nonneg_right (by linarith only
-        [mul_le_mul_of_nonneg_left hk hd'.le]) hp.le
+      apply div_le_div_of_nonneg_right _ hp.le
+      linarith only [mul_le_mul_of_nonneg_left hk hd'.le]
     _ ≤ _ := by
       rw [sq]
       exact mul_le_mul_of_nonneg_right h (by positivity)
@@ -124,5 +124,72 @@ theorem spectral_bound {ι : Type*} [Fintype ι] [DecidableEq ι]
       μ * B^2 + R^2 * Real.log ((precision μ a T).det / (precision μ a 0).det) := by
   rw [← DeterminantRegret.ratio hμ]
   exact spectral_regret hμ hb hne hd
+
+
+/-- At any prediction time at least one entry of the padded input is zero. -/
+theorem padded_feature {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (P : Matrix (Fin T) ι ℝ) (hP : Pᵀ * P = 1) (w : Fin T → ℝ)
+    (hw : ∀ i, |w i| ≤ 1) (j : Fin T) (hj : w j = 0) :
+    (Pᵀ *ᵥ w) ⬝ᵥ (Pᵀ *ᵥ w) ≤ (T : ℝ) - 1 := by
+  let v := Pᵀ *ᵥ w
+  have he : w ⬝ᵥ (P *ᵥ v) = v ⬝ᵥ v := (dotProduct_transpose_mulVec P v w).symm
+  have hh : (P *ᵥ v) ⬝ᵥ (P *ᵥ v) = v ⬝ᵥ v := by
+    rw [← dotProduct_transpose_mulVec, mulVec_mulVec, hP, one_mulVec]
+  have hn : 0 ≤ (w - P *ᵥ v) ⬝ᵥ (w - P *ᵥ v) := sum_nonneg fun i _ => mul_self_nonneg _
+  rw [sub_dotProduct, dotProduct_sub, dotProduct_sub, dotProduct_comm (P *ᵥ v) w, he, hh] at hn
+  have ht : w ⬝ᵥ w + 1 ≤ (T : ℝ) := by
+    calc
+      _ = ∑ i, (w i * w i + if i = j then (1 : ℝ) else 0) := by
+        simp [sum_add_distrib, dotProduct]
+      _ ≤ ∑ _ : Fin T, (1 : ℝ) := by
+        apply sum_le_sum
+        intro i _
+        by_cases hi : i = j
+        · simp [hi, hj]
+        · rw [if_neg hi, add_zero, ← sq]
+          simpa only [sq_abs, one_pow] using pow_le_pow_left₀ (abs_nonneg _) (hw i) 2
+      _ = _ := by simp
+  change v ⬝ᵥ v ≤ _
+  linarith only [hn, ht]
+
+/-- The finite-horizon bound of Corollary 11.6, including a single round. -/
+theorem spectral_window {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
+    {s y : ℕ → ℝ} {μ R B : ℝ} {Θ : Set (ι → ℝ)}
+    (P : Matrix (Fin T) ι ℝ) (hP : Pᵀ * P = 1)
+    (ht : 0 < T) (hμ : 0 < μ) (hu : μ ≤ 1) (hs : ∀ t < T, |s t| ≤ 1)
+    (hb : ∀ t < T, |y t| ≤ R) (hne : Θ.Nonempty) (hd : ∀ u ∈ Θ, u ⬝ᵥ u ≤ B^2) :
+    let f := fun t => Pᵀ *ᵥ SquareLoss.history T s t
+    (∑ t ∈ range T, (y t - vaw μ f y t)^2) -
+      (⨅ u : Θ, ∑ t ∈ range T, (y t - f t ⬝ᵥ u.val)^2) ≤
+      μ * B^2 + Fintype.card ι * R^2 * Real.log ((T : ℝ)^2 / μ) := by
+  intro f
+  let _ : Nonempty Θ := hne.to_subtype
+  apply sub_le_comm.mp
+  apply le_ciInf
+  intro u
+  apply sub_le_comm.mp
+  have ht' : (1 : ℝ) ≤ T := by exact_mod_cast ht
+  have hn : 0 ≤ (T : ℝ) - 1 := sub_nonneg.mpr ht'
+  have ha (t : ℕ) (h : t < T) : f t ⬝ᵥ f t ≤ (Real.sqrt ((T : ℝ) - 1))^2 := by
+    rw [Real.sq_sqrt hn]
+    refine padded_feature P hP (SquareLoss.history T s t) ?_ ⟨t,h⟩ ?_
+    · intro i
+      unfold SquareLoss.history
+      split
+      · exact hs _ (by omega)
+      · simp
+    · simp [SquareLoss.history]
+  have hr := vaw_uniform hμ hb ha u.val
+  rw [← sum_div, ← sum_div, Real.sq_sqrt hn] at hr
+  have hl : Real.log (1 + (T : ℝ) * (T - 1 : ℝ) / μ) ≤ Real.log ((T : ℝ)^2 / μ) := by
+    apply Real.log_le_log (by positivity)
+    field_simp
+    linarith only [hu, ht']
+  have hp (t : ℕ) : (y t - vaw μ f y t)^2 = (vaw μ f y t - y t)^2 := by ring
+  have hq (t : ℕ) : (y t - f t ⬝ᵥ u.val)^2 = (f t ⬝ᵥ u.val - y t)^2 := by ring
+  simp only [hp, hq]
+  have hfirst := mul_le_mul_of_nonneg_left (hd _ u.property) hμ.le
+  have hlast := mul_le_mul_of_nonneg_left hl (by positivity : 0 ≤ (Fintype.card ι : ℝ) * R^2)
+  linarith only [hr, hfirst, hlast]
 
 end LeanOptimization.OnlineControl.ShortBounds

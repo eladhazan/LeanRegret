@@ -1,6 +1,6 @@
 # The OCO book in Lean
 
-This guide follows [Version 3.0 of the book](https://www.ehazan.com/oco/OCO-v3.0.pdf). The [arXiv v4 snapshot](https://arxiv.org/abs/1909.05207v4) of December 22, 2026 also includes all 14 chapters. See [numbering changes](#numbering-changes) for the corresponding references in the [earlier 2023 arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). Each chapter begins with a link to its proof notes. Each row points to a Lean declaration, sometimes one of several needed for the result. For alternatives and the exact hypotheses see the notes and the [statement checks](Corrections.md).
+This guide follows [Version 3.0 of the book](https://arxiv.org/pdf/1909.05207v4), published as [arXiv v4](https://arxiv.org/abs/1909.05207v4) on December 22, 2026. A [hosted PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf) is also available. See [numbering changes](#numbering-changes) for the corresponding references in the [earlier 2023 arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). Each chapter begins with a link to its proof notes. Each row points to a Lean declaration, sometimes one of several needed for the result. For alternatives and the exact hypotheses see the notes and the [statement checks](Corrections.md).
 
 The tables cover 88 numbered results, 16 definitions, one numbered example and 40 numbered algorithms. Separate entries cover the two-expert example in §12.2.2 and Remark 3 after Theorem 12.5. The chapter notes give the assumptions and describe any revisions to the statements in arXiv v3. An algorithm may appear as a recursion, a specification of legal runs or a reduction with an oracle. The [exercise index](../OCOSolutions/README.md) covers all 79 exercises separately.
 
@@ -26,7 +26,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 1
 
-[Learning from expert advice](Chapter01.md) · [Read Chapter 1](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=25)
+[Learning from expert advice](Chapter01.md) · [Read Chapter 1](https://arxiv.org/pdf/1909.05207v4#page=25)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -39,7 +39,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 2
 
-[Convex optimization](Chapter02.md) · [Read Chapter 2](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=41)
+[Convex optimization](Chapter02.md) · [Read Chapter 2](https://arxiv.org/pdf/1909.05207v4#page=41)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 3
 
-[First-order algorithms](Chapter03.md) · [Read Chapter 3](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=65)
+[First-order algorithms](Chapter03.md) · [Read Chapter 3](https://arxiv.org/pdf/1909.05207v4#page=65)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -76,7 +76,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 4
 
-[Second-order methods](Chapter04.md) · [Read Chapter 4](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=77)
+[Second-order methods](Chapter04.md) · [Read Chapter 4](https://arxiv.org/pdf/1909.05207v4#page=77)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -92,7 +92,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 5
 
-[Regularization](Chapter05.md) · [FPL](FPL.md) · [AdaGrad](AdaGrad.md) · [Read Chapter 5](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=93)
+[Regularization](Chapter05.md) · [FPL](FPL.md) · [AdaGrad](AdaGrad.md) · [Read Chapter 5](https://arxiv.org/pdf/1909.05207v4#page=93)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -123,7 +123,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 6
 
-[Bandit convex optimization](Chapter06.md) · [Read Chapter 6](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=123)
+[Bandit convex optimization](Chapter06.md) · [Read Chapter 6](https://arxiv.org/pdf/1909.05207v4#page=123)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -148,7 +148,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 7
 
-[Projection-free algorithms](Chapter07.md) · [Read Chapter 7](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=143)
+[Projection-free algorithms](Chapter07.md) · [Read Chapter 7](https://arxiv.org/pdf/1909.05207v4#page=143)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -162,7 +162,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 8
 
-[Games, duality and regret](Chapter08.md) · [Read Chapter 8](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=159)
+[Games, duality and regret](Chapter08.md) · [Read Chapter 8](https://arxiv.org/pdf/1909.05207v4#page=159)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -174,7 +174,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 9
 
-[Learning theory and generalization](Chapter09.md) · [Read Chapter 9](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=171)
+[Learning theory and generalization](Chapter09.md) · [Read Chapter 9](https://arxiv.org/pdf/1909.05207v4#page=171)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -191,7 +191,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 10
 
-[Learning in changing environments](Chapter10.md) · [Read Chapter 10](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=189)
+[Learning in changing environments](Chapter10.md) · [Read Chapter 10](https://arxiv.org/pdf/1909.05207v4#page=189)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -212,7 +212,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 11
 
-[Boosting and regret](Chapter11.md) · [Read Chapter 11](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=205)
+[Boosting and regret](Chapter11.md) · [Read Chapter 11](https://arxiv.org/pdf/1909.05207v4#page=205)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -223,7 +223,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 12
 
-[Online boosting](Chapter12.md) · [Read Chapter 12](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=215)
+[Online boosting](Chapter12.md) · [Read Chapter 12](https://arxiv.org/pdf/1909.05207v4#page=215)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -240,7 +240,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 13
 
-[Blackwell approachability](Chapter13.md) · [Read Chapter 13](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=227)
+[Blackwell approachability](Chapter13.md) · [Read Chapter 13](https://arxiv.org/pdf/1909.05207v4#page=227)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |
@@ -258,7 +258,7 @@ Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1
 
 ## Chapter 14
 
-[Regret minimization with an oracle](OracleRegret.md) · [Read Chapter 14](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=239)
+[Regret minimization with an oracle](OracleRegret.md) · [Read Chapter 14](https://arxiv.org/pdf/1909.05207v4#page=239)
 
 | Book item | Lean declaration | What it covers |
 | --- | --- | --- |

@@ -1,6 +1,6 @@
 # Proof guide and related work
 
-Numbering follows [Version 3.0](https://www.ehazan.com/oco/OCO-v3.0.pdf) of Elad Hazan’s *Introduction to Online Convex Optimization*. See [numbering changes](Book.md#numbering-changes) for the corresponding references in the [earlier arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3#page=5). The [complete numbered index](Book.md) covers all 14 chapters. This guide gives additional proof components for Chapters 2–12 and pointers to related work. A link to an external module identifies a candidate for reuse. Its hypotheses, constants and quantifiers still need comparison with the book before it can count toward LeanOCO coverage.
+Numbering follows [Version 3.0](https://arxiv.org/pdf/1909.05207v4) of Elad Hazan’s *Introduction to Online Convex Optimization*. See [numbering changes](Book.md#numbering-changes) for the corresponding references in the [earlier arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3#page=5). The [complete numbered index](Book.md) covers all 14 chapters. This guide gives additional proof components for Chapters 2–12 and pointers to related work. A link to an external module identifies a candidate for reuse. Its hypotheses, constants and quantifiers still need comparison with the book before it can count toward LeanOCO coverage.
 
 The [verification notes](Corrections.md) describe the tracked corrections.
 
@@ -113,7 +113,7 @@ The [proof notes](Chapter07.md) specify the initial index and the feasible set f
 
 ## Verified results · §7.5
 
-[Section 7.5](https://www.ehazan.com/oco/OCO-v3.0.pdf#page=152) gives the algorithm, regret guarantee and tracking argument. Lean round `t` corresponds to book round `t + 1`. The current gradient enters the **next** regularized objective.
+[Section 7.5](https://arxiv.org/pdf/1909.05207v4#page=152) gives the algorithm, regret guarantee and tracking argument. Lean round `t` corresponds to book round `t + 1`. The current gradient enters the **next** regularized objective.
 
 | Book item | LeanOCO proof components in `LeanOCO.Chapter07` |
 | --- | --- |

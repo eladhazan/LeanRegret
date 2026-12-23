@@ -9,7 +9,7 @@ It includes formal statements, proofs and exercise solutions for three textbooks
 
 | Read | Proof index | Lean import |
 | --- | --- | --- |
-| [*Introduction to Online Convex Optimization*, Version 3.0 (PDF)](https://www.ehazan.com/oco/OCO-v3.0.pdf) · [arXiv v4 snapshot](https://arxiv.org/abs/1909.05207v4) | [Chapters 1–14](docs/LeanOCO/Book.md) | `import LeanOCO` |
+| [*Introduction to Online Convex Optimization*, Version 3.0 (PDF)](https://arxiv.org/pdf/1909.05207v4) · [arXiv v4](https://arxiv.org/abs/1909.05207v4) · [Hosted PDF](https://www.ehazan.com/oco/OCO-v3.0.pdf) | [Chapters 1–14](docs/LeanOCO/Book.md) | `import LeanOCO` |
 | [OCO exercise solutions (PDF)](https://www.ehazan.com/oco/solutions/OCO-Solutions.pdf) | [All 79 exercises](docs/OCOSolutions/README.md) | `import OCOSolutions` |
 | [*Optimization for Machine Learning*, Version 1.0 (PDF)](https://www.ehazan.com/optml/OptML-v1.0.pdf) | [Chapters 1–11](docs/LeanOptML/Book.md) | `import LeanOptML` |
 | [OptML exercise solutions (PDF)](https://www.ehazan.com/optml/solutions/OptML-Solutions.pdf) | [26 exercises and two in-text proofs](docs/OptMLSolutions/README.md) | `import OptMLSolutions` |

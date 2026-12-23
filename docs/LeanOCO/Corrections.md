@@ -4,7 +4,7 @@
 
 [Resolved in the revised manuscript](#resolved-in-the-revised-manuscript) · [Verification status](#verification-status) · [Proof index](Book.md)
 
-Numbering follows [Version 3.0](https://www.ehazan.com/oco/OCO-v3.0.pdf) and the [December 2026 arXiv v4 snapshot](https://arxiv.org/abs/1909.05207v4). The [numbering changes](Book.md#numbering-changes) give the corresponding references in the [earlier 2023 arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). That PDF contains the earlier text of Chapters 1–13. An item stays open until the manuscript addresses it, even if Lean already verifies a proposed fix.
+Numbering follows [Version 3.0](https://arxiv.org/pdf/1909.05207v4), the [December 2026 arXiv v4 release](https://arxiv.org/abs/1909.05207v4). The [numbering changes](Book.md#numbering-changes) give the corresponding references in the [earlier 2023 arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). That PDF contains the earlier text of Chapters 1–13. An item stays open until the manuscript addresses it, even if Lean already verifies a proposed fix.
 
 ## Resolved in the revised manuscript
 

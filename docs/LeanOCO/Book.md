@@ -1,6 +1,6 @@
 # The OCO book in Lean
 
-This guide follows [Version 3.0 of the book](https://www.ehazan.com/oco/OCO-v3.0.pdf). See [numbering changes](#numbering-changes) for the corresponding references in the [earlier arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). Each chapter begins with a link to its proof notes. Each row points to a Lean declaration, sometimes one of several needed for the result. For alternatives and the exact hypotheses see the notes and the [statement checks](Corrections.md).
+This guide follows [Version 3.0 of the book](https://www.ehazan.com/oco/OCO-v3.0.pdf). The [arXiv v4 snapshot](https://arxiv.org/abs/1909.05207v4) of December 22, 2026 also includes all 14 chapters. See [numbering changes](#numbering-changes) for the corresponding references in the [earlier 2023 arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). Each chapter begins with a link to its proof notes. Each row points to a Lean declaration, sometimes one of several needed for the result. For alternatives and the exact hypotheses see the notes and the [statement checks](Corrections.md).
 
 The tables cover 88 numbered results, 16 definitions, one numbered example and 40 numbered algorithms. Separate entries cover the two-expert example in §12.2.2 and Remark 3 after Theorem 12.5. The chapter notes give the assumptions and describe any revisions to the statements in arXiv v3. An algorithm may appear as a recursion, a specification of legal runs or a reduction with an oracle. The [exercise index](../OCOSolutions/README.md) covers all 79 exercises separately.
 
@@ -12,7 +12,7 @@ The tables cover 88 numbered results, 16 definitions, one numbered example and 4
 
 Version 3.0 adds Chapter 14 as well as Algorithm 36 and Theorem 12.2 in §12.2.1. All other changes in numbering are listed below.
 
-| Topic | Revised manuscript | arXiv v3 |
+| Topic | Version 3.0 | Earlier arXiv v3 (2023) |
 | --- | --- | --- |
 | Extension operator | Definition 12.3 | Definition 12.2 |
 | Extension bounds | Lemma 12.4 | Lemma 12.3 |

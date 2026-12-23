@@ -2,9 +2,9 @@
 
 **The revised manuscript resolves all tracked corrections across Chapters 1–13.**
 
-[Resolved in the revised manuscript](#resolved-in-the-revised-manuscript) · [Outstanding issues](#outstanding-issues) · [Proof index](Book.md)
+[Resolved in the revised manuscript](#resolved-in-the-revised-manuscript) · [Verification status](#verification-status) · [Proof index](Book.md)
 
-Numbering follows [Version 3.0](https://www.ehazan.com/oco/OCO-v3.0.pdf). The [numbering changes](Book.md#numbering-changes) give the corresponding references in the [earlier arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). That PDF contains the earlier text of Chapters 1–13. An item stays open until the manuscript addresses it, even if Lean already verifies a proposed fix.
+Numbering follows [Version 3.0](https://www.ehazan.com/oco/OCO-v3.0.pdf) and the [December 2026 arXiv v4 snapshot](https://arxiv.org/abs/1909.05207v4). The [numbering changes](Book.md#numbering-changes) give the corresponding references in the [earlier 2023 arXiv v3 PDF](https://arxiv.org/pdf/1909.05207v3). That PDF contains the earlier text of Chapters 1–13. An item stays open until the manuscript addresses it, even if Lean already verifies a proposed fix.
 
 ## Resolved in the revised manuscript
 
@@ -111,6 +111,6 @@ Numbering follows [Version 3.0](https://www.ehazan.com/oco/OCO-v3.0.pdf). The [n
 | [Lemma 13.8 and §13.3.3](Chapter13.md#the-reverse-reduction) | Translating the decision set to contain the origin justifies the diameter bound. For Blackwell’s theorem, intersect the polar with a closed ball containing all rewards. |
 | [Algorithm 39 and Theorem 13.9](Chapter13.md#the-reverse-reduction) | The game receives linearized costs. Pairing its average payoff with the lifted comparator and using convexity gives the regret bound for the original costs. The approachability rate holds uniformly over cost sequences. |
 
-## Outstanding issues
+## Verification status
 
 No tracked corrections remain for Chapters 1–13.
